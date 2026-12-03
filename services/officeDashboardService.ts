@@ -183,3 +183,22 @@ export const adminDeleteJob = (id: string) =>
 
 export const closeOfficeJob = (id: string, closed: boolean = true) =>
   authedFetch(`/jobs/mine/${id}/close`, { method: "PATCH", body: JSON.stringify({ closed }) });
+
+// In-site notifications (bell)
+export interface UserNotificationItem {
+  _id: string;
+  type: "job_approved" | "job_rejected" | "job_suspended";
+  jobId: string;
+  jobTitle: string;
+  reason: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export const listMyNotifications = () => authedFetch("/notifications");
+
+export const markNotificationRead = (id: string) =>
+  authedFetch(`/notifications/${id}/read`, { method: "POST" });
+
+export const markAllNotificationsRead = () =>
+  authedFetch("/notifications/read-all", { method: "POST" });

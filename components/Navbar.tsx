@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSavedJobs } from "@/contexts/SavedJobsContext";
 import { useToast } from "@/components/Toast";
 import Logo from "@/components/Logo";
+import NotificationBell from "@/components/NotificationBell";
 import { fromNow } from "@/lib/date-utils";
 
 interface NavItem {
@@ -158,6 +159,8 @@ export default function Navbar() {
                         ))}
                     </ul>
 
+                    <div className="flex items-center gap-2">
+                    {user && dbUser?.role === "office" && <NotificationBell blend={blendTop} />}
                     {/* Trigger: desktop (logged in) opens a dropdown; mobile opens the sidebar. Guests on desktop get auth buttons instead. */}
                     <div className={`relative ${user ? "" : "md:hidden"}`}>
                         <button
@@ -278,6 +281,8 @@ export default function Navbar() {
                                 </div>
                             </>
                         )}
+                    </div>
+
                     </div>
 
                     {/* Guest actions on desktop: login/signup instead of the sidebar */}
