@@ -28,6 +28,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [officeNameError, setOfficeNameError] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const { register, loginWithGoogle } = useAuth();
@@ -68,8 +69,10 @@ export default function RegisterPage() {
 
   async function handleGoogle() {
     setError("");
+    setOfficeNameError("");
     if (accountType === "office" && !officeName.trim()) {
-      setError("اكتب اسم المكتب الأول");
+      setOfficeNameError("اكتب اسم المكتب الأول");
+      document.getElementById("officeName")?.focus();
       return;
     }
     setGoogleLoading(true);
@@ -148,9 +151,17 @@ export default function RegisterPage() {
               type="text"
               label="اسم المكتب"
               value={officeName}
-              onChange={(e) => setOfficeName(e.target.value)}
+              onChange={(e) => {
+                setOfficeName(e.target.value);
+                if (officeNameError) setOfficeNameError("");
+              }}
               required
             />
+            {officeNameError && (
+              <p className="text-red-500 text-sm -mt-2" role="alert">
+                {officeNameError}
+              </p>
+            )}
             <FloatingInput
               id="licenseNumber"
               type="text"
