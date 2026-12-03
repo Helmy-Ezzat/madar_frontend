@@ -130,6 +130,8 @@ export interface AdminJob {
     published_at?: string;
     created_at?: string;
     source_platform?: string;
+    raw_text?: string;
+    company_description?: string;
     source_link?: string;
     channel_title?: string;
     job_info?: {

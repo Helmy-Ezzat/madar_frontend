@@ -86,6 +86,7 @@ export default function AdminPage() {
     const [total, setTotal] = useState(0);
     const [loadingMore, setLoadingMore] = useState(false);
     const [selected, setSelected] = useState<string[]>([]);
+    const [expanded, setExpanded] = useState<string[]>([]);
     const [audit, setAudit] = useState<AdminAuditRow[]>([]);
     const [acting, setActing] = useState<string | null>(null);
     const [confirm, setConfirm] = useState<{ id: string; action: "reject" | "suspend" | "delete" } | null>(null);
@@ -424,9 +425,28 @@ export default function AdminPage() {
                                             <MapPin className="w-3.5 h-3.5" />
                                             {job.job_info?.location} · {job.job_info?.salary}
                                         </p>
-                                        {job.job_info?.summary && (
-                                            <p className="text-text-muted text-xs leading-6 line-clamp-3">{job.job_info.summary}</p>
+                                        {expanded.includes(job._id) ? (
+                                            <div className="flex flex-col gap-2 text-xs leading-6 text-text-body">
+                                                {job.job_info?.experience && <p><span className="font-bold">الخبرة:</span> {job.job_info.experience}</p>}
+                                                {job.job_info?.summary && <p className="whitespace-pre-line">{job.job_info.summary}</p>}
+                                                {job.company_description && <p className="whitespace-pre-line text-text-muted">{job.company_description}</p>}
+                                                {job.raw_text && (
+                                                    <div className="bg-surface-hover rounded-lg p-3">
+                                                        <p className="font-bold mb-1">النص الأصلي</p>
+                                                        <p className="whitespace-pre-wrap break-words text-text-muted">{job.raw_text}</p>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            job.job_info?.summary && <p className="text-text-muted text-xs leading-6 line-clamp-3">{job.job_info.summary}</p>
                                         )}
+                                        <button
+                                            type="button"
+                                            onClick={() => setExpanded((prev) => (prev.includes(job._id) ? prev.filter((x) => x !== job._id) : [...prev, job._id]))}
+                                            className="self-start text-primary text-xs font-bold hover:underline cursor-pointer"
+                                        >
+                                            {expanded.includes(job._id) ? "إخفاء التفاصيل" : "عرض التفاصيل كاملة"}
+                                        </button>
                                     </div>
                                 </div>
                                 {job.approval_status === "approved" && (
