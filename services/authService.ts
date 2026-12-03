@@ -22,6 +22,8 @@ function getFirebaseAuth() {
   return auth;
 }
 
+export const OFFICE_GOOGLE_ONLY = "تسجيل المكاتب بحساب جوجل فقط.";
+
 export interface OfficeProfile {
   officeName: string;
   licenseNumber?: string;
@@ -59,6 +61,9 @@ export async function registerWithEmail(
   displayName: string,
   officeProfile?: OfficeProfile
 ) {
+  // Office accounts must prove their email through Google sign-in; the server
+  // enforces it too (email_verified), this just fails fast with a clear message.
+  if (officeProfile) throw new Error(OFFICE_GOOGLE_ONLY);
   const firebaseAuth = getFirebaseAuth();
   const credential = await createUserWithEmailAndPassword(firebaseAuth, email, password);
   await updateProfile(credential.user, { displayName });
@@ -85,6 +90,11 @@ export async function loginWithGoogle(officeProfile?: OfficeProfile) {
   const provider = new GoogleAuthProvider();
   const credential = await signInWithPopup(firebaseAuth, provider);
   const dbUser = await syncUserWithBackend(credential.user, officeProfile);
+  const account = dbUser?.data ?? dbUser?.user ?? dbUser;
+  if (officeProfile && account?.role !== "office") {
+    // The server refuses an office request without a verified email.
+    throw new Error("تعذّر فتح حساب مكتب بالإيميل ده. تأكد إن إيميل جوجل مؤكَّد وحاول تاني.");
+  }
   return { user: credential.user, dbUser };
 }
 

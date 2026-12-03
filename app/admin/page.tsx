@@ -14,6 +14,8 @@ import {
     adminRejectOffice,
     adminSuspendOffice,
     adminUnsuspendOffice,
+    adminVerifyOffice,
+    adminUnverifyOffice,
     adminListJobs,
     adminApproveJob,
     adminRejectJob,
@@ -155,7 +157,7 @@ export default function AdminPage() {
         );
     }
 
-    const act = async (id: string, action: "approve" | "reject" | "suspend" | "unsuspend" | "delete") => {
+    const act = async (id: string, action: "approve" | "reject" | "suspend" | "unsuspend" | "delete" | "verify" | "unverify") => {
         setActing(id);
         try {
             if (section === "offices") {
@@ -168,6 +170,12 @@ export default function AdminPage() {
                 } else if (action === "suspend") {
                     await adminSuspendOffice(id);
                     showToast("المكتب اتوقف");
+                } else if (action === "verify") {
+                    await adminVerifyOffice(id);
+                    showToast("المكتب اتوثّق");
+                } else if (action === "unverify") {
+                    await adminUnverifyOffice(id);
+                    showToast("اتشالت علامة التوثيق");
                 }
             } else {
                 if (action === "approve") {
@@ -397,7 +405,7 @@ export default function AdminPage() {
                                 <div className="flex flex-col gap-1">
                                     <p className="font-bold text-text-main flex items-center gap-2 flex-wrap">
                                         {office.officeName || office.displayName}
-                                        {office.officeStatus === "approved" && <VerifiedTick />}
+                                        {office.officeVerified === true && <VerifiedTick />}
                                     </p>
                                     <p className="text-text-muted text-xs" dir="ltr">{office.email}</p>
                                     {office.licenseNumber && (
@@ -408,6 +416,14 @@ export default function AdminPage() {
                             </div>
                             {office.officeStatus === "approved" && (
                                 <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        disabled={acting === office._id}
+                                        onClick={() => act(office._id, office.officeVerified ? "unverify" : "verify")}
+                                        className="inline-flex items-center gap-1.5 border border-blue-200 text-blue-600 hover:bg-blue-50 text-sm font-medium px-4 py-2 rounded-lg transition disabled:opacity-60"
+                                    >
+                                        {office.officeVerified ? "إلغاء التوثيق" : "توثيق"}
+                                    </button>
                                     <button
                                         type="button"
                                         disabled={acting === office._id}

@@ -79,7 +79,7 @@ export default function RegisterPage() {
           ? { officeName: officeName.trim(), licenseNumber: licenseNumber.trim() || undefined }
           : undefined
       );
-      router.push("/");
+      router.push(accountType === "office" ? "/dashboard" : "/");
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "حدث خطأ أثناء تسجيل الدخول بجوجل";
@@ -130,14 +130,16 @@ export default function RegisterPage() {
           </button>
         </div>
 
-        <FloatingInput
-          id="name"
-          type="text"
-          label={accountType === "office" ? "اسم المسؤول" : "الإسم"}
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-          required
-        />
+        {accountType === "seeker" && (
+          <FloatingInput
+            id="name"
+            type="text"
+            label="الإسم"
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            required
+          />
+        )}
 
         {accountType === "office" && (
           <>
@@ -161,46 +163,56 @@ export default function RegisterPage() {
             </p>
           </>
         )}
-        <FloatingInput
-          id="email"
-          type="email"
-          label="البريد الإلكتروني"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <FloatingInput
-          id="password"
-          type="password"
-          label="كلمة المرور"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          minLength={6}
-        />
-        <FloatingInput
-          id="confirmPassword"
-          type="password"
-          label="تأكيد كلمة المرور"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          required
-          minLength={6}
-        />
-        <button
-          type="submit"
-          disabled={loading || googleLoading}
-          className="w-full bg-primary hover:bg-primary-hover text-white font-medium py-3 rounded-lg transition disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          {loading ? "جاري التحميل..." : "إنشاء حساب"}
-        </button>
+        {accountType === "seeker" && (
+          <>
+            <FloatingInput
+              id="email"
+              type="email"
+              label="البريد الإلكتروني"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <FloatingInput
+              id="password"
+              type="password"
+              label="كلمة المرور"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={6}
+            />
+            <FloatingInput
+              id="confirmPassword"
+              type="password"
+              label="تأكيد كلمة المرور"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              minLength={6}
+            />
+            <button
+              type="submit"
+              disabled={loading || googleLoading}
+              className="w-full bg-primary hover:bg-primary-hover text-white font-medium py-3 rounded-lg transition disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {loading ? "جاري التحميل..." : "إنشاء حساب"}
+            </button>
+          </>
+        )}
       </form>
 
-      <div className="flex items-center gap-3 my-6">
-        <div className="flex-1 h-px bg-border" />
-        <span className="text-text-muted text-sm">أو</span>
-        <div className="flex-1 h-px bg-border" />
-      </div>
+      {accountType === "seeker" ? (
+        <div className="flex items-center gap-3 my-6">
+          <div className="flex-1 h-px bg-border" />
+          <span className="text-text-muted text-sm">أو</span>
+          <div className="flex-1 h-px bg-border" />
+        </div>
+      ) : (
+        <p className="text-xs text-text-muted my-4 leading-relaxed">
+          تسجيل المكاتب بحساب جوجل فقط، عشان نتأكد إن الإيميل بتاعك حقيقي.
+        </p>
+      )}
 
       <button
         onClick={handleGoogle}
@@ -208,7 +220,11 @@ export default function RegisterPage() {
         className="w-full flex items-center justify-center gap-3 border border-border bg-white hover:bg-surface-hover text-text-main font-medium py-3 rounded-lg transition disabled:opacity-60 disabled:cursor-not-allowed"
       >
         <GoogleIcon />
-        {googleLoading ? "جاري التحميل..." : "الدخول بحساب جوجل"}
+        {googleLoading
+          ? "جاري التحميل..."
+          : accountType === "office"
+            ? "تسجيل المكتب بحساب جوجل"
+            : "الدخول بحساب جوجل"}
       </button>
 
       <p className="text-center text-text-body text-sm mt-6">

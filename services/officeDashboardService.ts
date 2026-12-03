@@ -67,6 +67,7 @@ export interface AdminOffice {
   officeName: string;
   licenseNumber: string;
   officeStatus: "pending" | "approved" | "rejected" | "suspended";
+  officeVerified?: boolean;
   createdAt: string;
 }
 
@@ -85,6 +86,12 @@ export const adminListOffices = (status: string = "pending") =>
 
 export const adminApproveOffice = (id: string) =>
   authedFetch(`/admin/offices/${id}/approve`, { method: "POST" });
+
+export const adminVerifyOffice = (id: string) =>
+  authedFetch(`/admin/offices/${id}/verify`, { method: "POST" });
+
+export const adminUnverifyOffice = (id: string) =>
+  authedFetch(`/admin/offices/${id}/unverify`, { method: "POST" });
 
 export const adminRejectOffice = (id: string) =>
   authedFetch(`/admin/offices/${id}/reject`, { method: "POST" });
