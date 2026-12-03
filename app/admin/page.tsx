@@ -34,7 +34,7 @@ import { Briefcase, Building2, Check, Loader2, MapPin, Plus, Search, X } from "l
 
 const OFFICE_TABS = [
     { key: "pending", label: "تحت المراجعة" },
-    { key: "approved", label: "معتمد" },
+    { key: "approved", label: "نشطة" },
     { key: "suspended", label: "موقوف" },
     { key: "rejected", label: "مرفوض" },
 ] as const;
