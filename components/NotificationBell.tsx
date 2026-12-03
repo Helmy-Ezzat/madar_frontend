@@ -1,15 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Bell, ChevronRight } from "lucide-react";
 import { fromNow } from "@/lib/date-utils";
-import {
-    listMyNotifications,
-    markAllNotificationsRead,
-    markNotificationRead,
-    type UserNotificationItem,
-} from "@/services/officeDashboardService";
+import type { UserNotificationItem } from "@/services/officeDashboardService";
+import type { OfficeNotifications } from "@/components/useOfficeNotifications";
 
 const TITLES: Record<UserNotificationItem["type"], string> = {
     job_approved: "تمت الموافقة على الوظيفة",
@@ -18,63 +14,36 @@ const TITLES: Record<UserNotificationItem["type"], string> = {
 };
 
 /** In-site notifications for offices: list, then a detail view, then the job itself. */
-export default function NotificationBell({ blend }: { blend: boolean }) {
-    const [items, setItems] = useState<UserNotificationItem[]>([]);
-    const [unread, setUnread] = useState(0);
-    const [open, setOpen] = useState(false);
+export default function NotificationBell({
+    blend,
+    notif,
+    open,
+    onOpenChange,
+}: {
+    blend: boolean;
+    notif: OfficeNotifications;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+}) {
+    const { items, unread, markRead, markAllRead } = notif;
     const [active, setActive] = useState<UserNotificationItem | null>(null);
 
-    const load = useCallback(async () => {
-        try {
-            const res = await listMyNotifications();
-            setItems(res.data ?? []);
-            setUnread(res.meta?.unread ?? 0);
-        } catch {
-            // a failed refresh must never break the navbar
-        }
-    }, []);
-
-    useEffect(() => {
-        const first = setTimeout(load, 0);
-        const t = setInterval(load, 60000);
-        return () => {
-            clearTimeout(first);
-            clearInterval(t);
-        };
-    }, [load]);
-
     const close = () => {
-        setOpen(false);
+        onOpenChange(false);
         setActive(null);
     };
 
-    const openItem = async (item: UserNotificationItem) => {
+    const openItem = (item: UserNotificationItem) => {
         setActive(item);
-        if (item.read) return;
-        setItems((prev) => prev.map((n) => (n._id === item._id ? { ...n, read: true } : n)));
-        setUnread((u) => Math.max(0, u - 1));
-        try {
-            await markNotificationRead(item._id);
-        } catch {
-            load();
-        }
+        markRead(item);
     };
-
-    const readAll = async () => {
-        setItems((prev) => prev.map((n) => ({ ...n, read: true })));
-        setUnread(0);
-        try {
-            await markAllNotificationsRead();
-        } catch {
-            load();
-        }
-    };
+    const readAll = markAllRead;
 
     return (
         <div className="relative">
             <button
                 type="button"
-                onClick={() => (open ? close() : setOpen(true))}
+                onClick={() => (open ? close() : onOpenChange(true))}
                 className={`relative p-2 rounded-lg transition cursor-pointer ${blend ? "hover:bg-primary/10" : "hover:bg-white/10"}`}
                 aria-label="الإشعارات"
             >

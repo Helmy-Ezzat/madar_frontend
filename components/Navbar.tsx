@@ -21,6 +21,7 @@ import { useSavedJobs } from "@/contexts/SavedJobsContext";
 import { useToast } from "@/components/Toast";
 import Logo from "@/components/Logo";
 import NotificationBell from "@/components/NotificationBell";
+import { useOfficeNotifications } from "@/components/useOfficeNotifications";
 import { fromNow } from "@/lib/date-utils";
 
 interface NavItem {
@@ -47,6 +48,9 @@ export default function Navbar() {
     const toast = useToast();
     const { savedIds } = useSavedJobs();
     const savedCount = user ? savedIds.size : 0;
+    const isOffice = !!user && dbUser?.role === "office";
+    const notif = useOfficeNotifications(isOffice);
+    const [bellOpen, setBellOpen] = useState(false);
 
     // Mobile home: nav blends into the hero at the top, navy appears on scroll
     const pathname = usePathname();
@@ -160,7 +164,7 @@ export default function Navbar() {
                     </ul>
 
                     <div className="flex items-center gap-2">
-                    {user && dbUser?.role === "office" && <NotificationBell blend={blendTop} />}
+                    {isOffice && <NotificationBell blend={blendTop} notif={notif} open={bellOpen} onOpenChange={setBellOpen} />}
                     {/* Trigger: desktop (logged in) opens a dropdown; mobile opens the sidebar. Guests on desktop get auth buttons instead. */}
                     <div className={`relative ${user ? "" : "md:hidden"}`}>
                         <button
@@ -182,6 +186,11 @@ export default function Navbar() {
                                 <span className="md:hidden absolute -bottom-1 -left-1 w-4 h-4 rounded-full bg-white text-primary border border-primary/60 flex items-center justify-center shadow-sm">
                                     <Menu size={9} strokeWidth={3.5} />
                                 </span>
+                                {notif.unread > 0 && (
+                                    <span className="absolute -top-1 -right-1 min-w-4.5 h-4.5 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-primary-deep">
+                                        {notif.unread}
+                                    </span>
+                                )}
                                 {savedCount > 0 && (
                                     <span className="absolute -top-1 -left-1 min-w-4.5 h-4.5 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-primary-deep">
                                         {savedCount}
@@ -231,6 +240,23 @@ export default function Navbar() {
                                             </span>
                                         )}
                                     </Link>
+                                    {isOffice && (
+                                        <button
+                                            onClick={() => {
+                                                setMenuOpen(false);
+                                                setBellOpen(true);
+                                            }}
+                                            className="w-full flex items-center gap-3 py-2.5 px-4 hover:bg-surface-hover transition text-sm cursor-pointer text-start"
+                                        >
+                                            <Bell className="w-4.5 h-4.5 text-slate-400" />
+                                            <span>الإشعارات</span>
+                                            {notif.unread > 0 && (
+                                                <span className="ms-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">
+                                                    {notif.unread}
+                                                </span>
+                                            )}
+                                        </button>
+                                    )}
                                     {dbUser?.role === "office" && (
                                         <Link
                                             href="/dashboard"
@@ -409,6 +435,26 @@ export default function Navbar() {
                                         </span>
                                     )}
                                 </Link>
+                            </li>
+                        )}
+                        {isOffice && (
+                            <li>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setIsOpen(false);
+                                        setBellOpen(true);
+                                    }}
+                                    className="w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-200 text-text-main hover:bg-surface-hover cursor-pointer text-start"
+                                >
+                                    <Bell className="w-5 h-5 text-slate-400" />
+                                    <span>الإشعارات</span>
+                                    {notif.unread > 0 && (
+                                        <span className="ms-auto min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center">
+                                            {notif.unread}
+                                        </span>
+                                    )}
+                                </button>
                             </li>
                         )}
                         {dbUser?.role === "office" && (
