@@ -11,9 +11,12 @@ interface PaginationProps {
     total_count: number;
     total_pages: number;
   };
+  // Optional: lets other pages (e.g. /admin) reuse this component without URL navigation.
+  onPageChange?: (page: number) => void;
+  itemLabel?: string;
 }
 
-export default function Pagination({ metadata }: PaginationProps) {
+export default function Pagination({ metadata, onPageChange, itemLabel = "وظيفة" }: PaginationProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   
@@ -32,6 +35,10 @@ export default function Pagination({ metadata }: PaginationProps) {
   // to handle the navigation programmatically
   const handleNavigate = (pageNumber: number) => {
     if (pageNumber === currentPage) return; // if the same page, do nothing
+    if (onPageChange) {
+      onPageChange(pageNumber);
+      return;
+    }
     
     startTransition(() => {
       // push the new URL, and scroll to top
@@ -175,7 +182,7 @@ export default function Pagination({ metadata }: PaginationProps) {
         <span className="font-semibold text-gray-700">{Math.min(metadata.limit * currentPage, metadata.total_count)}</span>
         {' '}من أصل{' '}
         <span className="font-semibold text-gray-700">{metadata.total_count}</span>
-        {' '}وظيفة
+        {' '}{itemLabel}
       </p>
     </nav>
   );

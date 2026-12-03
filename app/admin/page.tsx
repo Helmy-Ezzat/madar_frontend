@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import VerifiedTick from "@/components/VerifiedTick";
 import FloatingInput from "@/components/FloatingInput";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import Pagination from "@/app/jobs/_components/Pagination";
 import {
     adminGetCounts,
     adminListOffices,
@@ -32,19 +33,20 @@ import {
 } from "@/services/officeDashboardService";
 import { Briefcase, Building2, Check, Loader2, MapPin, Plus, Search, X } from "lucide-react";
 
-const OFFICE_TABS = [
-    { key: "pending", label: "تحت المراجعة" },
-    { key: "approved", label: "نشطة" },
-    { key: "suspended", label: "موقوف" },
-    { key: "rejected", label: "مرفوض" },
-] as const;
+const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
+    pending: { label: "تحت المراجعة", cls: "bg-amber-50 text-amber-700 border-amber-200" },
+    approved: { label: "نشطة", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+    suspended: { label: "موقوفة", cls: "bg-gray-100 text-gray-600 border-gray-200" },
+    rejected: { label: "مرفوضة", cls: "bg-red-50 text-red-600 border-red-200" },
+};
+const JOB_STATUS_LABEL: Record<string, string> = { approved: "منشورة" };
 
-const JOB_TABS = [
-    { key: "pending", label: "تحت المراجعة" },
-    { key: "approved", label: "منشورة" },
-    { key: "suspended", label: "موقوفة" },
-    { key: "rejected", label: "مرفوضة" },
-] as const;
+function StatusBadge({ status, job }: { status?: string; job?: boolean }) {
+    const key = status && STATUS_BADGE[status] ? status : "pending";
+    const base = STATUS_BADGE[key];
+    const label = job && JOB_STATUS_LABEL[key] ? JOB_STATUS_LABEL[key] : base.label;
+    return <span className={`self-start inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${base.cls}`}>{label}</span>;
+}
 
 const AUDIT_LABELS: Record<string, string> = {
     "office.approve": "اعتماد مكتب",
@@ -62,11 +64,13 @@ const AUDIT_LABELS: Record<string, string> = {
     "job.create_platform": "وظيفة باسم مدار",
 };
 
+const PAGE_SIZE = 30;
+
 export default function AdminPage() {
     const { dbUser, loading } = useAuth();
     const showToast = useToast();
     const [section, setSection] = useState<"offices" | "jobs" | "audit">("offices");
-    const [status, setStatus] = useState<string>("pending");
+    const status = "all";
     const [offices, setOffices] = useState<AdminOffice[]>([]);
     const [jobs, setJobs] = useState<AdminJob[]>([]);
     const [showPostForm, setShowPostForm] = useState(false);
@@ -111,7 +115,7 @@ export default function AdminPage() {
 
     // Fetch one page. page 1 replaces the list, later pages are appended.
     const fetchPage = useCallback(async (pageNo: number) => {
-        const append = pageNo > 1;
+        const append = false;
         if (append) setLoadingMore(true);
         else setLoadingList(true);
         try {
@@ -260,10 +264,10 @@ export default function AdminPage() {
 
     return (
         <main className="bg-background min-h-screen py-10 px-4">
-            <div className="max-w-3xl mx-auto flex flex-col gap-6">
+            <div className="max-w-6xl mx-auto flex flex-col gap-6">
                 <h1 className="text-2xl font-bold text-text-main">الإدارة</h1>
 
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
                     <button
                         type="button"
                         onClick={() => setSection("offices")}
@@ -322,25 +326,6 @@ export default function AdminPage() {
                 </div>
                 )}
 
-                {section !== "audit" && (
-                <div className="flex gap-2 flex-wrap">
-                    {(section === "offices" ? OFFICE_TABS : JOB_TABS).map((tab) => (
-                        <button
-                            key={tab.key}
-                            type="button"
-                            onClick={() => setStatus(tab.key)}
-                            className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
-                                status === tab.key
-                                    ? "bg-primary text-white"
-                                    : "bg-white border border-border text-text-body hover:border-primary"
-                            }`}
-                        >
-                            {tab.label}
-                        </button>
-                    ))}
-                </div>
-                )}
-
                 {loadingList ? (
                     <AdminListSkeleton />
                 ) : section === "audit" ? (
@@ -381,14 +366,14 @@ export default function AdminPage() {
                             </button>
                         </form>
                     )}
-                    {status === "pending" && jobs.length > 0 && (
+                    {(selected.length > 0 || (counts?.pendingJobs ?? 0) > 0) && (
                         <button
                             type="button"
                             disabled={approvingAll}
                             onClick={() => setConfirmAll(true)}
                             className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl transition text-sm disabled:opacity-60"
                         >
-                            {approvingAll ? "جاري الموافقة..." : selected.length > 0 ? `موافقة على المحدد (${selected.length})` : `موافقة على الكل (${total})`}
+                            {approvingAll ? "جاري الموافقة..." : selected.length > 0 ? `موافقة على المحدد (${selected.length})` : `موافقة على كل المعلّق (${counts?.pendingJobs ?? 0})`}
                         </button>
                     )}
                     {jobs.length === 0 ? (
@@ -396,8 +381,10 @@ export default function AdminPage() {
                             مفيش وظائف في القائمة دي دلوقتي.
                         </p>
                     ) : (
-                        jobs.map((job) => (
-                            <article key={job._id} className="bg-white border border-border rounded-2xl p-5 flex items-start justify-between gap-4 flex-wrap">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {jobs.map((job) => (
+                            <article key={job._id} className="bg-white border border-border rounded-2xl p-5 flex flex-col justify-between gap-4">
+                                <StatusBadge status={job.approval_status} job />
                                 <div className="flex items-start gap-3">
                                     {job.approval_status === "pending" && (
                                         <input
@@ -438,12 +425,12 @@ export default function AdminPage() {
                                             {job.job_info?.location} · {job.job_info?.salary}
                                         </p>
                                         {job.job_info?.summary && (
-                                            <p className="text-text-muted text-xs leading-6 max-w-md">{job.job_info.summary}</p>
+                                            <p className="text-text-muted text-xs leading-6 line-clamp-3">{job.job_info.summary}</p>
                                         )}
                                     </div>
                                 </div>
                                 {job.approval_status === "approved" && (
-                                    <div className="flex gap-2">
+                                    <div className="flex gap-2 flex-wrap">
                                         <button
                                             type="button"
                                             disabled={acting === job._id}
@@ -464,7 +451,7 @@ export default function AdminPage() {
                                     </div>
                                 )}
                                 {job.approval_status === "suspended" && (
-                                    <div className="flex gap-2">
+                                    <div className="flex gap-2 flex-wrap">
                                         <button
                                             type="button"
                                             disabled={acting === job._id}
@@ -486,7 +473,7 @@ export default function AdminPage() {
                                     </div>
                                 )}
                                 {job.approval_status === "rejected" && (
-                                    <div className="flex gap-2">
+                                    <div className="flex gap-2 flex-wrap">
                                         <button
                                             type="button"
                                             disabled={acting === job._id}
@@ -499,7 +486,7 @@ export default function AdminPage() {
                                     </div>
                                 )}
                                 {job.approval_status === "pending" && (
-                                    <div className="flex gap-2">
+                                    <div className="flex gap-2 flex-wrap">
                                         <button
                                             type="button"
                                             disabled={acting === job._id}
@@ -521,7 +508,8 @@ export default function AdminPage() {
                                     </div>
                                 )}
                             </article>
-                        ))
+                        ))}
+                        </div>
                     )}
                     </>
                 ) : offices.length === 0 ? (
@@ -529,8 +517,10 @@ export default function AdminPage() {
                         مفيش مكاتب في القائمة دي دلوقتي.
                     </p>
                 ) : (
-                    offices.map((office) => (
-                        <article key={office._id} className="bg-white border border-border rounded-2xl p-5 flex items-start justify-between gap-4 flex-wrap">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {offices.map((office) => (
+                        <article key={office._id} className="bg-white border border-border rounded-2xl p-5 flex flex-col justify-between gap-4">
+                            <StatusBadge status={office.officeStatus} />
                             <div className="flex items-start gap-3">
                                 <div className="w-11 h-11 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
                                     <Building2 className="w-5 h-5" />
@@ -551,7 +541,7 @@ export default function AdminPage() {
                                 </div>
                             </div>
                             {office.officeStatus === "approved" && (
-                                <div className="flex gap-2">
+                                <div className="flex gap-2 flex-wrap">
                                     <button
                                         type="button"
                                         disabled={acting === office._id}
@@ -571,7 +561,7 @@ export default function AdminPage() {
                                 </div>
                             )}
                             {office.officeStatus === "suspended" && (
-                                <div className="flex gap-2">
+                                <div className="flex gap-2 flex-wrap">
                                     <button
                                         type="button"
                                         disabled={acting === office._id}
@@ -584,7 +574,7 @@ export default function AdminPage() {
                                 </div>
                             )}
                             {office.officeStatus === "rejected" && (
-                                <div className="flex gap-2">
+                                <div className="flex gap-2 flex-wrap">
                                     <button
                                         type="button"
                                         disabled={acting === office._id}
@@ -597,7 +587,7 @@ export default function AdminPage() {
                                 </div>
                             )}
                             {office.officeStatus === "pending" && (
-                                <div className="flex gap-2">
+                                <div className="flex gap-2 flex-wrap">
                                     <button
                                         type="button"
                                         disabled={acting === office._id}
@@ -619,17 +609,17 @@ export default function AdminPage() {
                                 </div>
                             )}
                         </article>
-                    ))
+                    ))}
+                    </div>
                 )}
-                {!loadingList && (section === "offices" ? offices.length : section === "jobs" ? jobs.length : audit.length) < total && (
-                    <button
-                        type="button"
-                        disabled={loadingMore}
-                        onClick={() => fetchPage(page + 1)}
-                        className="w-full bg-white border border-border hover:border-primary text-text-body font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-60"
-                    >
-                        {loadingMore ? "جاري التحميل..." : "عرض المزيد"}
-                    </button>
+                {!loadingList && total > PAGE_SIZE && section !== "audit" && (
+                    <Suspense fallback={null}>
+                        <Pagination
+                            metadata={{ page, limit: PAGE_SIZE, total_count: total, total_pages: Math.ceil(total / PAGE_SIZE) }}
+                            onPageChange={(n) => fetchPage(n)}
+                            itemLabel={section === "offices" ? "مكتب" : "وظيفة"}
+                        />
+                    </Suspense>
                 )}
             </div>
             <ConfirmDialog
