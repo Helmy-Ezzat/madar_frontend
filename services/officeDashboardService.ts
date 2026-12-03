@@ -68,6 +68,23 @@ export interface AdminOffice {
   licenseNumber: string;
   officeStatus: "pending" | "approved" | "rejected" | "suspended";
   officeVerified?: boolean;
+  officeStatusReason?: string;
+  createdAt: string;
+}
+
+export interface AdminPageMeta {
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface AdminAuditRow {
+  _id: string;
+  adminEmail: string;
+  action: string;
+  targetType: string;
+  targetLabel: string;
+  reason: string;
   createdAt: string;
 }
 
@@ -81,8 +98,14 @@ export interface AdminCounts {
 export const adminGetCounts = (): Promise<{ data?: AdminCounts }> =>
   authedFetch("/admin/counts");
 
-export const adminListOffices = (status: string = "pending") =>
-  authedFetch(`/admin/offices?status=${status}`);
+const listQuery = (status: string, q: string, page: number) =>
+  `status=${encodeURIComponent(status)}&q=${encodeURIComponent(q)}&page=${page}`;
+
+export const adminListOffices = (status: string = "pending", q: string = "", page: number = 1) =>
+  authedFetch(`/admin/offices?${listQuery(status, q, page)}`);
+
+export const adminListAudit = (page: number = 1) =>
+  authedFetch(`/admin/audit?page=${page}`);
 
 export const adminApproveOffice = (id: string) =>
   authedFetch(`/admin/offices/${id}/approve`, { method: "POST" });
@@ -93,15 +116,22 @@ export const adminVerifyOffice = (id: string) =>
 export const adminUnverifyOffice = (id: string) =>
   authedFetch(`/admin/offices/${id}/unverify`, { method: "POST" });
 
-export const adminRejectOffice = (id: string) =>
-  authedFetch(`/admin/offices/${id}/reject`, { method: "POST" });
+export const adminRejectOffice = (id: string, reason?: string) =>
+  authedFetch(`/admin/offices/${id}/reject`, { method: "POST", body: JSON.stringify({ reason }) });
 
 export interface AdminJob {
     _id: string;
     company_name: string;
     license_number?: string;
     approval_status: string;
+    approval_reason?: string;
+    office_verified?: boolean;
+    posted_by?: string;
     published_at?: string;
+    created_at?: string;
+    source_platform?: string;
+    source_link?: string;
+    channel_title?: string;
     job_info?: {
         job_titles?: string[];
         location?: string;
@@ -111,17 +141,17 @@ export interface AdminJob {
     };
 }
 
-export const adminListJobs = (status: string = "pending") =>
-    authedFetch(`/admin/jobs?status=${encodeURIComponent(status)}`);
+export const adminListJobs = (status: string = "pending", q: string = "", page: number = 1) =>
+    authedFetch(`/admin/jobs?${listQuery(status, q, page)}`);
 
 export const adminApproveJob = (id: string) =>
     authedFetch(`/admin/jobs/${id}/approve`, { method: "POST" });
 
-export const adminApproveAllJobs = () =>
-    authedFetch(`/admin/jobs/approve-all`, { method: "POST" });
+export const adminApproveAllJobs = (ids?: string[]) =>
+    authedFetch(`/admin/jobs/approve-all`, { method: "POST", body: JSON.stringify(ids ? { ids } : {}) });
 
-export const adminRejectJob = (id: string) =>
-    authedFetch(`/admin/jobs/${id}/reject`, { method: "POST" });
+export const adminRejectJob = (id: string, reason?: string) =>
+    authedFetch(`/admin/jobs/${id}/reject`, { method: "POST", body: JSON.stringify({ reason }) });
 
 export const adminCreateJob = (payload: {
     title: string;
@@ -136,14 +166,14 @@ export const adminCreateJob = (payload: {
 export const upgradeToOffice = (payload: { officeName: string; licenseNumber?: string }) =>
     authedFetch("/auth/sync", { method: "POST", body: JSON.stringify({ role: "office", ...payload }) });
 
-export const adminSuspendOffice = (id: string) =>
-  authedFetch(`/admin/offices/${id}/suspend`, { method: "POST" });
+export const adminSuspendOffice = (id: string, reason?: string) =>
+  authedFetch(`/admin/offices/${id}/suspend`, { method: "POST", body: JSON.stringify({ reason }) });
 
 export const adminUnsuspendOffice = (id: string) =>
   authedFetch(`/admin/offices/${id}/unsuspend`, { method: "POST" });
 
-export const adminSuspendJob = (id: string) =>
-  authedFetch(`/admin/jobs/${id}/suspend`, { method: "POST" });
+export const adminSuspendJob = (id: string, reason?: string) =>
+  authedFetch(`/admin/jobs/${id}/suspend`, { method: "POST", body: JSON.stringify({ reason }) });
 
 export const adminUnsuspendJob = (id: string) =>
   authedFetch(`/admin/jobs/${id}/unsuspend`, { method: "POST" });

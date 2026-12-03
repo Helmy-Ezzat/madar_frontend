@@ -24,10 +24,13 @@ import {
     adminDeleteJob,
     adminCreateJob,
     adminApproveAllJobs,
+    adminListAudit,
     type AdminOffice,
     type AdminJob,
+    type AdminAuditRow,
+    type AdminPageMeta,
 } from "@/services/officeDashboardService";
-import { Briefcase, Building2, Check, Loader2, MapPin, Plus, X } from "lucide-react";
+import { Briefcase, Building2, Check, Loader2, MapPin, Plus, Search, X } from "lucide-react";
 
 const OFFICE_TABS = [
     { key: "pending", label: "تحت المراجعة" },
@@ -43,10 +46,26 @@ const JOB_TABS = [
     { key: "rejected", label: "مرفوضة" },
 ] as const;
 
+const AUDIT_LABELS: Record<string, string> = {
+    "office.approve": "اعتماد مكتب",
+    "office.reject": "رفض مكتب",
+    "office.suspend": "إيقاف مكتب",
+    "office.unsuspend": "إعادة تفعيل مكتب",
+    "office.verify": "توثيق مكتب",
+    "office.unverify": "إلغاء توثيق مكتب",
+    "job.approve": "نشر وظيفة",
+    "job.approve_bulk": "نشر وظايف دفعة واحدة",
+    "job.reject": "رفض وظيفة",
+    "job.suspend": "إيقاف وظيفة",
+    "job.unsuspend": "إعادة نشر وظيفة",
+    "job.delete": "حذف وظيفة",
+    "job.create_platform": "وظيفة باسم مدار",
+};
+
 export default function AdminPage() {
     const { dbUser, loading } = useAuth();
     const showToast = useToast();
-    const [section, setSection] = useState<"offices" | "jobs">("offices");
+    const [section, setSection] = useState<"offices" | "jobs" | "audit">("offices");
     const [status, setStatus] = useState<string>("pending");
     const [offices, setOffices] = useState<AdminOffice[]>([]);
     const [jobs, setJobs] = useState<AdminJob[]>([]);
@@ -57,6 +76,13 @@ export default function AdminPage() {
     const [postSummary, setPostSummary] = useState("");
     const [posting, setPosting] = useState(false);
     const [loadingList, setLoadingList] = useState(false);
+    const [query, setQuery] = useState("");
+    const [debouncedQuery, setDebouncedQuery] = useState("");
+    const [page, setPage] = useState(1);
+    const [total, setTotal] = useState(0);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [selected, setSelected] = useState<string[]>([]);
+    const [audit, setAudit] = useState<AdminAuditRow[]>([]);
     const [acting, setActing] = useState<string | null>(null);
     const [confirm, setConfirm] = useState<{ id: string; action: "reject" | "suspend" | "delete" } | null>(null);
     const [confirmAll, setConfirmAll] = useState(false);
@@ -78,23 +104,51 @@ export default function AdminPage() {
         if (isAdmin) refreshCounts();
     }, [isAdmin, refreshCounts]);
 
-    const load = useCallback(async () => {
-        setLoadingList(true);
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedQuery(query.trim()), 350);
+        return () => clearTimeout(timer);
+    }, [query]);
+
+    // Fetch one page. page 1 replaces the list, later pages are appended.
+    const fetchPage = useCallback(async (pageNo: number) => {
+        const append = pageNo > 1;
+        if (append) setLoadingMore(true);
+        else setLoadingList(true);
         try {
+            let meta: AdminPageMeta | undefined;
             if (section === "offices") {
-                const res = await adminListOffices(status);
-                setOffices(res.data ?? []);
+                const res = await adminListOffices(status, debouncedQuery, pageNo);
+                setOffices((prev) => (append ? [...prev, ...(res.data ?? [])] : (res.data ?? [])));
+                meta = res.meta;
+            } else if (section === "jobs") {
+                const res = await adminListJobs(status, debouncedQuery, pageNo);
+                setJobs((prev) => (append ? [...prev, ...(res.data ?? [])] : (res.data ?? [])));
+                meta = res.meta;
             } else {
-                const res = await adminListJobs(status);
-                setJobs(res.data ?? []);
+                const res = await adminListAudit(pageNo);
+                setAudit((prev) => (append ? [...prev, ...(res.data ?? [])] : (res.data ?? [])));
+                meta = res.meta;
             }
-        } catch {
-            setOffices([]);
-            setJobs([]);
+            setTotal(meta?.total ?? 0);
+            setPage(pageNo);
+        } catch (err) {
+            if (!append) {
+                setOffices([]);
+                setJobs([]);
+                setAudit([]);
+                setTotal(0);
+            }
+            showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
         } finally {
             setLoadingList(false);
+            setLoadingMore(false);
         }
-    }, [section, status]);
+    }, [section, status, debouncedQuery, showToast]);
+
+    const load = useCallback(() => {
+        setSelected([]);
+        return fetchPage(1);
+    }, [fetchPage]);
 
     useEffect(() => {
         if (isAdmin) load();
@@ -103,7 +157,7 @@ export default function AdminPage() {
     const approveAll = async () => {
         setApprovingAll(true);
         try {
-            const res = await adminApproveAllJobs();
+            const res = await adminApproveAllJobs(selected.length > 0 ? selected : undefined);
             const n = (res.data as { approved?: number } | undefined)?.approved ?? 0;
             showToast(n > 0 ? `اتقبلوا كلهم (${n})` : "مفيش وظايف مستنية موافقة");
             await load();
@@ -157,7 +211,7 @@ export default function AdminPage() {
         );
     }
 
-    const act = async (id: string, action: "approve" | "reject" | "suspend" | "unsuspend" | "delete" | "verify" | "unverify") => {
+    const act = async (id: string, action: "approve" | "reject" | "suspend" | "unsuspend" | "delete" | "verify" | "unverify", reason?: string) => {
         setActing(id);
         try {
             if (section === "offices") {
@@ -165,10 +219,10 @@ export default function AdminPage() {
                     await (action === "approve" ? adminApproveOffice(id) : adminUnsuspendOffice(id));
                     showToast("المكتب اتفعّل");
                 } else if (action === "reject") {
-                    await adminRejectOffice(id);
+                    await adminRejectOffice(id, reason);
                     showToast("المكتب اترفض");
                 } else if (action === "suspend") {
-                    await adminSuspendOffice(id);
+                    await adminSuspendOffice(id, reason);
                     showToast("المكتب اتوقف");
                 } else if (action === "verify") {
                     await adminVerifyOffice(id);
@@ -182,10 +236,10 @@ export default function AdminPage() {
                     await adminApproveJob(id);
                     showToast("الوظيفة اتنشرت");
                 } else if (action === "reject") {
-                    await adminRejectJob(id);
+                    await adminRejectJob(id, reason);
                     showToast("الوظيفة اترفضت");
                 } else if (action === "suspend") {
-                    await adminSuspendJob(id);
+                    await adminSuspendJob(id, reason);
                     showToast("الوظيفة اتوقفت");
                 } else if (action === "unsuspend") {
                     await adminUnsuspendJob(id);
@@ -242,9 +296,34 @@ export default function AdminPage() {
                             </span>
                         )}
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => setSection("audit")}
+                        className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
+                            section === "audit"
+                                ? "bg-primary-deep text-white"
+                                : "bg-white border border-border text-text-body hover:border-primary"
+                        }`}
+                    >
+                        السجل
+                    </button>
                 </div>
 
-                <div className="flex gap-2">
+                {section !== "audit" && (
+                <div className="relative">
+                    <Search className="w-4 h-4 text-text-muted absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder={section === "offices" ? "ابحث باسم المكتب أو الإيميل أو الترخيص" : "ابحث بالمسمى أو الشركة أو الترخيص"}
+                        className="w-full bg-white border border-border rounded-xl py-2.5 ps-9 pe-3 text-sm text-text-main focus:outline-none focus:border-primary"
+                    />
+                </div>
+                )}
+
+                {section !== "audit" && (
+                <div className="flex gap-2 flex-wrap">
                     {(section === "offices" ? OFFICE_TABS : JOB_TABS).map((tab) => (
                         <button
                             key={tab.key}
@@ -260,9 +339,22 @@ export default function AdminPage() {
                         </button>
                     ))}
                 </div>
+                )}
 
                 {loadingList ? (
                     <AdminListSkeleton />
+                ) : section === "audit" ? (
+                    audit.length === 0 ? (
+                        <p className="text-text-muted text-sm bg-white border border-border rounded-2xl p-6 text-center">مفيش حاجة في السجل لسه.</p>
+                    ) : (
+                        audit.map((row) => (
+                            <article key={row._id} className="bg-white border border-border rounded-2xl p-4 flex flex-col gap-1">
+                                <p className="text-text-main text-sm font-bold">{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}</p>
+                                {row.reason && <p className="text-text-body text-xs">السبب: {row.reason}</p>}
+                                <p className="text-text-muted text-xs" dir="ltr">{row.adminEmail} · {new Date(row.createdAt).toLocaleString("ar-EG")}</p>
+                            </article>
+                        ))
+                    )
                 ) : section === "jobs" ? (
                     <>
                     <button
@@ -296,7 +388,7 @@ export default function AdminPage() {
                             onClick={() => setConfirmAll(true)}
                             className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl transition text-sm disabled:opacity-60"
                         >
-                            {approvingAll ? "جاري الموافقة..." : `موافقة على الكل (${jobs.length})`}
+                            {approvingAll ? "جاري الموافقة..." : selected.length > 0 ? `موافقة على المحدد (${selected.length})` : `موافقة على الكل (${total})`}
                         </button>
                     )}
                     {jobs.length === 0 ? (
@@ -307,12 +399,40 @@ export default function AdminPage() {
                         jobs.map((job) => (
                             <article key={job._id} className="bg-white border border-border rounded-2xl p-5 flex items-start justify-between gap-4 flex-wrap">
                                 <div className="flex items-start gap-3">
+                                    {job.approval_status === "pending" && (
+                                        <input
+                                            type="checkbox"
+                                            aria-label="تحديد الوظيفة"
+                                            checked={selected.includes(job._id)}
+                                            onChange={(e) => setSelected((prev) => (e.target.checked ? [...prev, job._id] : prev.filter((x) => x !== job._id)))}
+                                            className="mt-3 w-4 h-4 shrink-0 accent-primary"
+                                        />
+                                    )}
                                     <div className="w-11 h-11 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
                                         <Briefcase className="w-5 h-5" />
                                     </div>
                                     <div className="flex flex-col gap-1">
                                         <p className="font-bold text-text-main">{job.job_info?.job_titles?.[0]}</p>
-                                        <p className="text-text-body text-sm">{job.company_name}</p>
+                                        <p className="text-text-body text-sm flex items-center gap-2 flex-wrap">
+                                            {job.company_name}
+                                            {job.office_verified === true && <VerifiedTick />}
+                                        </p>
+                                        <p className="text-text-muted text-xs">
+                                            {job.posted_by ? "مكتب على مدار" : job.channel_title || job.source_platform || "مصدر خارجي"}
+                                            {job.license_number ? ` · ترخيص ${job.license_number}` : ""}
+                                            {(job.published_at || job.created_at) ? ` · ${new Date((job.published_at || job.created_at) as string).toLocaleDateString("ar-EG")}` : ""}
+                                        </p>
+                                        <p className="text-xs flex items-center gap-3 flex-wrap">
+                                            {job.source_link && (
+                                                <a href={job.source_link} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">المصدر الأصلي</a>
+                                            )}
+                                            {job.approval_status === "approved" && (
+                                                <a href={`/jobs/${job._id}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">شوفها على الموقع</a>
+                                            )}
+                                        </p>
+                                        {job.approval_reason && (job.approval_status === "rejected" || job.approval_status === "suspended") && (
+                                            <p className="text-red-500 text-xs">السبب: {job.approval_reason}</p>
+                                        )}
                                         <p className="text-text-muted text-xs flex items-center gap-1">
                                             <MapPin className="w-3.5 h-3.5" />
                                             {job.job_info?.location} · {job.job_info?.salary}
@@ -365,6 +485,19 @@ export default function AdminPage() {
                                         </button>
                                     </div>
                                 )}
+                                {job.approval_status === "rejected" && (
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            disabled={acting === job._id}
+                                            onClick={() => act(job._id, "approve")}
+                                            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-sm font-bold px-4 py-2 rounded-lg transition disabled:opacity-60"
+                                        >
+                                            <Check className="w-4 h-4" />
+                                            نشر
+                                        </button>
+                                    </div>
+                                )}
                                 {job.approval_status === "pending" && (
                                     <div className="flex gap-2">
                                         <button
@@ -412,6 +545,9 @@ export default function AdminPage() {
                                         <p className="text-text-muted text-xs">ترخيص رقم {office.licenseNumber}</p>
                                     )}
                                     <p className="text-text-muted text-xs">المسؤول: {office.displayName}</p>
+                                    {office.officeStatusReason && (office.officeStatus === "rejected" || office.officeStatus === "suspended") && (
+                                        <p className="text-red-500 text-xs">السبب: {office.officeStatusReason}</p>
+                                    )}
                                 </div>
                             </div>
                             {office.officeStatus === "approved" && (
@@ -447,6 +583,19 @@ export default function AdminPage() {
                                     </button>
                                 </div>
                             )}
+                            {office.officeStatus === "rejected" && (
+                                <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        disabled={acting === office._id}
+                                        onClick={() => act(office._id, "approve")}
+                                        className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-sm font-bold px-4 py-2 rounded-lg transition disabled:opacity-60"
+                                    >
+                                        <Check className="w-4 h-4" />
+                                        اعتماد
+                                    </button>
+                                </div>
+                            )}
                             {office.officeStatus === "pending" && (
                                 <div className="flex gap-2">
                                     <button
@@ -472,6 +621,16 @@ export default function AdminPage() {
                         </article>
                     ))
                 )}
+                {!loadingList && (section === "offices" ? offices.length : section === "jobs" ? jobs.length : audit.length) < total && (
+                    <button
+                        type="button"
+                        disabled={loadingMore}
+                        onClick={() => fetchPage(page + 1)}
+                        className="w-full bg-white border border-border hover:border-primary text-text-body font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-60"
+                    >
+                        {loadingMore ? "جاري التحميل..." : "عرض المزيد"}
+                    </button>
+                )}
             </div>
             <ConfirmDialog
                 open={confirm !== null}
@@ -485,15 +644,16 @@ export default function AdminPage() {
                           : "متأكد إنك عايز ترفض؟ مفيش تراجع بعدها."
                 }
                 confirmLabel={confirm?.action === "delete" ? "حذف" : confirm?.action === "suspend" ? "إيقاف" : "رفض"}
-                onConfirm={() => {
-                    if (confirm) act(confirm.id, confirm.action);
+                reasonLabel={confirm && (confirm.action === "reject" || confirm.action === "suspend") ? "السبب (اختياري، هيظهر للمكتب)" : undefined}
+                onConfirm={(reason) => {
+                    if (confirm) act(confirm.id, confirm.action, reason);
                     setConfirm(null);
                 }}
                 onCancel={() => setConfirm(null)}
             />
             <ConfirmDialog
                 open={confirmAll}
-                title="هتوافق على كل الوظايف المستنية دفعة واحدة. متأكد؟"
+                title={selected.length > 0 ? `هتوافق على ${selected.length} وظيفة محددة. متأكد؟` : "هتوافق على كل الوظايف المستنية دفعة واحدة، حتى اللي مش ظاهرة في الصفحة. متأكد؟"}
                 confirmLabel="موافقة على الكل"
                 onConfirm={approveAll}
                 onCancel={() => setConfirmAll(false)}

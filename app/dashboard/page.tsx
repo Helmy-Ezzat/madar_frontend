@@ -158,11 +158,15 @@ export default function OfficeDashboardPage() {
         );
     }
 
-    if (dbUser?.officeStatus === "rejected") {
+    if (dbUser?.officeStatus === "rejected" || dbUser?.officeStatus === "suspended") {
+        const suspended = dbUser.officeStatus === "suspended";
         return (
             <main className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
                 <div className="bg-red-50 rounded-3xl p-8 max-w-md flex flex-col items-center gap-3">
-                    <p className="text-text-main font-bold text-lg">طلب التسجيل اترفض</p>
+                    <p className="text-text-main font-bold text-lg">{suspended ? "حساب المكتب موقوف" : "طلب التسجيل اترفض"}</p>
+                    {dbUser.officeStatusReason && (
+                        <p className="text-text-body text-sm leading-relaxed">السبب: {dbUser.officeStatusReason}</p>
+                    )}
                     <p className="text-text-body text-sm">للاستفسار كلمنا على <a href="mailto:hellmyezzat@gmail.com" className="text-primary hover:underline">hellmyezzat@gmail.com</a>.</p>
                 </div>
             </main>
@@ -360,6 +364,9 @@ export default function OfficeDashboardPage() {
                                             <MapPin className="w-3.5 h-3.5" />
                                             {job.job_info?.location} · {job.job_info?.salary}
                                         </p>
+                                        {(job.approval_status === "rejected" || job.approval_status === "suspended") && (job as { approval_reason?: string }).approval_reason && (
+                                            <p className="text-red-500 text-xs">السبب: {(job as { approval_reason?: string }).approval_reason}</p>
+                                        )}
                                     </div>
                                     <div className="flex items-center gap-1">
                                         {["approved", "closed", "pending", null, undefined, ""].includes(job.approval_status ?? null) && (

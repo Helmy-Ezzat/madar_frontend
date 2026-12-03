@@ -25,7 +25,8 @@ interface DbUser {
   photoURL: string;
   provider: string;
   role: string;
-  officeStatus: "pending" | "approved" | "rejected" | null;
+  officeStatus: "pending" | "approved" | "rejected" | "suspended" | null;
+  officeStatusReason?: string;
   officeName: string;
   licenseNumber: string;
   officeVerified?: boolean;
