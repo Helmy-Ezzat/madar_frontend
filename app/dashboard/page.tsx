@@ -96,9 +96,13 @@ export default function OfficeDashboardPage() {
 
     const submitUpgrade = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!upLicense.trim()) {
+            showToast("اكتب رقم الترخيص الأول");
+            return;
+        }
         setUpgrading(true);
         try {
-            await upgradeToOffice({ officeName: upOfficeName.trim(), licenseNumber: upLicense.trim() || undefined });
+            await upgradeToOffice({ officeName: upOfficeName.trim(), licenseNumber: upLicense.trim() });
             showToast("طلبك وصل، حسابك بقى تحت المراجعة");
             window.location.reload();
         } catch (err) {
@@ -127,7 +131,7 @@ export default function OfficeDashboardPage() {
                 </p>
                 <form onSubmit={submitUpgrade} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4 w-full max-w-md text-start">
                     <FloatingInput id="up-office" type="text" label="اسم المكتب" value={upOfficeName} onChange={(e) => setUpOfficeName(e.target.value)} required />
-                    <FloatingInput id="up-license" type="text" label="رقم الترخيص (اختياري)" value={upLicense} onChange={(e) => setUpLicense(e.target.value)} />
+                    <FloatingInput id="up-license" type="text" label="رقم الترخيص" value={upLicense} onChange={(e) => setUpLicense(e.target.value)} required />
                     <button
                         type="submit"
                         disabled={upgrading}

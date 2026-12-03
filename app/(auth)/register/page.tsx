@@ -29,6 +29,7 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [officeNameError, setOfficeNameError] = useState("");
+  const [licenseError, setLicenseError] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const { register, loginWithGoogle } = useAuth();
@@ -54,7 +55,7 @@ export default function RegisterPage() {
         password,
         displayName,
         accountType === "office"
-          ? { officeName: officeName.trim(), licenseNumber: licenseNumber.trim() || undefined }
+          ? { officeName: officeName.trim(), licenseNumber: licenseNumber.trim() }
           : undefined
       );
       router.push("/");
@@ -70,16 +71,22 @@ export default function RegisterPage() {
   async function handleGoogle() {
     setError("");
     setOfficeNameError("");
-    if (accountType === "office" && !officeName.trim()) {
-      setOfficeNameError("اكتب اسم المكتب الأول");
-      document.getElementById("officeName")?.focus();
-      return;
+    setLicenseError("");
+    if (accountType === "office") {
+      const missingName = !officeName.trim();
+      const missingLicense = !licenseNumber.trim();
+      if (missingName) setOfficeNameError("اكتب اسم المكتب الأول");
+      if (missingLicense) setLicenseError("اكتب رقم الترخيص الأول");
+      if (missingName || missingLicense) {
+        document.getElementById(missingName ? "officeName" : "licenseNumber")?.focus();
+        return;
+      }
     }
     setGoogleLoading(true);
     try {
       await loginWithGoogle(
         accountType === "office"
-          ? { officeName: officeName.trim(), licenseNumber: licenseNumber.trim() || undefined }
+          ? { officeName: officeName.trim(), licenseNumber: licenseNumber.trim() }
           : undefined
       );
       router.push(accountType === "office" ? "/dashboard" : "/");
@@ -165,10 +172,19 @@ export default function RegisterPage() {
             <FloatingInput
               id="licenseNumber"
               type="text"
-              label="رقم الترخيص (اختياري)"
+              label="رقم الترخيص"
               value={licenseNumber}
-              onChange={(e) => setLicenseNumber(e.target.value)}
+              onChange={(e) => {
+                setLicenseNumber(e.target.value);
+                if (licenseError) setLicenseError("");
+              }}
+              required
             />
+            {licenseError && (
+              <p className="text-red-500 text-sm -mt-2" role="alert">
+                {licenseError}
+              </p>
+            )}
             <p className="text-xs text-text-muted -mt-2">
               حسابات مكاتب إلحاق العمالة بتتفعّل بعد مراجعة الإدارة، وبعدها بتقدر تنزل وظائف. شارة "مكتب موثّق" بتتدي يدويًا من الإدارة بعد مراجعة الترخيص.
             </p>
