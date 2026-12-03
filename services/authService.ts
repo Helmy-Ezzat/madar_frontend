@@ -9,15 +9,15 @@ import {
   type User,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { SERVICE_UNAVAILABLE } from "@/lib/authErrors";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
 function getFirebaseAuth() {
   if (!auth) {
-    throw new Error(
-      "لم يتم ضبط إعدادات Firebase بعد. يرجى إضافة مفاتيح Firebase في ملف .env.local"
-    );
+    console.error("Firebase is not configured: missing NEXT_PUBLIC_FIREBASE_* env vars");
+    throw new Error(SERVICE_UNAVAILABLE);
   }
   return auth;
 }
@@ -50,7 +50,7 @@ export async function syncUserWithBackend(user: User, officeProfile?: OfficeProf
     body: Object.keys(body).length ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
-    throw new Error("فشل مزامنة المستخدم مع السيرفر");
+    throw new Error("مقدرناش نكمّل تسجيل دخولك دلوقتي، جرّب تاني بعد شوية");
   }
   return res.json();
 }

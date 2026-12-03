@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import FloatingInput from "@/components/FloatingInput";
 import MarkerHighlight from "@/components/MarkerHighlight";
+import { friendlyAuthError } from "@/lib/authErrors";
 
 const GoogleIcon = () => (
   <svg width="20" height="20" viewBox="0 0 48 48">
@@ -61,7 +62,7 @@ export default function RegisterPage() {
       router.push("/");
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : "حدث خطأ أثناء إنشاء الحساب";
+        friendlyAuthError(err, "حدث خطأ أثناء إنشاء الحساب");
       setError(message);
     } finally {
       setLoading(false);
@@ -92,7 +93,7 @@ export default function RegisterPage() {
       router.push(accountType === "office" ? "/dashboard" : "/");
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : "حدث خطأ أثناء تسجيل الدخول بجوجل";
+        friendlyAuthError(err, "حدث خطأ أثناء تسجيل الدخول بجوجل");
       setError(message);
     } finally {
       setGoogleLoading(false);
