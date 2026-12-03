@@ -186,7 +186,7 @@ export default function RegisterPage() {
               </p>
             )}
             <p className="text-xs text-text-muted -mt-2">
-              حسابات مكاتب إلحاق العمالة بتتفعّل بعد مراجعة الإدارة، وبعدها بتقدر تنزل وظائف. شارة "مكتب موثّق" بتتدي يدويًا من الإدارة بعد مراجعة الترخيص.
+              حسابات مكاتب إلحاق العمالة بتتفعّل بعد مراجعة الإدارة، وبعدها بتقدر تنزل وظائف. شارة "مكتب موثّق" تمنحها الإدارة يدويًا بعد مراجعة الترخيص.
             </p>
           </>
         )}
@@ -236,9 +236,7 @@ export default function RegisterPage() {
           <div className="flex-1 h-px bg-border" />
         </div>
       ) : (
-        <p className="text-xs text-text-muted my-4 leading-relaxed">
-          تسجيل المكاتب بحساب جوجل فقط، عشان نتأكد إن الإيميل بتاعك حقيقي.
-        </p>
+        <div className="my-4" />
       )}
 
       <button
