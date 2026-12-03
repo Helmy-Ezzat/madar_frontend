@@ -147,7 +147,7 @@ export default function OfficeDashboardPage() {
                     <Building2 className="w-10 h-10 text-primary" />
                     <p className="text-text-main font-bold text-lg">حسابك تحت المراجعة</p>
                     <p className="text-text-body text-sm leading-relaxed">
-                        طلب تسجيل مكتب <strong>{dbUser.officeName}</strong> وصلنا. الإدارة بتراجع حسابات مكاتب إلحاق العمالة يدويًا، وأول ما يتفعّل هتقدر تنزل وظائف بشارة "مكتب إلحاق عمالة معتمد".
+                        طلب تسجيل مكتب <strong>{dbUser.officeName}</strong> وصلنا. الإدارة بتراجع حسابات مكاتب إلحاق العمالة يدويًا، وأول ما يتفعّل هتقدر تنزل وظائف. مفيش إشعار بيوصلك لما يتفعّل، فادخل الصفحة دي تاني تتابع الحالة. شارة "مكتب موثّق" بتتدي يدويًا بعد مراجعة ترخيص المكتب.
                     </p>
                 </div>
             </main>
