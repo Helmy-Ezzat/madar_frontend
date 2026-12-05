@@ -145,9 +145,10 @@ export default function AdminPage() {
     }, [isAdmin, load]);
 
     const approveAll = async () => {
+        if (selected.length === 0) return;
         setApprovingAll(true);
         try {
-            const res = await adminApproveAllJobs(selected.length > 0 ? selected : undefined);
+            const res = await adminApproveAllJobs(selected);
             const n = (res.data as { approved?: number } | undefined)?.approved ?? 0;
             showToast(n > 0 ? `اتقبلوا كلهم (${n})` : "مفيش وظايف مستنية موافقة");
             await load();
@@ -271,8 +272,10 @@ export default function AdminPage() {
         );
     }
 
+    const showBulkBar = section === "jobs" && selected.length > 0;
+
     return (
-        <main className="bg-background min-h-screen py-10 px-4">
+        <main className={`bg-background min-h-screen pt-10 px-4 ${showBulkBar ? "pb-28" : "pb-10"}`}>
             <div className="max-w-6xl mx-auto flex flex-col gap-6">
                 <h1 className="text-2xl font-bold text-text-main">الإدارة</h1>
 
@@ -377,16 +380,6 @@ export default function AdminPage() {
                             </button>
                         </form>
                     )}
-                    {(selected.length > 0 || (counts?.pendingJobs ?? 0) > 0) && (
-                        <button
-                            type="button"
-                            disabled={approvingAll}
-                            onClick={() => setConfirmAll(true)}
-                            className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl transition text-sm disabled:opacity-60"
-                        >
-                            {approvingAll ? "جاري الموافقة..." : selected.length > 0 ? `موافقة على المحدد (${selected.length})` : `موافقة على كل المعلّق (${counts?.pendingJobs ?? 0})`}
-                        </button>
-                    )}
                     {listError ? (
                         <ListError message={listError} onRetry={load} />
                     ) : jobs.length === 0 ? (
@@ -421,6 +414,30 @@ export default function AdminPage() {
                     </Suspense>
                 )}
             </div>
+            {showBulkBar && (
+                <div className="fixed inset-x-0 bottom-0 z-30 bg-white border-t border-border shadow-[0_-4px_16px_rgba(15,23,42,0.08)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                    <div className="max-w-6xl mx-auto flex items-center gap-3">
+                        <p role="status" aria-live="polite" className="text-text-main text-sm font-bold">
+                            {selected.length} محدد
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => setSelected([])}
+                            className="text-text-body hover:text-text-main text-xs font-bold underline cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        >
+                            إلغاء التحديد
+                        </button>
+                        <button
+                            type="button"
+                            disabled={approvingAll}
+                            onClick={() => setConfirmAll(true)}
+                            className="ms-auto bg-primary hover:bg-primary-hover text-white font-bold px-5 py-2.5 rounded-xl transition text-sm disabled:opacity-60 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        >
+                            {approvingAll ? "جاري الموافقة..." : `موافقة على المحدد (${selected.length})`}
+                        </button>
+                    </div>
+                </div>
+            )}
             <ConfirmDialog
                 open={confirm !== null}
                 title={
@@ -442,8 +459,8 @@ export default function AdminPage() {
             />
             <ConfirmDialog
                 open={confirmAll}
-                title={selected.length > 0 ? `هتوافق على ${selected.length} وظيفة محددة. متأكد؟` : "هتوافق على كل الوظايف المستنية دفعة واحدة، حتى اللي مش ظاهرة في الصفحة. متأكد؟"}
-                confirmLabel="موافقة على الكل"
+                title={`هتوافق على ${selected.length} وظيفة محددة. متأكد؟`}
+                confirmLabel="موافقة على المحدد"
                 onConfirm={approveAll}
                 onCancel={() => setConfirmAll(false)}
             />
