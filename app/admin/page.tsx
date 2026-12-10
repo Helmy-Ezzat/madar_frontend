@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
 import JobsList from "./_components/JobsList";
 import OfficesList from "./_components/OfficesList";
-import { EmptyState, ListError, TH, type ActionDef, type AdminAction } from "./_components/adminShared";
+import { EmptyState, ListError, TH, STICKY_CELL, STICKY_CELL_OFFSET, STICKY_EDGE, type ActionDef, type AdminAction } from "./_components/adminShared";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
@@ -420,10 +420,10 @@ export default function AdminPage() {
                                 <caption className="sr-only">سجل إجراءات الإدارة: الإجراء والهدف والسبب والإدمن والتاريخ والحذف</caption>
                                 <thead>
                                     <tr>
-                                        <th scope="col" className={`${TH} w-12`}>
+                                        <th scope="col" className={`${TH} w-12 sticky start-0 z-20`}>
                                             <span className="sr-only">تحديد</span>
                                         </th>
-                                        <th scope="col" className={TH}>الإجراء</th>
+                                        <th scope="col" className={`${TH} sticky start-12 z-20 ${STICKY_EDGE} whitespace-nowrap max-w-[240px]`}>الإجراء</th>
                                         <th scope="col" className={TH}>السبب</th>
                                         <th scope="col" className={TH}>الإدمن · التاريخ</th>
                                         <th scope="col" className={TH}>حذف</th>
@@ -431,15 +431,15 @@ export default function AdminPage() {
                                 </thead>
                                 <tbody>
                                     {audit.map((row) => (
-                                        <tr key={row._id} className="border-t border-border align-top hover:bg-surface">
-                                            <td className="px-3 py-3">
+                                        <tr key={row._id} className="group border-t border-border align-top hover:bg-surface">
+                                            <td className={`px-3 py-3 ${STICKY_CELL} bg-white group-hover:bg-surface`}>
                                                 <Checkbox
                                                     checked={selectedAuditIds.has(row._id)}
                                                     onChange={(e) => toggleAuditSelect(row._id, e.target.checked)}
                                                     aria-label={`تحديد: ${AUDIT_LABELS[row.action] ?? row.action}`}
                                                 />
                                             </td>
-                                            <td className="px-3 py-3 text-text-main text-sm font-bold break-words">
+                                            <td className={`px-3 py-3 text-text-main text-sm font-bold whitespace-nowrap max-w-[240px] truncate ${STICKY_CELL_OFFSET} ${STICKY_EDGE} bg-white group-hover:bg-surface`}>
                                                 {AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}
                                             </td>
                                             <td className="px-3 py-3 text-text-body text-xs break-words">{row.reason || "—"}</td>

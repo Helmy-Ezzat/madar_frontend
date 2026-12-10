@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 import VerifiedTick from "@/components/VerifiedTick";
 import Checkbox from "@/components/Checkbox";
 import type { AdminJob } from "@/services/officeDashboardService";
-import { ActionButtons, FOCUS_RING, StatusBadge, TH, formatDate, jobActions, type ActionDef } from "./adminShared";
+import { ActionButtons, FOCUS_RING, StatusBadge, TH, STICKY_CELL, STICKY_CELL_OFFSET, STICKY_EDGE, formatDate, jobActions, type ActionDef } from "./adminShared";
 
 interface RowProps {
     job: AdminJob;
@@ -70,13 +70,13 @@ const JobRow = memo(function JobRow({ job, selected, expanded, busy, onSelect, o
     const detailsId = `job-details-${id}`;
     return (
         <>
-            <tr className={`border-t border-border align-top ${expanded ? "bg-primary-tint/50" : "hover:bg-surface"}`}>
-                <td className="px-3 py-3 w-12">
+            <tr className={`group border-t border-border align-top ${expanded ? "bg-primary-tint/50" : "hover:bg-surface"}`}>
+                <td className={`px-3 py-3 w-12 ${STICKY_CELL} ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>
                     {pending && (
                         <Checkbox checked={selected} onChange={(e) => onSelect(id, e.target.checked)} aria-label={`تحديد: ${title}`} />
                     )}
                 </td>
-                <th scope="row" className="px-3 py-3 text-start font-bold text-text-main text-sm">{title}</th>
+                <th scope="row" className={`px-3 py-3 text-start font-bold text-text-main text-sm whitespace-nowrap max-w-[220px] truncate ${STICKY_CELL_OFFSET} ${STICKY_EDGE} ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>{title}</th>
                 <td className="px-3 py-3 text-sm text-text-body">
                     <span className="inline-flex items-center gap-2 flex-wrap">
                         {job.company_name}
@@ -146,7 +146,7 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds,
                     <caption className="sr-only">جدول الوظائف: المسمى والشركة والمدينة والراتب والمصدر والتاريخ والحالة والإجراءات</caption>
                     <thead>
                         <tr>
-                            <th scope="col" className={`${TH} w-12`}>
+                            <th scope="col" className={`${TH} w-12 sticky start-0 z-20`}>
                                 {pendingIds.length > 0 && (
                                     <Checkbox
                                         checked={allChecked}
@@ -155,7 +155,7 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds,
                                     />
                                 )}
                             </th>
-                            <th scope="col" className={TH}>المسمى</th>
+                            <th scope="col" className={`${TH} sticky start-12 z-20 ${STICKY_EDGE} whitespace-nowrap max-w-[220px]`}>المسمى</th>
                             <th scope="col" className={TH}>الشركة / المكتب</th>
                             <th scope="col" className={TH}>المدينة</th>
                             <th scope="col" className={TH}>الراتب</th>

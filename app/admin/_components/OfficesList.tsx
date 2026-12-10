@@ -3,7 +3,7 @@
 import { memo } from "react";
 import VerifiedTick from "@/components/VerifiedTick";
 import type { AdminOffice } from "@/services/officeDashboardService";
-import { ActionButtons, StatusBadge, TH, formatDate, officeActions, type ActionDef } from "./adminShared";
+import { ActionButtons, StatusBadge, TH, STICKY_CELL, STICKY_EDGE, formatDate, officeActions, type ActionDef } from "./adminShared";
 
 interface RowProps {
     office: AdminOffice;
@@ -17,8 +17,8 @@ const showReason = (o: AdminOffice) => !!o.officeStatusReason && (o.officeStatus
 const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) {
     const name = nameOf(office);
     return (
-        <tr className="border-t border-border align-top hover:bg-surface">
-            <th scope="row" className="px-3 py-3 text-start font-bold text-text-main text-sm break-words">
+        <tr className="group border-t border-border align-top hover:bg-surface">
+            <th scope="row" title={name} className={`px-3 py-3 text-start font-bold text-text-main text-sm whitespace-nowrap max-w-[200px] truncate ${STICKY_CELL} ${STICKY_EDGE} bg-white group-hover:bg-surface`}>
                 <span className="inline-flex items-center gap-2 flex-wrap">
                     {name}
                     {office.officeVerified === true && <VerifiedTick />}
@@ -59,7 +59,7 @@ export default function OfficesList({ offices, actingId, onAction }: ListProps) 
                     <caption className="sr-only">جدول المكاتب: الاسم والبريد والترخيص والمسؤول وتاريخ التسجيل والحالة والإجراءات</caption>
                     <thead>
                         <tr>
-                            <th scope="col" className={`${TH} w-[20%]`}>المكتب</th>
+                            <th scope="col" className={`${TH} w-[20%] sticky start-0 z-20 ${STICKY_EDGE} whitespace-nowrap max-w-[200px]`}>المكتب</th>
                             <th scope="col" className={`${TH} w-[24%]`}>الإيميل</th>
                             <th scope="col" className={`${TH} w-[10%]`}>الترخيص</th>
                             <th scope="col" className={`${TH} w-[13%]`}>المسؤول</th>

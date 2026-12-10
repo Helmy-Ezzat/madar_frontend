@@ -11,6 +11,18 @@ export const FOCUS_RING =
 /** Shared header cell style for the admin tables. */
 export const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-surface-hover";
 
+/**
+ * Frozen first column on the admin tables: on horizontal scroll the first
+ * cell (name / title / action) sticks to the inline-start edge (the right in
+ * RTL) while the other columns slide under it. Pair with an opaque background
+ * (bg-white, or the row's state colour) so scrolled content never shows
+ * through, and STICKY_EDGE on the last frozen cell to mark the boundary.
+ */
+export const STICKY_CELL = "sticky start-0 z-10";
+/** One column in, for tables whose first column is the w-12 checkbox. */
+export const STICKY_CELL_OFFSET = "sticky start-12 z-10";
+export const STICKY_EDGE = "border-e border-border shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.3)]";
+
 export { default as StatusBadge } from "@/components/StatusBadge";
 
 type Tone = "primary" | "danger" | "warn" | "info";
