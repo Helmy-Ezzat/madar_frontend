@@ -14,7 +14,7 @@ function jobTitles(job: Job): string[] {
 }
 
 export default async function LatestJobs() {
-    const { jobs } = await getJobs({ limit: 6 });
+    const { jobs } = await getJobs({ limit: 3 });
     if (!jobs.length) return null;
 
     return (
