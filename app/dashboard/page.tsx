@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
+import { jobFormSchema, officeRequestSchema, validateFields, type FieldErrors } from "@/lib/validation";
 import VerifiedTick from "@/components/VerifiedTick";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import {
@@ -51,6 +52,9 @@ export default function OfficeDashboardPage() {
     const [confirmCloseJob, setConfirmCloseJob] = useState<string | null>(null);
     const [confirmReopenJob, setConfirmReopenJob] = useState<string | null>(null);
     const [editingJobId, setEditingJobId] = useState<string | null>(null);
+    const [postErrors, setPostErrors] = useState<FieldErrors>({});
+    const [editErrors, setEditErrors] = useState<FieldErrors>({});
+    const [upErrors, setUpErrors] = useState<FieldErrors>({});
     const [editTitle, setEditTitle] = useState("");
     const [editLocation, setEditLocation] = useState("");
     const [editSalary, setEditSalary] = useState("");
@@ -98,10 +102,12 @@ export default function OfficeDashboardPage() {
 
     const submitUpgrade = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!upLicense.trim()) {
-            showToast("اكتب رقم الترخيص الأول");
+        const v = validateFields(officeRequestSchema, { officeName: upOfficeName, licenseNumber: upLicense });
+        if (!v.ok) {
+            setUpErrors(v.errors);
             return;
         }
+        setUpErrors({});
         setUpgrading(true);
         try {
             await upgradeToOffice({ officeName: upOfficeName.trim(), licenseNumber: upLicense.trim() });
@@ -132,8 +138,8 @@ export default function OfficeDashboardPage() {
                     نفس حسابك الحالي هيبقى حساب مكتب. الإدارة بتراجع الطلب يدويًا، وأول ما يتفعّل هتقدر تنزل وظائف. مفيش إشعار بيوصلك لما يتفعّل، فادخل الصفحة دي تاني تتابع الحالة. شارة "مكتب موثّق" تمنحها الإدارة يدويًا بعد مراجعة ترخيص المكتب.
                 </p>
                 <form onSubmit={submitUpgrade} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4 w-full max-w-md text-start">
-                    <FloatingInput id="up-office" type="text" label="اسم المكتب" value={upOfficeName} onChange={(e) => setUpOfficeName(e.target.value)} required />
-                    <FloatingInput id="up-license" type="text" label="رقم الترخيص" value={upLicense} onChange={(e) => setUpLicense(e.target.value)} required />
+                    <FloatingInput id="up-office" type="text" label="اسم المكتب" value={upOfficeName} onChange={(e) => { setUpOfficeName(e.target.value); if (upErrors.officeName) setUpErrors((p) => ({ ...p, officeName: "" })); }} error={upErrors.officeName} required />
+                    <FloatingInput id="up-license" type="text" label="رقم الترخيص" value={upLicense} onChange={(e) => { setUpLicense(e.target.value); if (upErrors.licenseNumber) setUpErrors((p) => ({ ...p, licenseNumber: "" })); }} error={upErrors.licenseNumber} required />
                     <Button
                         type="submit"
                         disabled={upgrading}
@@ -177,6 +183,12 @@ export default function OfficeDashboardPage() {
 
     const submitJob = async (e: React.FormEvent) => {
         e.preventDefault();
+        const v = validateFields(jobFormSchema, { title, location, summary, salary: salary || undefined, experience: experience || undefined });
+        if (!v.ok) {
+            setPostErrors(v.errors);
+            return;
+        }
+        setPostErrors({});
         setPosting(true);
         try {
             await createOfficeJob({ title, location, summary, salary: salary || undefined, experience: experience || undefined });
@@ -222,6 +234,7 @@ export default function OfficeDashboardPage() {
     };
 
     const startEdit = (job: Job) => {
+        setEditErrors({});
         setEditingJobId(job._id);
         setEditTitle(job.job_info?.job_titles?.[0] ?? "");
         setEditLocation(job.job_info?.location ?? "");
@@ -233,6 +246,12 @@ export default function OfficeDashboardPage() {
     const submitEdit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!editingJobId) return;
+        const v = validateFields(jobFormSchema, { title: editTitle, location: editLocation, summary: editSummary, salary: editSalary || undefined, experience: editExperience || undefined });
+        if (!v.ok) {
+            setEditErrors(v.errors);
+            return;
+        }
+        setEditErrors({});
         setSavingEdit(true);
         try {
             await updateOfficeJob(editingJobId, {
@@ -305,22 +324,24 @@ export default function OfficeDashboardPage() {
                 <section className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-4">
                     <h2 className="text-lg font-bold text-text-main">نزّل وظيفة جديدة</h2>
                     <form onSubmit={submitJob} className="flex flex-col gap-4">
-                        <FloatingInput id="job-title" type="text" label="المسمى الوظيفي" value={title} onChange={(e) => setTitle(e.target.value)} required />
-                        <FloatingInput id="job-location" type="text" label="المدينة / الدولة" value={location} onChange={(e) => setLocation(e.target.value)} required />
+                        <FloatingInput id="job-title" type="text" label="المسمى الوظيفي" value={title} onChange={(e) => { setTitle(e.target.value); if (postErrors.title) setPostErrors((p) => ({ ...p, title: "" })); }} error={postErrors.title} required />
+                        <FloatingInput id="job-location" type="text" label="المدينة / الدولة" value={location} onChange={(e) => { setLocation(e.target.value); if (postErrors.location) setPostErrors((p) => ({ ...p, location: "" })); }} error={postErrors.location} required />
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <FloatingInput id="job-salary" type="text" label="الراتب (اختياري)" value={salary} onChange={(e) => setSalary(e.target.value)} />
-                            <FloatingInput id="job-experience" type="text" label="الخبرة المطلوبة (اختياري)" value={experience} onChange={(e) => setExperience(e.target.value)} />
+                            <FloatingInput id="job-salary" type="text" label="الراتب (اختياري)" value={salary} onChange={(e) => { setSalary(e.target.value); if (postErrors.salary) setPostErrors((p) => ({ ...p, salary: "" })); }} error={postErrors.salary} />
+                            <FloatingInput id="job-experience" type="text" label="الخبرة المطلوبة (اختياري)" value={experience} onChange={(e) => { setExperience(e.target.value); if (postErrors.experience) setPostErrors((p) => ({ ...p, experience: "" })); }} error={postErrors.experience} />
                         </div>
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="job-summary" className="text-sm font-semibold text-text-main">تفاصيل الوظيفة</label>
                             <textarea
                                 id="job-summary"
                                 value={summary}
-                                onChange={(e) => setSummary(e.target.value)}
+                                onChange={(e) => { setSummary(e.target.value); if (postErrors.summary) setPostErrors((p) => ({ ...p, summary: "" })); }}
+                                aria-invalid={!!postErrors.summary}
                                 required
                                 rows={5}
-                                className="w-full rounded-lg border border-border px-3 py-2.5 text-sm focus:outline-none focus:border-primary resize-y"
+                                className={`w-full rounded-lg border px-3 py-2.5 text-sm focus:outline-none resize-y ${postErrors.summary ? "border-red-500 focus:border-red-500" : "border-border focus:border-primary"}`}
                             />
+                            {postErrors.summary && <p className="text-red-500 text-sm" role="alert">{postErrors.summary}</p>}
                         </div>
                         <Button
                             type="submit"
@@ -402,19 +423,21 @@ export default function OfficeDashboardPage() {
                                 {editingJobId === job._id && (
                                     <form onSubmit={submitEdit} className="border-t border-border-light pt-3 flex flex-col gap-3">
                                         <p className="text-xs text-text-muted">أي تعديل بيرجع الوظيفة للمراجعة قبل ما تظهر تاني.</p>
-                                        <FloatingInput id={`edit-title-${job._id}`} type="text" label="المسمى الوظيفي" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} required />
-                                        <FloatingInput id={`edit-location-${job._id}`} type="text" label="المدينة / الدولة" value={editLocation} onChange={(e) => setEditLocation(e.target.value)} required />
+                                        <FloatingInput id={`edit-title-${job._id}`} type="text" label="المسمى الوظيفي" value={editTitle} onChange={(e) => { setEditTitle(e.target.value); if (editErrors.title) setEditErrors((p) => ({ ...p, title: "" })); }} error={editErrors.title} required />
+                                        <FloatingInput id={`edit-location-${job._id}`} type="text" label="المدينة / الدولة" value={editLocation} onChange={(e) => { setEditLocation(e.target.value); if (editErrors.location) setEditErrors((p) => ({ ...p, location: "" })); }} error={editErrors.location} required />
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            <FloatingInput id={`edit-salary-${job._id}`} type="text" label="الراتب (اختياري)" value={editSalary} onChange={(e) => setEditSalary(e.target.value)} />
-                                            <FloatingInput id={`edit-experience-${job._id}`} type="text" label="الخبرة المطلوبة (اختياري)" value={editExperience} onChange={(e) => setEditExperience(e.target.value)} />
+                                            <FloatingInput id={`edit-salary-${job._id}`} type="text" label="الراتب (اختياري)" value={editSalary} onChange={(e) => { setEditSalary(e.target.value); if (editErrors.salary) setEditErrors((p) => ({ ...p, salary: "" })); }} error={editErrors.salary} />
+                                            <FloatingInput id={`edit-experience-${job._id}`} type="text" label="الخبرة المطلوبة (اختياري)" value={editExperience} onChange={(e) => { setEditExperience(e.target.value); if (editErrors.experience) setEditErrors((p) => ({ ...p, experience: "" })); }} error={editErrors.experience} />
                                         </div>
                                         <textarea
                                             value={editSummary}
-                                            onChange={(e) => setEditSummary(e.target.value)}
+                                            onChange={(e) => { setEditSummary(e.target.value); if (editErrors.summary) setEditErrors((p) => ({ ...p, summary: "" })); }}
+                                            aria-invalid={!!editErrors.summary}
                                             required
                                             rows={4}
-                                            className="w-full rounded-lg border border-border px-3 py-2.5 text-sm focus:outline-none focus:border-primary resize-y"
+                                            className={`w-full rounded-lg border px-3 py-2.5 text-sm focus:outline-none resize-y ${editErrors.summary ? "border-red-500 focus:border-red-500" : "border-border focus:border-primary"}`}
                                         />
+                                        {editErrors.summary && <p className="text-red-500 text-sm" role="alert">{editErrors.summary}</p>}
                                         <Button
                                             type="submit"
                                             disabled={savingEdit}
