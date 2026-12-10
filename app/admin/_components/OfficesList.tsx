@@ -3,7 +3,7 @@
 import { memo } from "react";
 import VerifiedTick from "@/components/VerifiedTick";
 import type { AdminOffice } from "@/services/officeDashboardService";
-import { ActionButtons, StatusBadge, TH, STICKY_CELL, TableScroll, formatDate, officeActions, type ActionDef } from "./adminShared";
+import { ActionButtons, StatusBadge, TH, STICKY_CELL, TableScroll, STICKY_BODY, STICKY_HEADER, StickyLabel, formatDate, officeActions, type ActionDef } from "./adminShared";
 
 interface RowProps {
     office: AdminOffice;
@@ -18,9 +18,9 @@ const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) 
     const name = nameOf(office);
     return (
         <tr className="group align-top hover:bg-surface">
-            <th scope="row" title={name} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm ${STICKY_CELL} sticky-cell-edge bg-white group-hover:bg-surface`}>
+            <th scope="row" title={name} className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`}>
                 <span className="flex items-center gap-1">
-                    <span className="sticky-name min-w-0">{name}</span>
+                    <StickyLabel>{name}</StickyLabel>
                     {office.officeVerified === true && <VerifiedTick />}
                 </span>
             </th>
@@ -55,11 +55,11 @@ const EMPTY = <span className="text-text-muted">—</span>;
 export default function OfficesList({ offices, actingId, onAction }: ListProps) {
     return (
         <TableScroll>
-                <table className="w-full min-w-[820px] table-fixed border-collapse">
+                <table className="w-full min-w-[820px] table-fixed">
                     <caption className="sr-only">جدول المكاتب: الاسم والبريد والترخيص والمسؤول وتاريخ التسجيل والحالة والإجراءات</caption>
                     <thead>
                         <tr>
-                            <th scope="col" className={`${TH} w-[130px] md:w-[20%] sticky start-0 z-20 sticky-cell-edge`}>المكتب</th>
+                            <th scope="col" className={`${TH} w-[130px] md:w-[20%] ${STICKY_HEADER} sticky-cell-edge`}>المكتب</th>
                             <th scope="col" className={`${TH} w-[230px] md:w-[24%]`}>الإيميل</th>
                             <th scope="col" className={`${TH} w-[10%]`}>الترخيص</th>
                             <th scope="col" className={`${TH} w-[13%]`}>المسؤول</th>

@@ -21,6 +21,14 @@ export const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-sur
 export const STICKY_CELL = "sticky start-0 z-10";
 /** One column in, for tables whose first column is the w-12 checkbox. */
 export const STICKY_CELL_OFFSET = "sticky start-12 z-10";
+export const STICKY_HEADER = "sticky start-0 z-20";
+export const STICKY_HEADER_OFFSET = "sticky start-12 z-20";
+export const SELECT_COLUMN = "w-12 min-w-12 max-w-12";
+export const STICKY_BODY = "px-3 py-2 md:py-3 text-start text-sm font-bold text-text-main bg-white group-hover:bg-surface";
+
+export function StickyLabel({ children }: { children: React.ReactNode }) {
+    return <span className="sticky-name block min-w-0" dir="auto">{children}</span>;
+}
 
 /**
  * Horizontal-scroll wrapper for the admin tables. Tracks scrollLeft and sets

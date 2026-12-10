@@ -23,7 +23,7 @@ import {
     type AdminTelegramChannel,
     type AdminTelegramOffice,
 } from "@/services/officeDashboardService";
-import { ListError, TH, STICKY_CELL, TableScroll } from "../_components/adminShared";
+import { ListError, TH, STICKY_CELL, TableScroll, STICKY_BODY, STICKY_HEADER, StickyLabel } from "../_components/adminShared";
 
 type Pending = { office: AdminTelegramOffice; kind: "suspend" | "delete" } | null;
 
@@ -139,11 +139,11 @@ export default function ManagedOffices() {
                 <p className="text-text-muted text-sm">لسه مفيش مكاتب اتعملت.</p>
             ) : (
                 <TableScroll>
-                    <table className="w-full min-w-[860px] table-fixed border-collapse">
+                    <table className="w-full min-w-[860px] table-fixed">
                         <caption className="sr-only">مكاتب تليجرام: الاسم والترخيص والقنوات والوظايف والحالة والإجراءات</caption>
                         <thead>
                             <tr>
-                                <th scope="col" className={`${TH} w-[140px] md:w-[24%] sticky start-0 z-20 sticky-cell-edge`}>المكتب</th>
+                                <th scope="col" className={`${TH} w-[140px] md:w-[24%] ${STICKY_HEADER} sticky-cell-edge`}>المكتب</th>
                                 <th scope="col" className={`${TH} w-[80px] md:w-[9%]`}>الترخيص</th>
                                 <th scope="col" className={`${TH} w-[210px] md:w-[28%]`}>قناة التليجرام</th>
                                 <th scope="col" className={`${TH} w-[70px] md:w-[8%]`}>الوظايف</th>
@@ -154,8 +154,8 @@ export default function ManagedOffices() {
                         <tbody>
                             {offices.map((o) => (
                                 <tr key={o._id} className="group align-top hover:bg-surface">
-                                    <th scope="row" title={o.name} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm ${STICKY_CELL} sticky-cell-edge bg-white group-hover:bg-surface`}>
-                                        <Link href={`/offices/${o.slug}`} className="sticky-name block min-w-0 hover:text-primary hover:underline">{o.name}</Link>
+                                    <th scope="row" title={o.name} className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`}>
+                                        <Link href={`/offices/${o.slug}`} className="block min-w-0 hover:text-primary hover:underline"><StickyLabel>{o.name}</StickyLabel></Link>
                                         <span className="mt-1 block w-fit rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-text-muted">غير مسجل · مصدره تليجرام</span>
                                     </th>
                                     <td className="px-3 py-2 md:py-3 text-sm text-text-body break-words">{o.licenseNumber}</td>

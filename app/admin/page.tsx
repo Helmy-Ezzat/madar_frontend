@@ -5,7 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
 import JobsList from "./_components/JobsList";
 import OfficesList from "./_components/OfficesList";
-import { EmptyState, ListError, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, type ActionDef, type AdminAction } from "./_components/adminShared";
+import { EmptyState, ListError, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, STICKY_BODY, STICKY_HEADER, StickyLabel, STICKY_HEADER_OFFSET, SELECT_COLUMN, type ActionDef, type AdminAction } from "./_components/adminShared";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
@@ -540,11 +540,11 @@ export default function AdminPage() {
                             </form>
                         </Modal>
                         <TableScroll>
-                            <table className="w-full min-w-[480px] border-collapse">
+                            <table className="w-full min-w-[480px]">
                                 <caption className="sr-only">قائمة الأدمن الحاليين: الاسم والإيميل والإزالة</caption>
                                 <thead>
                                     <tr>
-                                        <th scope="col" className={`${TH} sticky start-0 z-20 sticky-cell-edge`}>الاسم</th>
+                                        <th scope="col" className={`${TH} ${STICKY_HEADER} sticky-cell-edge`}>الاسم</th>
                                         <th scope="col" className={TH}>الإيميل</th>
                                         <th scope="col" className={TH}>إزالة</th>
                                     </tr>
@@ -557,8 +557,8 @@ export default function AdminPage() {
                                     )}
                                     {filteredAdmins.map((a) => (
                                         <tr key={a._id} className="group align-top hover:bg-surface">
-                                            <th scope="row" className={`px-3 py-2 md:py-3 text-start text-text-main text-sm font-bold sticky-name ${STICKY_CELL} sticky-cell-edge bg-white group-hover:bg-surface`}>
-                                                {a.displayName || "—"}
+                                            <th scope="row" className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`}>
+                                                <StickyLabel>{a.displayName || "—"}</StickyLabel>
                                                 {a.firebaseUid === currentUid && (
                                                     <span className="ms-2 text-xs text-text-muted font-normal">(انت)</span>
                                                 )}
@@ -609,14 +609,14 @@ export default function AdminPage() {
                             )}
                         </div>
                         <TableScroll>
-                            <table className="w-full min-w-[640px] border-collapse">
+                            <table className="w-full min-w-[640px]">
                                 <caption className="sr-only">سجل إجراءات الإدارة: الإجراء والهدف والسبب والإدمن والتاريخ والحذف</caption>
                                 <thead>
                                     <tr>
-                                        <th scope="col" className={`${TH} w-12 sticky start-0 z-20`}>
+                                        <th scope="col" className={`${TH} ${SELECT_COLUMN} ${STICKY_HEADER}`}>
                                             <span className="sr-only">تحديد</span>
                                         </th>
-                                        <th scope="col" className={`${TH} sticky start-12 z-20 sticky-cell-edge`}>الإجراء</th>
+                                        <th scope="col" className={`${TH} ${STICKY_HEADER_OFFSET} sticky-cell-edge`}>الإجراء</th>
                                         <th scope="col" className={TH}>السبب</th>
                                         <th scope="col" className={TH}>الإدمن · التاريخ</th>
                                         <th scope="col" className={TH}>حذف</th>
@@ -625,16 +625,16 @@ export default function AdminPage() {
                                 <tbody>
                                     {audit.map((row) => (
                                         <tr key={row._id} className="group align-top hover:bg-surface">
-                                            <td className={`px-3 py-2 md:py-3 ${STICKY_CELL} bg-white group-hover:bg-surface`}>
+                                            <td className={`px-3 py-2 md:py-3 ${SELECT_COLUMN} ${STICKY_CELL} bg-white group-hover:bg-surface`}>
                                                 <Checkbox
                                                     checked={selectedAuditIds.has(row._id)}
                                                     onChange={(e) => toggleAuditSelect(row._id, e.target.checked)}
                                                     aria-label={`تحديد: ${AUDIT_LABELS[row.action] ?? row.action}`}
                                                 />
                                             </td>
-                                            <td className={`px-3 py-2 md:py-3 text-text-main text-sm font-bold sticky-name ${STICKY_CELL_OFFSET} sticky-cell-edge bg-white group-hover:bg-surface`}>
-                                                {AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}
-                                            </td>
+                                            <th scope="row" className={`${STICKY_BODY} ${STICKY_CELL_OFFSET} sticky-cell-edge`}>
+                                                <StickyLabel>{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}</StickyLabel>
+                                            </th>
                                             <td className="px-3 py-2 md:py-3 text-text-body text-xs break-words">{row.reason || "—"}</td>
                                             <td className="px-3 py-2 md:py-3 text-text-muted text-xs whitespace-nowrap text-right" dir="ltr">
                                                 {row.adminEmail} · {new Date(row.createdAt).toLocaleString("ar-EG")}

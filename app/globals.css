@@ -59,6 +59,26 @@
     border-inline-end-color: var(--color-border);
 }
 
+.table-scroll-x .sticky-cell-edge::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -10px;
+    width: 10px;
+    pointer-events: none;
+    background: linear-gradient(to right, rgb(15 23 42 / 0.18), transparent);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.table-scroll-x:dir(rtl) .sticky-cell-edge::after {
+    background: linear-gradient(to left, rgb(15 23 42 / 0.18), transparent);
+}
+
+.table-scroll-x[data-scrolled="true"] .sticky-cell-edge::after {
+    opacity: 1;
+}
+
 /* border-separate (spacing 0) with cell-level row separators: sticky cells
    misalign collapsed borders by 1px, which showed as a step at the frozen
    edge. Renders identically otherwise. */

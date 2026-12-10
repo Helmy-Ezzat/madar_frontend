@@ -5,7 +5,7 @@ import Modal from "@/components/Modal";
 import VerifiedTick from "@/components/VerifiedTick";
 import Checkbox from "@/components/Checkbox";
 import type { AdminJob } from "@/services/officeDashboardService";
-import { ActionButtons, FOCUS_RING, StatusBadge, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, formatDate, jobActions, type ActionDef } from "./adminShared";
+import { ActionButtons, FOCUS_RING, StatusBadge, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, STICKY_BODY, STICKY_HEADER, StickyLabel, STICKY_HEADER_OFFSET, SELECT_COLUMN, formatDate, jobActions, type ActionDef } from "./adminShared";
 
 interface RowProps {
     job: AdminJob;
@@ -65,12 +65,12 @@ const JobRow = memo(function JobRow({ job, selected, busy, onSelect, onOpen, onA
     const pending = job.approval_status === "pending";
     return (
         <tr className="group align-top hover:bg-surface">
-            <td className={`px-3 py-2 md:py-3 w-12 ${STICKY_CELL} bg-white group-hover:bg-surface`}>
+            <td className={`px-3 py-2 md:py-3 ${SELECT_COLUMN} ${STICKY_CELL} bg-white group-hover:bg-surface`}>
                 {pending && (
                     <Checkbox checked={selected} onChange={(e) => onSelect(id, e.target.checked)} aria-label={`تحديد: ${title}`} />
                 )}
             </td>
-            <th scope="row" title={title} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm sticky-name ${STICKY_CELL_OFFSET} sticky-cell-edge bg-white group-hover:bg-surface`}>{title}</th>
+            <th scope="row" title={title} className={`${STICKY_BODY} ${STICKY_CELL_OFFSET} sticky-cell-edge`}><StickyLabel>{title}</StickyLabel></th>
             <td className="px-3 py-2 md:py-3 text-sm text-text-body">
                 <span className="inline-flex items-center gap-2 flex-nowrap md:flex-wrap whitespace-nowrap">
                     {job.company_name}
@@ -128,11 +128,11 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, detailsId, a
     const openJob = jobs.find((j) => j._id === detailsId) ?? null;
     return (
         <TableScroll>
-                <table className="w-full min-w-[960px] border-collapse">
+                <table className="w-full min-w-[960px]">
                     <caption className="sr-only">جدول الوظائف: المسمى والشركة والمدينة والراتب والمصدر والتاريخ والحالة والإجراءات</caption>
                     <thead>
                         <tr>
-                            <th scope="col" className={`${TH} w-12 sticky start-0 z-20`}>
+                            <th scope="col" className={`${TH} ${SELECT_COLUMN} ${STICKY_HEADER}`}>
                                 {pendingIds.length > 0 && (
                                     <Checkbox
                                         checked={allChecked}
@@ -141,7 +141,7 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, detailsId, a
                                     />
                                 )}
                             </th>
-                            <th scope="col" className={`${TH} sticky start-12 z-20 sticky-cell-edge`}>المسمى</th>
+                            <th scope="col" className={`${TH} ${STICKY_HEADER_OFFSET} sticky-cell-edge`}>المسمى</th>
                             <th scope="col" className={TH}>الشركة / المكتب</th>
                             <th scope="col" className={TH}>المدينة</th>
                             <th scope="col" className={TH}>الراتب</th>
