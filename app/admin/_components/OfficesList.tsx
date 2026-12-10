@@ -25,7 +25,7 @@ const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) 
                     {office.officeVerified === true && <VerifiedTick />}
                 </span>
             </th>
-            <td className="px-3 py-3 text-xs text-text-muted" dir="ltr"><span className="block truncate" title={office.email}>{office.email}</span></td>
+            <td className="px-3 py-3 text-xs text-text-muted text-right" dir="ltr"><span className="block truncate" title={office.email}>{office.email}</span></td>
             <td className="px-3 py-3 text-sm text-text-body break-words">{office.licenseNumber || EMPTY}</td>
             <td className="px-3 py-3 text-sm text-text-body break-words">{office.displayName || EMPTY}</td>
             <td className="px-3 py-3 text-xs text-text-muted whitespace-nowrap">{formatDate(office.createdAt)}</td>
