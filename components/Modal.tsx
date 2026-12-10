@@ -33,11 +33,14 @@ export default function Modal({
     title,
     onClose,
     children,
+    size = "md",
 }: {
     open: boolean;
     title: string;
     onClose: () => void;
     children: React.ReactNode;
+    /** "md" (default) is the narrow form dialog. "wide" grows on tablets/desktop for content-heavy dialogs; phones keep the bottom sheet. */
+    size?: "md" | "wide";
 }) {
     const isMobile = useIsMobile();
     const dragControls = useDragControls();
@@ -93,7 +96,7 @@ export default function Modal({
                                 ? { type: "spring", damping: 40, stiffness: 400, mass: 0.1 }
                                 : { duration: 0.15 }
                         }
-                        className="relative bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[85vh] flex flex-col overflow-hidden"
+                        className={`relative bg-white w-full ${size === "wide" ? "sm:max-w-2xl lg:max-w-4xl" : "sm:max-w-md"} rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[85vh] flex flex-col overflow-hidden`}
                     >
                         {/* Drag handle, phones only (same as the filter drawer). */}
                         <div

@@ -162,7 +162,7 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, detailsId, a
                         ))}
                     </tbody>
                 </table>
-            <Modal open={openJob !== null} title={openJob ? jobTitle(openJob) : ""} onClose={onCloseDetails}>
+            <Modal open={openJob !== null} title={openJob ? jobTitle(openJob) : ""} onClose={onCloseDetails} size="wide">
                 {openJob && <JobDetails job={openJob} id={`job-details-${openJob._id}`} />}
             </Modal>
         </TableScroll>
