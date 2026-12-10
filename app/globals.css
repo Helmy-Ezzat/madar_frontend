@@ -47,8 +47,8 @@
     }
 }
 
-/* Admin tables: the frozen first column's divider/shadow appears only once
-   the table has actually been scrolled sideways (RTL: scrollLeft goes
+/* Admin tables: the frozen first column's divider appears only once the
+   table has actually been scrolled sideways (RTL: scrollLeft goes
    negative), so at rest it looks exactly like the other columns. */
 .table-scroll-x .sticky-cell-edge {
     border-inline-end: 1px solid transparent;
@@ -57,6 +57,34 @@
 
 .table-scroll-x[data-scrolled="true"] .sticky-cell-edge {
     border-inline-end-color: var(--color-border);
+}
+
+/* border-separate (spacing 0) with cell-level row separators: sticky cells
+   misalign collapsed borders by 1px, which showed as a step at the frozen
+   edge. Renders identically otherwise. */
+.table-scroll-x table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table-scroll-x tbody > tr > * {
+    border-top: 1px solid var(--color-border);
+}
+
+/* Frozen name cell on phones, driven by the sideways-scroll state:
+   rest = smaller font, full name (wraps if needed); scrolled = compact
+   one line with ellipsis. */
+@media (max-width: 767px) {
+    .table-scroll-x .sticky-name {
+        font-size: 0.75rem;
+        line-height: 1.25rem;
+    }
+
+    .table-scroll-x[data-scrolled="true"] .sticky-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 }
 
 .sr-only {

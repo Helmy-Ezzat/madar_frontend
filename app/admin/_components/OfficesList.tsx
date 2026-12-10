@@ -17,10 +17,10 @@ const showReason = (o: AdminOffice) => !!o.officeStatusReason && (o.officeStatus
 const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) {
     const name = nameOf(office);
     return (
-        <tr className="group border-t border-border align-top hover:bg-surface">
+        <tr className="group align-top hover:bg-surface">
             <th scope="row" title={name} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm ${STICKY_CELL} sticky-cell-edge bg-white group-hover:bg-surface`}>
-                <span className="flex items-center gap-1 min-w-0">
-                    <span className="max-md:truncate">{name}</span>
+                <span className="flex items-center gap-1">
+                    <span className="sticky-name min-w-0">{name}</span>
                     {office.officeVerified === true && <VerifiedTick />}
                 </span>
             </th>
