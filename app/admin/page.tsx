@@ -348,7 +348,7 @@ export default function AdminPage() {
                                 : "bg-white border border-border text-text-body hover:border-primary"
                         }`}
                     >
-                        المكاتب
+                        المكاتب المسجلة
                         {counts && counts.pendingOffices > 0 && (
                             <span className="ms-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">
                                 {counts.pendingOffices}
@@ -388,15 +388,30 @@ export default function AdminPage() {
                 </div>
 
                 {section !== "audit" && (
-                <div className="relative">
-                    <Search className="w-4 h-4 text-text-muted absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
-                    <input
-                        type="search"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder={section === "offices" ? "ابحث باسم المكتب أو الإيميل أو الترخيص" : "ابحث بالمسمى أو الشركة أو الترخيص"}
-                        className="w-full bg-white border border-border rounded-xl py-2.5 ps-9 pe-3 text-sm text-text-main focus:outline-none focus:border-primary"
-                    />
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 bg-white border border-border rounded-2xl px-3 py-2.5">
+                    <h2 className="text-sm font-bold text-text-main shrink-0">
+                        {section === "offices" ? "المكاتب المسجلة" : "الوظائف"}
+                    </h2>
+                    <div className="relative flex-1 min-w-[180px]">
+                        <Search className="w-4 h-4 text-text-muted absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder={section === "offices" ? "ابحث باسم المكتب أو الإيميل أو الترخيص" : "ابحث بالمسمى أو الشركة أو الترخيص"}
+                            className="w-full bg-surface border border-border rounded-lg py-2 ps-9 pe-3 text-sm text-text-main focus:outline-none focus:border-primary"
+                        />
+                    </div>
+                    {section === "jobs" && (
+                        <button
+                            type="button"
+                            onClick={openPostForm}
+                            className="inline-flex shrink-0 items-center gap-1.5 bg-primary-deep hover:bg-primary text-white text-sm font-bold px-4 py-2 rounded-lg transition"
+                        >
+                            <Plus className="w-4 h-4" />
+                            نزّل وظيفة باسم مدار
+                        </button>
+                    )}
                 </div>
                 )}
 
@@ -480,14 +495,6 @@ export default function AdminPage() {
                     )
                 ) : section === "jobs" ? (
                     <>
-                    <button
-                        type="button"
-                        onClick={openPostForm}
-                        className="inline-flex items-center gap-1.5 self-start bg-primary-deep hover:bg-primary text-white text-sm font-bold px-4 py-2 rounded-lg transition"
-                    >
-                        <Plus className="w-4 h-4" />
-                        نزّل وظيفة باسم مدار
-                    </button>
                     <Modal open={showPostForm} title="نزّل وظيفة باسم مدار" onClose={() => setShowPostForm(false)}>
                         <form onSubmit={submitPost} className="flex flex-col gap-4">
                             <p className="text-text-muted text-xs">الوظيفة هتظهر باسم مدار نفسها، مش باسم أي مكتب.</p>
