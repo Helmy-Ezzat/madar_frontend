@@ -74,11 +74,12 @@ const JOB_ACTIONS: Record<string, ActionDef[]> = {
 };
 
 const OFFICE_APPROVE: ActionDef = { action: "approve", label: "اعتماد", tone: "primary", icon: "check", mode: "run" };
+const OFFICE_DELETE: ActionDef = { action: "delete", label: "حذف نهائي", tone: "danger", icon: "x", mode: "confirm" };
 const OFFICE_ACTIONS: Record<string, ActionDef[]> = {
     pending: [OFFICE_APPROVE, REJECT],
-    approved: [SUSPEND],
-    suspended: [{ action: "unsuspend", label: "إعادة تفعيل", tone: "primary", icon: "check", mode: "run" }],
-    rejected: [OFFICE_APPROVE],
+    approved: [SUSPEND, OFFICE_DELETE],
+    suspended: [{ action: "unsuspend", label: "إعادة تفعيل", tone: "primary", icon: "check", mode: "run" }, OFFICE_DELETE],
+    rejected: [OFFICE_APPROVE, OFFICE_DELETE],
 };
 const VERIFY: ActionDef = { action: "verify", label: "توثيق", tone: "info", mode: "run" };
 const UNVERIFY: ActionDef = { action: "unverify", label: "إلغاء التوثيق", tone: "info", mode: "run" };

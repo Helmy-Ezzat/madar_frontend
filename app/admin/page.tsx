@@ -20,7 +20,7 @@ import {
     adminSuspendOffice,
     adminUnsuspendOffice,
     adminVerifyOffice,
-    adminUnverifyOffice,
+    adminUnverifyOffice, adminDeleteOffice,
     adminListJobs,
     adminApproveJob,
     adminRejectJob,
@@ -53,6 +53,7 @@ const AUDIT_LABELS: Record<string, string> = {
     "job.suspend": "إيقاف وظيفة",
     "job.unsuspend": "إعادة نشر وظيفة",
     "job.delete": "حذف وظيفة",
+    "office.delete": "حذف مكتب نهائيا",
     "job.create_platform": "وظيفة باسم مدار",
 };
 
@@ -193,6 +194,9 @@ export default function AdminPage() {
                 } else if (action === "unverify") {
                     await adminUnverifyOffice(id);
                     showToast("اتشالت علامة التوثيق");
+                } else if (action === "delete") {
+                    await adminDeleteOffice(id);
+                    showToast("المكتب اتحذف نهائيا");
                 }
             } else {
                 if (action === "approve") {
@@ -550,7 +554,9 @@ export default function AdminPage() {
                 open={confirm !== null}
                 title={
                     confirm?.action === "delete"
-                        ? "متأكد إنك عايز تحذف الوظيفة؟ هتتحذف هي وكل التقديمات عليها، ومفيش تراجع."
+                        ? section === "offices"
+                            ? "متأكد إنك عايز تحذف المكتب نهائيا؟ هيتحذف هو وكل وظايفه وكل التقديمات عليها، ومفيش تراجع."
+                            : "متأكد إنك عايز تحذف الوظيفة؟ هتتحذف هي وكل التقديمات عليها، ومفيش تراجع."
                         : confirm?.action === "suspend"
                           ? section === "offices"
                               ? "متأكد إنك عايز توقف المكتب؟ مش هيقدر ينزل وظايف لحد ما يتفعل تاني."

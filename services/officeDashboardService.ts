@@ -189,6 +189,9 @@ export const adminUnsuspendJob = (id: string) =>
 export const adminDeleteJob = (id: string) =>
   authedFetch(`/admin/jobs/${id}`, { method: "DELETE" });
 
+export const adminDeleteOffice = (id: string) =>
+  authedFetch(`/admin/offices/${id}`, { method: "DELETE" });
+
 export const closeOfficeJob = (id: string, closed: boolean = true) =>
   authedFetch(`/jobs/mine/${id}/close`, { method: "PATCH", body: JSON.stringify({ closed }) });
 
