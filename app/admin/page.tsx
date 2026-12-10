@@ -11,6 +11,7 @@ import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
 import Checkbox from "@/components/Checkbox";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import InfoNote from "@/components/InfoNote";
 import Modal from "@/components/Modal";
 import Pagination from "@/app/jobs/_components/Pagination";
 import {
@@ -497,7 +498,7 @@ export default function AdminPage() {
                     <>
                     <Modal open={showPostForm} title="نزّل وظيفة باسم مدار" onClose={() => setShowPostForm(false)}>
                         <form onSubmit={submitPost} className="flex flex-col gap-4">
-                            <p className="text-text-muted text-xs">الوظيفة هتظهر باسم مدار نفسها، مش باسم أي مكتب.</p>
+                            <InfoNote small>الوظيفة هتظهر باسم مدار نفسها، مش باسم أي مكتب.</InfoNote>
                             <FloatingInput id="post-title" type="text" label="المسمى الوظيفي" value={postTitle} onChange={(e) => setPostTitle(e.target.value)} required />
                             <FloatingInput id="post-location" type="text" label="المدينة / الدولة" value={postLocation} onChange={(e) => setPostLocation(e.target.value)} required />
                             <FloatingInput id="post-salary" type="text" label="الراتب (اختياري)" value={postSalary} onChange={(e) => setPostSalary(e.target.value)} />

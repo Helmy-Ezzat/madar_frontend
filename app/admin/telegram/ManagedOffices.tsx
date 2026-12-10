@@ -10,6 +10,7 @@ import Modal from "@/components/Modal";
 import Button from "@/components/Button";
 import FloatingInput from "@/components/FloatingInput";
 import Tooltip from "@/components/Tooltip";
+import InfoNote from "@/components/InfoNote";
 import {
     adminAddChannel,
     adminDeleteTelegramOffice,
@@ -114,7 +115,7 @@ export default function ManagedOffices() {
                     <Plus size={16} /> إضافة قناة
                 </Button>
             </div>
-            <p className="text-text-muted text-sm">"إيقاف السحب" بيوقف قراءة القناة بس. "إخفاء من الموقع" بيخفي المكتب وكل وظايفه من الموقع والسحب يفضل شغال.</p>
+            <InfoNote>"إيقاف السحب" بيوقف قراءة القناة بس. "إخفاء من الموقع" بيخفي المكتب وكل وظايفه من الموقع والسحب يفضل شغال.</InfoNote>
             {notice && <p className="rounded-xl bg-primary-tint text-sm text-text-main p-3" role="status">{notice}</p>}
             {error ? (
                 <ListError message={error} onRetry={load} />
@@ -214,7 +215,7 @@ export default function ManagedOffices() {
                     <FloatingInput id="ch-link" label="رابط القناة (t.me/...)" dir="ltr" value={link} onChange={(e) => setLink(e.target.value)} required />
                     <FloatingInput id="ch-name" label="اسم المكتب" value={officeName} onChange={(e) => setOfficeName(e.target.value)} required />
                     <FloatingInput id="ch-lic" label="رقم الترخيص" inputMode="numeric" value={license} onChange={(e) => setLicense(e.target.value)} required />
-                    <p className="text-xs text-text-muted">القنوات العامة بس (رابط t.me/اسم). لو الترخيص ده ليه مكتب موجود، القناة بتتربط بيه بدل ما يتعمل مكتب جديد.</p>
+                    <InfoNote small>القنوات العامة بس (رابط t.me/اسم). لو الترخيص ده ليه مكتب موجود، القناة بتتربط بيه بدل ما يتعمل مكتب جديد.</InfoNote>
                     {formError && <p className="text-sm text-red-500" role="alert">{formError}</p>}
                     <Button type="submit" disabled={saving} className="bg-primary text-white font-bold py-3">{saving ? "جاري الإضافة..." : "إضافة"}</Button>
                 </form>
@@ -222,7 +223,7 @@ export default function ManagedOffices() {
             <Modal open={!!edit} title="تعديل اسم المكتب" onClose={() => setEdit(null)}>
                 <form onSubmit={submitEdit} className="flex flex-col gap-4">
                     <FloatingInput id="ch-edit" label="اسم المكتب" value={editName} onChange={(e) => setEditName(e.target.value)} required />
-                    <p className="text-xs text-text-muted">الاسم القديم بيتحفظ كاسم تاني، وبيتغير على كل وظايف المكتب.</p>
+                    <InfoNote small>الاسم القديم بيتحفظ كاسم تاني، وبيتغير على كل وظايف المكتب.</InfoNote>
                     {formError && <p className="text-sm text-red-500" role="alert">{formError}</p>}
                     <Button type="submit" disabled={saving} className="bg-primary text-white font-bold py-3">{saving ? "جاري الحفظ..." : "حفظ"}</Button>
                 </form>
