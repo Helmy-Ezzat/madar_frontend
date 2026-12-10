@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import ManagedOffices from "./ManagedOffices";
 
 export default function AdminTelegramPage() {
-    const { dbUser, loading } = useAuth();
+    const { user, dbUser, dbUserError, loading } = useAuth();
     const isAdmin = dbUser?.isAdmin === true;
 
     if (loading) {
@@ -16,6 +16,22 @@ export default function AdminTelegramPage() {
             </main>
         );
     }
+    if (user && !dbUser && dbUserError) {
+        return (
+            <main className="min-h-[60vh] flex flex-col items-center justify-center gap-3 px-4 text-center">
+                <p className="text-text-main font-bold">مقدرناش نتحقق من صلاحياتك دلوقتي.</p>
+                <p className="text-text-muted text-sm">السيرفر ممكن يكون لسه صاحي، جرب تاني.</p>
+                <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="inline-flex items-center py-2 px-5 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-semibold transition"
+                >
+                    إعادة المحاولة
+                </button>
+            </main>
+        );
+    }
+
     if (!isAdmin) {
         return (
             <main className="min-h-[60vh] flex items-center justify-center px-4">

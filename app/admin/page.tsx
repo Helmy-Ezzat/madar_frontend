@@ -69,7 +69,7 @@ const AUDIT_LABELS: Record<string, string> = {
 const PAGE_SIZE = 30;
 
 export default function AdminPage() {
-    const { dbUser, loading } = useAuth();
+    const { user, dbUser, dbUserError, loading } = useAuth();
     const showToast = useToast();
     const [section, setSection] = useState<"offices" | "jobs" | "audit">("offices");
     const status = "all";
@@ -320,6 +320,22 @@ export default function AdminPage() {
         return (
             <main className="min-h-[60vh] flex items-center justify-center">
                 <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            </main>
+        );
+    }
+
+    if (user && !dbUser && dbUserError) {
+        return (
+            <main className="min-h-[60vh] flex flex-col items-center justify-center gap-3 px-4 text-center">
+                <p className="text-text-main font-bold">مقدرناش نتحقق من صلاحياتك دلوقتي.</p>
+                <p className="text-text-muted text-sm">السيرفر ممكن يكون لسه صاحي، جرب تاني.</p>
+                <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="inline-flex items-center py-2 px-5 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-semibold transition"
+                >
+                    إعادة المحاولة
+                </button>
             </main>
         );
     }

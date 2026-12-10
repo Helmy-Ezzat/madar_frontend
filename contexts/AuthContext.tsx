@@ -39,6 +39,9 @@ interface AuthContextValue {
   user: User | null;
   dbUser: DbUser | null;
   loading: boolean;
+  /** True when the backend sync failed (server waking up, network), so
+   *  guards can tell an unverified state apart from verified-not-allowed. */
+  dbUserError: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, displayName: string, officeProfile?: { officeName: string; licenseNumber?: string }) => Promise<void>;
   loginWithGoogle: (officeProfile?: { officeName: string; licenseNumber?: string }) => Promise<void>;
@@ -50,6 +53,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [dbUser, setDbUser] = useState<DbUser | null>(null);
+  const [dbUserError, setDbUserError] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -60,12 +64,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
+      setDbUserError(false);
       if (firebaseUser) {
-        try {
-          const data = await syncUserWithBackend(firebaseUser);
-          setDbUser(data.data ?? data.user ?? data);
-        } catch {
-          setDbUser(null);
+        // One retry with a pause: the backend sleeps on the free host and the
+        // first sync after a cold start can fail, which used to leave even
+        // the admin behind the "admins only" gate until a manual reload.
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const data = await syncUserWithBackend(firebaseUser);
+            setDbUser(data.data ?? data.user ?? data);
+            break;
+          } catch {
+            setDbUser(null);
+            if (attempt === 0) {
+              await new Promise((r) => setTimeout(r, 3000));
+            } else {
+              setDbUserError(true);
+            }
+          }
         }
       } else {
         setDbUser(null);
@@ -104,6 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         dbUser,
+        dbUserError,
         loading,
         login,
         register,
