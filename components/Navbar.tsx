@@ -87,7 +87,7 @@ export default function Navbar() {
                 const { adminGetCounts } = await import("@/services/officeDashboardService");
                 const res = await adminGetCounts();
                 const d = res?.data;
-                if (alive && d) setAdminPending((d.pendingOffices ?? 0) + (d.pendingJobs ?? 0));
+                if (alive && d) setAdminPending((d.pendingOffices ?? 0) + (d.pendingJobs ?? 0) + (d.newApplications ?? 0) + (d.pendingTelegramOffices ?? 0));
             } catch {
                 // badge failure should never break the nav
             }

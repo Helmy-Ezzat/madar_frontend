@@ -93,6 +93,7 @@ export interface AdminCounts {
   pendingOffices: number;
   pendingJobs: number;
   newApplications: number;
+  pendingTelegramOffices: number;
 }
 
 export const adminGetCounts = (): Promise<{ data?: AdminCounts }> =>
