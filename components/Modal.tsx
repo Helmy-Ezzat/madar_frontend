@@ -26,10 +26,19 @@ export default function Modal({
             if (e.key === "Escape") onClose();
         };
         window.addEventListener("keydown", onKey);
-        document.body.style.overflow = "hidden";
+        // Lock page scroll. Hiding the scrollbar widens the page by its width
+        // and the layout visibly jumps, so compensate with the same amount of
+        // padding on the scrollbar's side (inline-end handles RTL for us).
+        const body = document.body;
+        const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+        const prevOverflow = body.style.overflow;
+        const prevPadding = body.style.paddingInlineEnd;
+        body.style.overflow = "hidden";
+        if (scrollbarWidth > 0) body.style.paddingInlineEnd = `${scrollbarWidth}px`;
         return () => {
             window.removeEventListener("keydown", onKey);
-            document.body.style.overflow = "";
+            body.style.overflow = prevOverflow;
+            body.style.paddingInlineEnd = prevPadding;
         };
     }, [open, onClose]);
 
