@@ -1,13 +1,32 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { AnimatePresence, motion, useDragControls } from "framer-motion";
+
+// Same breakpoint as Tailwind's sm: below it the modal is a bottom sheet,
+// from sm up it is a centered dialog.
+const MOBILE_QUERY = "(max-width: 639px)";
+
+function useIsMobile() {
+    const [isMobile, setIsMobile] = useState(false);
+    useEffect(() => {
+        const mq = window.matchMedia(MOBILE_QUERY);
+        const update = () => setIsMobile(mq.matches);
+        update();
+        mq.addEventListener("change", update);
+        return () => mq.removeEventListener("change", update);
+    }, []);
+    return isMobile;
+}
 
 /**
- * Shared responsive modal: a centered panel on desktop that turns into a
- * near-full-screen sheet on small phones. Closes on backdrop click and
- * Escape, and locks page scroll while open. Parent controls visibility via
- * `open`; the form/content goes in `children`.
+ * Shared responsive modal. On phones it follows the jobs filter-drawer
+ * pattern: a bottom sheet that slides up, with a drag handle and swipe-down
+ * to dismiss. From sm up it is a plain centered dialog. Closes on backdrop
+ * click and Escape, and locks page scroll while open (the html
+ * scrollbar-gutter in globals.css keeps that from shifting the layout).
+ * Parent controls visibility via `open`; the form/content goes in `children`.
  */
 export default function Modal({
     open,
@@ -20,15 +39,15 @@ export default function Modal({
     onClose: () => void;
     children: React.ReactNode;
 }) {
+    const isMobile = useIsMobile();
+    const dragControls = useDragControls();
+
     useEffect(() => {
         if (!open) return;
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") onClose();
         };
         window.addEventListener("keydown", onKey);
-        // Lock page scroll. The html scrollbar-gutter: stable (globals.css)
-        // keeps the gutter reserved, so hiding the scrollbar no longer shifts
-        // the layout.
         document.body.style.overflow = "hidden";
         return () => {
             window.removeEventListener("keydown", onKey);
@@ -36,33 +55,71 @@ export default function Modal({
         };
     }, [open, onClose]);
 
-    if (!open) return null;
-
     return (
-        <div
-            className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4 bg-black/40"
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
-            onClick={onClose}
-        >
-            <div
-                className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92vh] overflow-y-auto"
-                onClick={(e) => e.stopPropagation()}
-            >
-                <div className="flex items-center justify-between px-5 pt-5 pb-1">
-                    <h2 className="text-lg font-bold text-text-heading">{title}</h2>
-                    <button
-                        type="button"
+        <AnimatePresence>
+            {open && (
+                <div
+                    className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={title}
+                >
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
                         onClick={onClose}
-                        aria-label="إغلاق"
-                        className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-text-muted hover:bg-surface-hover transition cursor-pointer"
+                        className="absolute inset-0 bg-black/40"
+                    />
+                    <motion.div
+                        drag={isMobile ? "y" : false}
+                        dragControls={dragControls}
+                        dragListener={false}
+                        dragConstraints={{ top: 0, bottom: 1000 }}
+                        dragElastic={{ top: 0, bottom: 0.5 }}
+                        dragMomentum={false}
+                        onDragEnd={(_, info) => {
+                            if (info.offset.y > 10) onClose();
+                        }}
+                        initial={isMobile ? { y: "100%" } : { opacity: 0 }}
+                        animate={isMobile ? { y: 0 } : { opacity: 1 }}
+                        exit={
+                            isMobile
+                                ? { y: "100%", transition: { type: "tween", duration: 0.2, ease: "easeIn" } }
+                                : { opacity: 0 }
+                        }
+                        transition={
+                            isMobile
+                                ? { type: "spring", damping: 40, stiffness: 400, mass: 0.1 }
+                                : { duration: 0.15 }
+                        }
+                        className="relative bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[85vh] flex flex-col overflow-hidden"
                     >
-                        <X className="w-5 h-5" aria-hidden="true" />
-                    </button>
+                        {/* Drag handle, phones only (same as the filter drawer). */}
+                        <div
+                            onPointerDown={(e) => dragControls.start(e)}
+                            className="sm:hidden flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing touch-none select-none"
+                        >
+                            <div className="w-10 h-1 rounded-full bg-gray-300" />
+                        </div>
+                        <div
+                            className="flex items-center justify-between px-5 pt-2 sm:pt-5 pb-1"
+                            onPointerDown={isMobile ? (e) => dragControls.start(e) : undefined}
+                        >
+                            <h2 className="text-lg font-bold text-text-heading">{title}</h2>
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                aria-label="إغلاق"
+                                className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-text-muted hover:bg-surface-hover transition cursor-pointer"
+                            >
+                                <X className="w-5 h-5" aria-hidden="true" />
+                            </button>
+                        </div>
+                        <div className="p-5 overflow-y-auto overscroll-contain flex-1">{children}</div>
+                    </motion.div>
                 </div>
-                <div className="p-5">{children}</div>
-            </div>
-        </div>
+            )}
+        </AnimatePresence>
     );
 }
