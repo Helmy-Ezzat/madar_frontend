@@ -19,15 +19,15 @@ const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) 
     const name = nameOf(office);
     return (
         <tr className="border-t border-border align-top hover:bg-surface">
-            <th scope="row" className="px-3 py-3 text-start font-bold text-text-main text-sm">
+            <th scope="row" className="px-3 py-3 text-start font-bold text-text-main text-sm break-words">
                 <span className="inline-flex items-center gap-2 flex-wrap">
                     {name}
                     {office.officeVerified === true && <VerifiedTick />}
                 </span>
             </th>
-            <td className="px-3 py-3 text-xs text-text-muted" dir="ltr"><span className="block text-start break-all">{office.email}</span></td>
-            <td className="px-3 py-3 text-sm text-text-body">{office.licenseNumber}</td>
-            <td className="px-3 py-3 text-sm text-text-body">{office.displayName}</td>
+            <td className="px-3 py-3 text-xs text-text-muted" dir="ltr"><span className="block truncate" title={office.email}>{office.email}</span></td>
+            <td className="px-3 py-3 text-sm text-text-body break-words">{office.licenseNumber || EMPTY}</td>
+            <td className="px-3 py-3 text-sm text-text-body break-words">{office.displayName || EMPTY}</td>
             <td className="px-3 py-3 text-xs text-text-muted whitespace-nowrap">{formatDate(office.createdAt)}</td>
             <td className="px-3 py-3">
                 <div className="flex flex-col gap-1">
@@ -80,22 +80,23 @@ interface ListProps {
 }
 
 const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-surface-hover sticky top-0 z-10";
+const EMPTY = <span className="text-text-muted">—</span>;
 
 export default function OfficesList({ offices, actingId, onAction }: ListProps) {
     return (
         <>
             <div className="hidden md:block border border-border rounded-2xl bg-white max-h-[75vh] overflow-auto">
-                <table className="w-full min-w-[820px] border-collapse">
+                <table className="w-full min-w-[820px] table-fixed border-collapse">
                     <caption className="sr-only">جدول المكاتب: الاسم والبريد والترخيص والمسؤول وتاريخ التسجيل والحالة والإجراءات</caption>
                     <thead>
                         <tr>
-                            <th scope="col" className={TH}>المكتب</th>
-                            <th scope="col" className={TH}>الإيميل</th>
-                            <th scope="col" className={TH}>الترخيص</th>
-                            <th scope="col" className={TH}>المسؤول</th>
-                            <th scope="col" className={TH}>التسجيل</th>
-                            <th scope="col" className={TH}>الحالة</th>
-                            <th scope="col" className={TH}>الإجراءات</th>
+                            <th scope="col" className={`${TH} w-[20%]`}>المكتب</th>
+                            <th scope="col" className={`${TH} w-[24%]`}>الإيميل</th>
+                            <th scope="col" className={`${TH} w-[10%]`}>الترخيص</th>
+                            <th scope="col" className={`${TH} w-[13%]`}>المسؤول</th>
+                            <th scope="col" className={`${TH} w-[9%]`}>التسجيل</th>
+                            <th scope="col" className={`${TH} w-[10%]`}>الحالة</th>
+                            <th scope="col" className={`${TH} w-[14%]`}>الإجراءات</th>
                         </tr>
                     </thead>
                     <tbody>

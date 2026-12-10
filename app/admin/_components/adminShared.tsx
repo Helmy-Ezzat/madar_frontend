@@ -86,10 +86,10 @@ export const ActionButtons = memo(function ActionButtons({ id, subject, actions,
                     disabled={busy}
                     aria-label={`${def.label}: ${subject}`}
                     onClick={() => onAction(id, def)}
-                    className={`inline-flex items-center gap-1.5 text-sm px-3.5 py-1.5 rounded-lg transition disabled:opacity-60 cursor-pointer ${TONE_CLS[def.tone]} ${FOCUS_RING}`}
+                    className={`inline-flex items-center justify-center gap-1.5 min-w-[5.5rem] text-sm px-3.5 py-1.5 rounded-lg transition disabled:opacity-60 cursor-pointer ${TONE_CLS[def.tone]} ${FOCUS_RING}`}
                 >
-                    {def.icon === "check" && <Check className="w-4 h-4" aria-hidden="true" />}
-                    {def.icon === "x" && <X className="w-4 h-4" aria-hidden="true" />}
+                    {def.icon === "check" && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                    {def.icon === "x" && <X className="w-4 h-4 shrink-0" aria-hidden="true" />}
                     {def.label}
                 </button>
             ))}
