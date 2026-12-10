@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     Menu,
     X,
@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { LayoutDashboard, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuth } from "@/contexts/AuthContext";
 import ConfirmDialog from "./ConfirmDialog";
@@ -69,6 +69,8 @@ export default function Navbar() {
 
     // Mobile home: nav blends into the hero at the top, navy appears on scroll
     const pathname = usePathname();
+    const router = useRouter();
+    const logoutPending = useRef(false);
     const [scrolled, setScrolled] = useState(false);
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 24);
@@ -542,11 +544,20 @@ export default function Navbar() {
                 title="متأكد إنك عايز تسجل خروج؟"
                 confirmLabel="تسجيل خروج"
                 icon={<LogOut className="w-10 h-10 text-red-500 mx-auto" strokeWidth={1.8} />}
-                onConfirm={() => {
+                onConfirm={async () => {
+                    if (logoutPending.current) return;
+                    logoutPending.current = true;
                     setShowLogoutConfirm(false);
                     setIsOpen(false);
-                    logout();
-                    toast("تم تسجيل الخروج بنجاح");
+                    try {
+                        await logout();
+                        router.replace("/");
+                        toast("تم تسجيل الخروج بنجاح");
+                    } catch {
+                        toast("تسجيل الخروج ما تمش. جرّب تاني.");
+                    } finally {
+                        logoutPending.current = false;
+                    }
                 }}
                 onCancel={() => setShowLogoutConfirm(false)}
             />
