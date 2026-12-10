@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useId } from "react";
 import { ArrowBigRight, FilterIcon, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import ActiveFilters from "./ActiveFilters";
+import { FilterCheckboxStatus } from "./FilterCheckboxNavigation";
 
 export default function FilterDrawerSidbar({ children }: { children: React.ReactNode }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -80,8 +81,9 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
         <>
             {/* Desktop Sidebar */}
             <aside className="hidden lg:flex flex-col sticky top-24 h-[724px] bg-white border-t-4 border-primary rounded-xl shadow-xl divide-y divide-icon-bg">
-                <div className="p-5 sticky top-0">
+                <div className="p-5 sticky top-0 flex items-center justify-between gap-2">
                     <h3 className="text-lg font-bold">فلترة الوظائف</h3>
+                    <FilterCheckboxStatus />
                 </div>
                 <div className="overflow-y-auto overscroll-contain flex-1">
                     {children}
@@ -170,6 +172,7 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
 
                                 <div className="flex items-center justify-between gap-3 px-5 border-b border-icon-bg">
                                     <h3 id={titleId} className="text-lg font-bold">فلترة الوظائف</h3>
+                                    <FilterCheckboxStatus />
                                     <button
                                         ref={closeRef}
                                         type="button"
