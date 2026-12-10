@@ -2,43 +2,74 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { Loader2, Pause, Play, Plus } from "lucide-react";
 import DropdownMenu from "@/components/DropdownMenu";
 import StatusBadge from "@/components/StatusBadge";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import Modal from "@/components/Modal";
+import Button from "@/components/Button";
+import FloatingInput from "@/components/FloatingInput";
 import {
+    adminAddChannel,
     adminDeleteTelegramOffice,
+    adminListChannels,
     adminListTelegramOffices,
     adminSuspendTelegramOffice,
     adminUnsuspendTelegramOffice,
+    adminUpdateChannel,
+    type AdminTelegramChannel,
     type AdminTelegramOffice,
 } from "@/services/officeDashboardService";
 import { ListError, TH, STICKY_CELL, TableScroll } from "../_components/adminShared";
 
 type Pending = { office: AdminTelegramOffice; kind: "suspend" | "delete" } | null;
 
-/** Offices created from Telegram channels (no login, unclaimed). Same actions as registered offices. */
+/** Merged view: one row per Telegram office, its scrape channels as chips with
+ *  their own pause/resume, and the office actions (hide from site, rename, delete). */
 export default function ManagedOffices() {
     const [offices, setOffices] = useState<AdminTelegramOffice[] | null>(null);
+    const [channels, setChannels] = useState<AdminTelegramChannel[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<string | null>(null);
     const [pending, setPending] = useState<Pending>(null);
 
+    const [addOpen, setAddOpen] = useState(false);
+    const [link, setLink] = useState("");
+    const [officeName, setOfficeName] = useState("");
+    const [license, setLicense] = useState("");
+    const [formError, setFormError] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [notice, setNotice] = useState<string | null>(null);
+
+    const [edit, setEdit] = useState<AdminTelegramOffice | null>(null);
+    const [editName, setEditName] = useState("");
+
     const load = useCallback(async () => {
         setError(null);
         try {
-            setOffices(await adminListTelegramOffices());
+            const [o, c] = await Promise.all([adminListTelegramOffices(), adminListChannels()]);
+            setOffices(o);
+            setChannels(c);
         } catch (err) {
             setError(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
         }
     }, []);
     useEffect(() => { load(); }, [load]);
 
+    const channelByUsername = (username: string) =>
+        channels.find((c) => c.username.toLowerCase() === username.toLowerCase());
+
     const run = async (fn: () => Promise<unknown>, id: string) => {
         setBusyId(id);
         try { await fn(); await load(); }
         catch (err) { setError(err instanceof Error ? err.message : "حصل خطأ، حاول تاني"); }
         finally { setBusyId(null); }
+    };
+
+    const toggleChannel = (username: string, enabled: boolean) => {
+        const ch = channelByUsername(username);
+        if (!ch) { setError("القناة مش ظاهرة في القايمة، حدّث الصفحة."); return; }
+        run(() => adminUpdateChannel(ch._id, { enabled: !enabled }), ch._id);
     };
 
     const confirm = (reason?: string) => {
@@ -48,9 +79,42 @@ export default function ManagedOffices() {
         run(() => (kind === "delete" ? adminDeleteTelegramOffice(office._id) : adminSuspendTelegramOffice(office._id, reason)), office._id);
     };
 
+    const submitAdd = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setSaving(true);
+        setFormError(null);
+        try {
+            const res = await adminAddChannel({ link, officeName, licenseNumber: license });
+            setNotice(res.data?.linkedExisting ? "القناة اتضافت واتربطت بمكتب موجود بنفس الترخيص." : "القناة والمكتب اتضافوا. الوظايف بتتسحب في الدورة الجاية.");
+            setAddOpen(false); setLink(""); setOfficeName(""); setLicense("");
+            await load();
+        } catch (err) {
+            setFormError(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
+        } finally { setSaving(false); }
+    };
+
+    const submitEdit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!edit) return;
+        const ch = edit.channels.map((c) => channelByUsername(c.username)).find(Boolean);
+        if (!ch) { setFormError("مفيش قناة مرتبطة بالمكتب ده."); return; }
+        setSaving(true);
+        setFormError(null);
+        try { await adminUpdateChannel(ch._id, { officeName: editName }); setEdit(null); await load(); }
+        catch (err) { setFormError(err instanceof Error ? err.message : "حصل خطأ، حاول تاني"); }
+        finally { setSaving(false); }
+    };
+
     return (
         <section className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold text-text-main">المكاتب المسجلة من تليجرام</h2>
+            <div className="flex items-center gap-3 flex-wrap">
+                <h2 className="text-lg font-bold text-text-main me-auto">المكاتب المسجلة من تليجرام</h2>
+                <Button onClick={() => { setFormError(null); setAddOpen(true); }} className="bg-primary text-white text-sm font-bold px-4 py-2">
+                    <Plus size={16} /> إضافة قناة
+                </Button>
+            </div>
+            <p className="text-text-muted text-sm">"إيقاف السحب" بيوقف قراءة القناة بس. "إخفاء من الموقع" بيخفي المكتب وكل وظايفه من الموقع والسحب يفضل شغال.</p>
+            {notice && <p className="rounded-xl bg-primary-tint text-sm text-text-main p-3" role="status">{notice}</p>}
             {error ? (
                 <ListError message={error} onRetry={load} />
             ) : !offices ? (
@@ -59,16 +123,16 @@ export default function ManagedOffices() {
                 <p className="text-text-muted text-sm">لسه مفيش مكاتب اتعملت.</p>
             ) : (
                 <TableScroll>
-                    <table className="w-full min-w-[760px] table-fixed border-collapse">
+                    <table className="w-full min-w-[860px] table-fixed border-collapse">
                         <caption className="sr-only">مكاتب تليجرام: الاسم والترخيص والقنوات والوظايف والحالة والإجراءات</caption>
                         <thead>
                             <tr>
-                                <th scope="col" className={`${TH} w-[130px] md:w-[26%] sticky start-0 z-20 sticky-cell-edge`}>المكتب</th>
-                                <th scope="col" className={`${TH} w-[90px] md:w-[10%]`}>الترخيص</th>
-                                <th scope="col" className={`${TH} w-[170px] md:w-[24%]`}>القنوات</th>
-                                <th scope="col" className={`${TH} w-[80px] md:w-[10%]`}>الوظايف</th>
-                                <th scope="col" className={`${TH} w-[110px] md:w-[16%]`}>الحالة</th>
-                                <th scope="col" className={`${TH} w-[90px] md:w-[14%]`}>الإجراءات</th>
+                                <th scope="col" className={`${TH} w-[140px] md:w-[24%] sticky start-0 z-20 sticky-cell-edge`}>المكتب</th>
+                                <th scope="col" className={`${TH} w-[80px] md:w-[9%]`}>الترخيص</th>
+                                <th scope="col" className={`${TH} w-[210px] md:w-[28%]`}>القنوات</th>
+                                <th scope="col" className={`${TH} w-[70px] md:w-[8%]`}>الوظايف</th>
+                                <th scope="col" className={`${TH} w-[110px] md:w-[15%]`}>الحالة</th>
+                                <th scope="col" className={`${TH} w-[90px] md:w-[16%]`}>الإجراءات</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -79,10 +143,28 @@ export default function ManagedOffices() {
                                         <span className="mt-1 block w-fit rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-text-muted">غير مسجل · مصدره تليجرام</span>
                                     </th>
                                     <td className="px-3 py-2 md:py-3 text-sm text-text-body break-words">{o.licenseNumber}</td>
-                                    <td className="px-3 py-2 md:py-3 text-xs text-text-muted" dir="ltr">
-                                        {o.channels.map((c) => (
-                                            <span key={c.username} className="block text-right truncate" title={c.username}>{c.username}{c.enabled ? "" : " (موقوفة)"}</span>
-                                        ))}
+                                    <td className="px-3 py-2 md:py-3">
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {o.channels.map((c) => {
+                                                const ch = channelByUsername(c.username);
+                                                const busy = ch ? busyId === ch._id : false;
+                                                return (
+                                                    <span key={c.username} className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${c.enabled ? "border-border text-text-body" : "border-red-200 bg-red-50 text-red-500"}`}>
+                                                        <span dir="ltr">{c.username}</span>
+                                                        <button
+                                                            type="button"
+                                                            disabled={busy}
+                                                            title={c.enabled ? "إيقاف السحب من القناة دي" : "تفعيل السحب من القناة دي"}
+                                                            aria-label={`${c.enabled ? "إيقاف" : "تفعيل"} السحب من ${c.username}`}
+                                                            onClick={() => toggleChannel(c.username, c.enabled)}
+                                                            className={`rounded-full p-0.5 transition hover:bg-slate-200 disabled:opacity-40 ${c.enabled ? "text-text-muted" : "text-primary"}`}
+                                                        >
+                                                            {c.enabled ? <Pause size={11} /> : <Play size={11} />}
+                                                        </button>
+                                                    </span>
+                                                );
+                                            })}
+                                        </div>
                                     </td>
                                     <td className="px-3 py-2 md:py-3 text-sm text-text-body">{o.jobCount}</td>
                                     <td className="px-3 py-2 md:py-3">
@@ -97,8 +179,9 @@ export default function ManagedOffices() {
                                             disabled={busyId === o._id}
                                             items={[
                                                 o.status === "suspended"
-                                                    ? { key: "unsuspend", label: "إعادة تفعيل", tone: "primary", onSelect: () => run(() => adminUnsuspendTelegramOffice(o._id), o._id) }
-                                                    : { key: "suspend", label: "إيقاف", tone: "warn", onSelect: () => setPending({ office: o, kind: "suspend" }) },
+                                                    ? { key: "unsuspend", label: "إظهار على الموقع", tone: "primary", onSelect: () => run(() => adminUnsuspendTelegramOffice(o._id), o._id) }
+                                                    : { key: "suspend", label: "إخفاء من الموقع", tone: "warn", onSelect: () => setPending({ office: o, kind: "suspend" }) },
+                                                { key: "rename", label: "تعديل الاسم", tone: "info", onSelect: () => { setFormError(null); setEdit(o); setEditName(o.name); } },
                                                 { key: "delete", label: "حذف نهائي", tone: "danger", onSelect: () => setPending({ office: o, kind: "delete" }) },
                                             ]}
                                         />
@@ -113,12 +196,30 @@ export default function ManagedOffices() {
                 open={!!pending}
                 title={pending?.kind === "delete"
                     ? `حذف "${pending.office.name}" نهائيا؟ هيتمسح معاه ${pending.office.jobCount} وظيفة وقنواته، والسحب من قنواته هيقف.`
-                    : `إيقاف "${pending?.office.name}"؟ صفحته ووظايفه هيختفوا من الموقع.`}
-                confirmLabel={pending?.kind === "delete" ? "حذف نهائي" : "إيقاف"}
+                    : `إخفاء "${pending?.office.name}" من الموقع؟ صفحته ووظايفه هيختفوا، والسحب من قنواته هيفضل شغال.`}
+                confirmLabel={pending?.kind === "delete" ? "حذف نهائي" : "إخفاء من الموقع"}
                 reasonLabel={pending?.kind === "suspend" ? "السبب (اختياري)" : undefined}
                 onConfirm={confirm}
                 onCancel={() => setPending(null)}
             />
+            <Modal open={addOpen} title="إضافة قناة سحب" onClose={() => setAddOpen(false)}>
+                <form onSubmit={submitAdd} className="flex flex-col gap-4">
+                    <FloatingInput id="ch-link" label="رابط القناة (t.me/...)" dir="ltr" value={link} onChange={(e) => setLink(e.target.value)} required />
+                    <FloatingInput id="ch-name" label="اسم المكتب" value={officeName} onChange={(e) => setOfficeName(e.target.value)} required />
+                    <FloatingInput id="ch-lic" label="رقم الترخيص" inputMode="numeric" value={license} onChange={(e) => setLicense(e.target.value)} required />
+                    <p className="text-xs text-text-muted">القنوات العامة بس (رابط t.me/اسم). لو الترخيص ده ليه مكتب موجود، القناة بتتربط بيه بدل ما يتعمل مكتب جديد.</p>
+                    {formError && <p className="text-sm text-red-500" role="alert">{formError}</p>}
+                    <Button type="submit" disabled={saving} className="bg-primary text-white font-bold py-3">{saving ? "جاري الإضافة..." : "إضافة"}</Button>
+                </form>
+            </Modal>
+            <Modal open={!!edit} title="تعديل اسم المكتب" onClose={() => setEdit(null)}>
+                <form onSubmit={submitEdit} className="flex flex-col gap-4">
+                    <FloatingInput id="ch-edit" label="اسم المكتب" value={editName} onChange={(e) => setEditName(e.target.value)} required />
+                    <p className="text-xs text-text-muted">الاسم القديم بيتحفظ كاسم تاني، وبيتغير على كل وظايف المكتب.</p>
+                    {formError && <p className="text-sm text-red-500" role="alert">{formError}</p>}
+                    <Button type="submit" disabled={saving} className="bg-primary text-white font-bold py-3">{saving ? "جاري الحفظ..." : "حفظ"}</Button>
+                </form>
+            </Modal>
         </section>
     );
 }
