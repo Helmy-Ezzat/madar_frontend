@@ -1,5 +1,6 @@
 "use client";
 
+import { displayDigits } from "@/lib/display-digits";
 import { memo } from "react";
 import VerifiedTick from "@/components/VerifiedTick";
 import type { AdminOffice } from "@/services/officeDashboardService";
@@ -20,12 +21,12 @@ const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) 
         <tr className={TABLE_ROW}>
             <th scope="row" title={name} className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`}>
                 <span className="flex items-center gap-1">
-                    <StickyLabel>{name}</StickyLabel>
+                    <StickyLabel>{displayDigits(name)}</StickyLabel>
                     {office.officeVerified === true && <VerifiedTick />}
                 </span>
             </th>
             <td className={`${TD_META} text-right overflow-hidden`} dir="ltr"><span className="block whitespace-nowrap" title={office.email}>{office.email}</span></td>
-            <td className={`${TD} break-words`}><bdi dir="ltr" className="whitespace-nowrap">{office.licenseNumber || EMPTY}</bdi></td>
+            <td className={`${TD} break-words`}><bdi dir="ltr" className="whitespace-nowrap">{displayDigits(office.licenseNumber) || EMPTY}</bdi></td>
             <td className={`${TD} break-words`}>{office.displayName || EMPTY}</td>
             <td className={`${TD_META} whitespace-nowrap`}>{formatDate(office.createdAt)}</td>
             <td className={TD}>

@@ -49,8 +49,6 @@ function categoryOf(count: number): keyof PluralForms {
 }
 
 type Options = {
-  /** أرقام لاتينية (3) بدل الهندية (٣). الافتراضي: لاتينية */
-  latinDigits?: boolean;
   /** اعرض الرقم مع المفرد والمثنى (1 يوم / 2 يومان) بدل الكلمة وحدها */
   alwaysShowNumber?: boolean;
 };
@@ -58,7 +56,7 @@ type Options = {
 export function pluralAr(
   count: number,
   forms: PluralForms,
-  { latinDigits = true, alwaysShowNumber = false }: Options = {}
+  { alwaysShowNumber = false }: Options = {}
 ): string {
   const category = categoryOf(count);
   const word = forms[category] ?? forms.other;
@@ -67,6 +65,6 @@ export function pluralAr(
     return word;
   }
 
-  const locale = latinDigits ? "ar-SA-u-nu-latn" : "ar-EG";
+  const locale = "ar-SA-u-nu-latn";
   return `${count.toLocaleString(locale)} ${word}`;
 }

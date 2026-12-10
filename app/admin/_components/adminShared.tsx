@@ -1,3 +1,4 @@
+import { ARABIC_LATIN_DIGITS } from "@/lib/display-digits";
 import { memo, useEffect, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import Button from "@/components/Button";
@@ -148,12 +149,12 @@ export function EmptyState({ children }: { children: React.ReactNode }) {
     return <p className="text-text-muted text-sm bg-white border border-border rounded-2xl p-6 text-center">{children}</p>;
 }
 
-const simpleDate = new Intl.DateTimeFormat("ar-EG", { dateStyle: "short" });
-const dateTime = new Intl.DateTimeFormat("ar-EG", { dateStyle: "short", timeStyle: "short" });
+const simpleDate = new Intl.DateTimeFormat(ARABIC_LATIN_DIGITS, { dateStyle: "short" });
+const dateTime = new Intl.DateTimeFormat(ARABIC_LATIN_DIGITS, { dateStyle: "short", timeStyle: "short" });
 const formatTableDate = (formatter: Intl.DateTimeFormat, iso?: string) => {
     const value = iso ? Date.parse(iso) : NaN;
     return Number.isFinite(value) ? formatter.format(value) : "—";
 };
 export const formatDate = (iso?: string) => formatTableDate(simpleDate, iso);
 export const formatDateTime = (iso?: string) => formatTableDate(dateTime, iso);
-export const formatCount = (count: number) => Number.isFinite(count) ? count.toLocaleString("ar-EG") : "—";
+export const formatCount = (count: number) => Number.isFinite(count) ? count.toLocaleString(ARABIC_LATIN_DIGITS) : "—";

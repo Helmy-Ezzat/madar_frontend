@@ -1,5 +1,6 @@
 "use client";
 
+import { displayDigits } from "@/lib/display-digits";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BriefcaseBusiness, Building2, FileText, LogIn, MapPin } from "lucide-react";
@@ -78,7 +79,7 @@ export default function MyApplicationsPage() {
           const card = (
             <div className={`bg-white rounded-2xl border border-border p-4 flex flex-col gap-2 transition ${open ? "hover:border-primary" : "opacity-75"}`}>
               <div className="flex items-start justify-between gap-3">
-                <h2 className="font-bold text-text-main">{a.title || "وظيفة"}</h2>
+                <h2 className="font-bold text-text-main">{displayDigits(a.title || "وظيفة")}</h2>
                 <span className={`shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border ${chip.cls}`}>
                   {chip.label}
                 </span>
@@ -87,13 +88,13 @@ export default function MyApplicationsPage() {
                 {a.office && (
                   <span className="inline-flex items-center gap-1">
                     <Building2 className="w-4 h-4 text-slate-400" />
-                    {a.office}
+                    {displayDigits(a.office)}
                   </span>
                 )}
                 {a.location && (
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="w-4 h-4 text-slate-400" />
-                    {a.location}
+                    {displayDigits(a.location)}
                   </span>
                 )}
               </div>

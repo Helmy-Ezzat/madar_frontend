@@ -1,3 +1,4 @@
+import { displayDigits } from "@/lib/display-digits";
 import React from 'react';
 
 interface JobTitleProps {
@@ -17,7 +18,7 @@ export const JobCardTitle: React.FC<JobTitleProps> = ({ titles }) => {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <h2 className="text-lg font-bold text-primary leading-snug line-clamp-2">
-        {primaryTitle}
+        {displayDigits(primaryTitle)}
       </h2>
 
       {otherTitles.length > 0 && (

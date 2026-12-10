@@ -1,3 +1,4 @@
+import { displayDigits } from "@/lib/display-digits";
 import { ReactNode } from "react";
 import { fromNow } from "@/lib/date-utils";
 import { twMerge } from "tailwind-merge";
@@ -34,7 +35,7 @@ export default function OfficeProfileHeader({
                         <h1 className={twMerge("text-2xl sm:text-3xl font-bold truncate", unclaimedMobile && "max-sm:text-xl max-sm:whitespace-normal max-sm:overflow-visible max-sm:wrap-anywhere")}>{name}</h1>
                         {chips && <span className={twMerge("shrink-0 inline-flex items-center", unclaimedMobile && "max-sm:order-1 max-sm:self-start")}>{chips}</span>}
                     </div>
-                    {licenseNumber && <span className="text-[#828A93] text-xs">(ترخيص رقم {licenseNumber})</span>}
+                    {licenseNumber && <span className="text-[#828A93] text-xs">(ترخيص رقم {displayDigits(licenseNumber)})</span>}
                 </div>
             </div>
             <div className={twMerge("flex flex-wrap items-center gap-x-6 gap-y-2 text-sm border-t border-slate-100 pt-4", unclaimedMobile && "max-sm:items-baseline max-sm:gap-x-4 max-sm:pt-3")}>

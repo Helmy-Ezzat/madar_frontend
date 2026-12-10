@@ -1,5 +1,6 @@
 "use client";
 
+import { displayDigits } from "@/lib/display-digits";
 import { memo } from "react";
 import Modal from "@/components/Modal";
 import VerifiedTick from "@/components/VerifiedTick";
@@ -25,13 +26,13 @@ function JobDetails({ job, id }: { job: AdminJob; id: string }) {
     const info = job.job_info;
     return (
         <div id={id} className="flex flex-col gap-2 text-xs leading-6 text-text-body">
-            {info?.experience && <p><span className="font-bold">الخبرة:</span> {info.experience}</p>}
-            {info?.summary && <p className="whitespace-pre-line">{info.summary}</p>}
-            {job.company_description && <p className="whitespace-pre-line text-text-muted">{job.company_description}</p>}
+            {info?.experience && <p><span className="font-bold">الخبرة:</span> {displayDigits(info.experience)}</p>}
+            {info?.summary && <p className="whitespace-pre-line">{displayDigits(info.summary)}</p>}
+            {job.company_description && <p className="whitespace-pre-line text-text-muted">{displayDigits(job.company_description)}</p>}
             {job.raw_text && (
                 <div className="bg-surface-hover rounded-lg p-3">
                     <p className="font-bold mb-1">النص الأصلي</p>
-                    <p className="whitespace-pre-wrap break-words text-text-muted">{job.raw_text}</p>
+                    <p className="whitespace-pre-wrap break-words text-text-muted">{displayDigits(job.raw_text)}</p>
                 </div>
             )}
             <p className="flex items-center gap-3 flex-wrap">
@@ -70,16 +71,16 @@ const JobRow = memo(function JobRow({ job, selected, busy, onSelect, onOpen, onA
                     <Checkbox checked={selected} onChange={(e) => onSelect(id, e.target.checked)} aria-label={`تحديد: ${title}`} />
                 )}
             </td>
-            <th scope="row" title={title} className={`${STICKY_BODY} ${STICKY_CELL_OFFSET} sticky-cell-edge`}><StickyLabel>{title}</StickyLabel></th>
+            <th scope="row" title={title} className={`${STICKY_BODY} ${STICKY_CELL_OFFSET} sticky-cell-edge`}><StickyLabel>{displayDigits(title)}</StickyLabel></th>
             <td className={TD}>
                 <span className="inline-flex items-center gap-2 flex-nowrap md:flex-wrap whitespace-nowrap">
-                    {job.company_name}
+                    {displayDigits(job.company_name)}
                     {job.office_verified === true && <VerifiedTick />}
                 </span>
-                {job.license_number && <span className="block text-text-muted text-xs">ترخيص {job.license_number}</span>}
+                {job.license_number && <span className="block text-text-muted text-xs">ترخيص {displayDigits(job.license_number)}</span>}
             </td>
             <td className={TD}>{job.job_info?.location || "—"}</td>
-            <td className={`${TD} whitespace-nowrap`}><bdi>{job.job_info?.salary || "—"}</bdi></td>
+            <td className={`${TD} whitespace-nowrap`}><bdi>{displayDigits(job.job_info?.salary || "—")}</bdi></td>
             <td className={TD_META}>{sourceLabel(job)}</td>
             <td className={`${TD_META} whitespace-nowrap`}>{dateOf(job)}</td>
             <td className={TD}>
