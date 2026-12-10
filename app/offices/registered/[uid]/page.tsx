@@ -71,7 +71,8 @@ export default async function RegisteredOfficePage({ params, searchParams }: Pro
                 chips={office.officeVerified ? <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" /> : undefined}
             />
 
-            <section aria-label={`وظائف ${office.name}`}>
+            <section aria-labelledby="office-jobs-heading">
+                <h2 id="office-jobs-heading" className="mb-4 text-xl font-bold text-text-main md:text-2xl">وظائف المكتب</h2>
                 {jobs.length === 0 ? (
                     <p className="text-center text-slate-500 py-10">مفيش وظائف منشورة لسه</p>
                 ) : (

@@ -108,7 +108,8 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 chips={office.claimStatus === "unclaimed" ? <UnclaimedOfficeChip /> : undefined}
             />
 
-            <section aria-label={`وظائف ${office.name}`}>
+            <section aria-labelledby="office-jobs-heading">
+                <h2 id="office-jobs-heading" className="mb-4 text-xl font-bold text-text-main md:text-2xl">وظائف المكتب</h2>
                 {jobs.length === 0 ? (
                     <p className="text-center text-slate-500 py-10">مفيش وظائف منشورة لسه</p>
                 ) : (

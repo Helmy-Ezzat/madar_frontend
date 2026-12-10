@@ -1,7 +1,7 @@
 "use client";
 
 import { Job } from "@/types";
-import { formatJobText } from "@/utils/textFormatter";
+import JobAdBody from "./JobAdBody";
 import JobDetailsHeader from "./JobDetailsHeader";
 
 /**
@@ -14,20 +14,7 @@ export default function JobDetailsOptimistic({ job, onClose }: { job: Job; onClo
     return (
         <>
             <JobDetailsHeader job={job} onClose={onClose} />
-            {job.raw_text ? (
-                <article className="overflow-y-auto min-h-0 py-6">
-                    <div className="whitespace-pre-wrap text-sm leading-8 text-gray-700 font-medium px-5">
-                        {formatJobText(job.raw_text)}
-                    </div>
-                </article>
-            ) : (
-                <div className="flex flex-col gap-3 p-5 animate-pulse" aria-hidden>
-                    <div className="h-4 bg-gray-100 rounded-md w-full" />
-                    <div className="h-4 bg-gray-100 rounded-md w-11/12" />
-                    <div className="h-4 bg-gray-100 rounded-md w-full" />
-                    <div className="h-4 bg-gray-100 rounded-md w-3/4" />
-                </div>
-            )}
+            <JobAdBody text={job.raw_text} loading={!job.raw_text} />
         </>
     );
 }

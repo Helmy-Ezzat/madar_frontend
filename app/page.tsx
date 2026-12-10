@@ -20,9 +20,12 @@ export default function Home() {
    return (
       <>
          <Hero />
-         <Suspense fallback={<StatsStripSkeleton />}>
-            <StatsStrip />
-         </Suspense>
+         <section className="py-8 px-4 bg-primary-tint border-y border-border-light" aria-labelledby="home-stats-heading">
+            <h2 id="home-stats-heading" className="mb-4 text-center text-xl font-bold text-text-main md:mb-5 md:text-2xl">مدار بالأرقام</h2>
+            <Suspense fallback={<StatsStripSkeleton />}>
+               <StatsStrip />
+            </Suspense>
+         </section>
          <Suspense fallback={<LatestJobsSkeleton />}>
             <LatestJobs />
          </Suspense>

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getJobById } from "@/services/jobService";
-import { formatJobText } from "@/utils/textFormatter";
+import JobAdBody from "./JobAdBody";
 import JobDetailsHeader from "./JobDetailsHeader";
 
 export default async function JobDetails({ jobId }: { jobId: string }) {
@@ -69,11 +69,7 @@ export default async function JobDetails({ jobId }: { jobId: string }) {
             {/* Header */}
             <JobDetailsHeader job={job} />
             {/* Job Description */}
-            <article className="overflow-y-auto min-h-0 py-6">
-                <div className="whitespace-pre-wrap text-sm leading-8 text-gray-700 font-medium px-5">
-                    {formatJobText(job.raw_text)}
-                </div>
-            </article>
+            <JobAdBody text={job.raw_text} />
         </>
     );
 }
