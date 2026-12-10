@@ -9,6 +9,7 @@ import { EmptyState, ListError, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
+import { adminEmailSchema, jobFormSchema, validateFields, type FieldErrors } from "@/lib/validation";
 import Checkbox from "@/components/Checkbox";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import InfoNote from "@/components/InfoNote";
@@ -111,6 +112,9 @@ export default function AdminPage() {
     const [admins, setAdmins] = useState<AdminUserEntry[]>([]);
     const [currentUid, setCurrentUid] = useState("");
     const [adminEmail, setAdminEmail] = useState("");
+    const [adminEmailError, setAdminEmailError] = useState("");
+    const [showAddAdmin, setShowAddAdmin] = useState(false);
+    const [postErrors, setPostErrors] = useState<FieldErrors>({});
     const [addingAdmin, setAddingAdmin] = useState(false);
     const [confirmRemoveAdmin, setConfirmRemoveAdmin] = useState<AdminUserEntry | null>(null);
     const [removingAdmin, setRemovingAdmin] = useState(false);
@@ -192,11 +196,17 @@ export default function AdminPage() {
 
     const submitAddAdmin = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!adminEmail.trim()) return;
+        const v = validateFields(adminEmailSchema, { email: adminEmail });
+        if (!v.ok) {
+            setAdminEmailError(v.errors.email ?? "");
+            return;
+        }
+        setAdminEmailError("");
         setAddingAdmin(true);
         try {
             await adminAddAdmin(adminEmail.trim());
             setAdminEmail("");
+            setShowAddAdmin(false);
             showToast("اتضاف كأدمن");
             fetchPage(1);
         } catch (err) {
@@ -349,6 +359,12 @@ export default function AdminPage() {
 
     const submitPost = async (e: React.FormEvent) => {
         e.preventDefault();
+        const v = validateFields(jobFormSchema, { title: postTitle, location: postLocation, summary: postSummary, salary: postSalary.trim() || undefined });
+        if (!v.ok) {
+            setPostErrors(v.errors);
+            return;
+        }
+        setPostErrors({});
         setPosting(true);
         try {
             await adminCreateJob({
@@ -499,6 +515,16 @@ export default function AdminPage() {
                             نزّل وظيفة باسم مدار
                         </button>
                     )}
+                    {section === "admins" && (
+                        <button
+                            type="button"
+                            onClick={() => { setAdminEmailError(""); setShowAddAdmin(true); }}
+                            className="inline-flex shrink-0 items-center gap-1.5 bg-primary-deep hover:bg-primary text-white text-sm font-bold px-4 py-2 rounded-lg transition"
+                        >
+                            <Plus className="w-4 h-4" />
+                            إضافة أدمن
+                        </button>
+                    )}
                 </div>
                 )}
 
@@ -509,14 +535,15 @@ export default function AdminPage() {
                 ) : section === "admins" ? (
                     <div className="flex flex-col gap-4">
                         <InfoNote small>الأدمن بيقدر يدير المكاتب والوظايف والسجل من اللوحة دي. الإضافة بإيميل حساب مسجل على مدار، ومينفعش تشيل نفسك أو آخر أدمن.</InfoNote>
-                        <form onSubmit={submitAddAdmin} className="flex flex-wrap items-end gap-2 bg-white border border-border rounded-2xl p-3">
-                            <div className="flex-1 min-w-[220px]">
-                                <FloatingInput id="admin-email" type="email" label="إيميل الأدمن الجديد" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} required />
-                            </div>
-                            <Button type="submit" disabled={addingAdmin} className="py-2.5 px-5 text-sm font-bold">
-                                {addingAdmin ? "جاري الإضافة..." : "إضافة أدمن"}
-                            </Button>
-                        </form>
+                        <Modal open={showAddAdmin} title="إضافة أدمن" onClose={() => setShowAddAdmin(false)}>
+                            <form onSubmit={submitAddAdmin} className="flex flex-col gap-4">
+                                <InfoNote small>الشخص لازم يكون مسجل حساب على مدار بنفس الإيميل، وهيوصله إشعار إنه اتعيّن أدمن.</InfoNote>
+                                <FloatingInput id="admin-email" type="email" label="إيميل الأدمن الجديد" dir="ltr" value={adminEmail} onChange={(e) => { setAdminEmail(e.target.value); if (adminEmailError) setAdminEmailError(""); }} error={adminEmailError} required />
+                                <Button type="submit" disabled={addingAdmin} className="py-2.5 text-sm font-bold">
+                                    {addingAdmin ? "جاري الإضافة..." : "إضافة أدمن"}
+                                </Button>
+                            </form>
+                        </Modal>
                         <TableScroll>
                             <table className="w-full min-w-[480px] border-collapse">
                                 <caption className="sr-only">قائمة الأدمن الحاليين: الاسم والإيميل والإزالة</caption>
@@ -641,10 +668,10 @@ export default function AdminPage() {
                     <Modal open={showPostForm} title="نزّل وظيفة باسم مدار" onClose={() => setShowPostForm(false)}>
                         <form onSubmit={submitPost} className="flex flex-col gap-4">
                             <InfoNote small>الوظيفة هتظهر باسم مدار نفسها، مش باسم أي مكتب.</InfoNote>
-                            <FloatingInput id="post-title" type="text" label="المسمى الوظيفي" value={postTitle} onChange={(e) => setPostTitle(e.target.value)} required />
-                            <FloatingInput id="post-location" type="text" label="المدينة / الدولة" value={postLocation} onChange={(e) => setPostLocation(e.target.value)} required />
-                            <FloatingInput id="post-salary" type="text" label="الراتب (اختياري)" value={postSalary} onChange={(e) => setPostSalary(e.target.value)} />
-                            <FloatingInput id="post-summary" type="text" label="تفاصيل الوظيفة" value={postSummary} onChange={(e) => setPostSummary(e.target.value)} required />
+                            <FloatingInput id="post-title" type="text" label="المسمى الوظيفي" value={postTitle} onChange={(e) => { setPostTitle(e.target.value); if (postErrors.title) setPostErrors((p) => ({ ...p, title: "" })); }} error={postErrors.title} required />
+                            <FloatingInput id="post-location" type="text" label="المدينة / الدولة" value={postLocation} onChange={(e) => { setPostLocation(e.target.value); if (postErrors.location) setPostErrors((p) => ({ ...p, location: "" })); }} error={postErrors.location} required />
+                            <FloatingInput id="post-salary" type="text" label="الراتب (اختياري)" value={postSalary} onChange={(e) => { setPostSalary(e.target.value); if (postErrors.salary) setPostErrors((p) => ({ ...p, salary: "" })); }} error={postErrors.salary} />
+                            <FloatingInput id="post-summary" type="text" label="تفاصيل الوظيفة" value={postSummary} onChange={(e) => { setPostSummary(e.target.value); if (postErrors.summary) setPostErrors((p) => ({ ...p, summary: "" })); }} error={postErrors.summary} required />
                             <Button
                                 type="submit"
                                 disabled={posting}

@@ -9,6 +9,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import Modal from "@/components/Modal";
 import Button from "@/components/Button";
 import FloatingInput from "@/components/FloatingInput";
+import { telegramChannelSchema, renameOfficeSchema, validateFields, type FieldErrors } from "@/lib/validation";
 import Tooltip from "@/components/Tooltip";
 import InfoNote from "@/components/InfoNote";
 import {
@@ -40,6 +41,7 @@ export default function ManagedOffices() {
     const [officeName, setOfficeName] = useState("");
     const [license, setLicense] = useState("");
     const [formError, setFormError] = useState<string | null>(null);
+    const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [saving, setSaving] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
 
@@ -83,6 +85,12 @@ export default function ManagedOffices() {
 
     const submitAdd = async (e: React.FormEvent) => {
         e.preventDefault();
+        const v = validateFields(telegramChannelSchema, { link, officeName, license });
+        if (!v.ok) {
+            setFieldErrors(v.errors);
+            return;
+        }
+        setFieldErrors({});
         setSaving(true);
         setFormError(null);
         try {
@@ -100,6 +108,12 @@ export default function ManagedOffices() {
         if (!edit) return;
         const ch = edit.channels.map((c) => channelByUsername(c.username)).find(Boolean);
         if (!ch) { setFormError("مفيش قناة مرتبطة بالمكتب ده."); return; }
+        const v = validateFields(renameOfficeSchema, { name: editName });
+        if (!v.ok) {
+            setFieldErrors(v.errors);
+            return;
+        }
+        setFieldErrors({});
         setSaving(true);
         setFormError(null);
         try { await adminUpdateChannel(ch._id, { officeName: editName }); setEdit(null); await load(); }
@@ -212,9 +226,9 @@ export default function ManagedOffices() {
             />
             <Modal open={addOpen} title="إضافة قناة سحب" onClose={() => setAddOpen(false)}>
                 <form onSubmit={submitAdd} className="flex flex-col gap-4">
-                    <FloatingInput id="ch-link" label="رابط القناة (t.me/...)" dir="ltr" value={link} onChange={(e) => setLink(e.target.value)} required />
-                    <FloatingInput id="ch-name" label="اسم المكتب" value={officeName} onChange={(e) => setOfficeName(e.target.value)} required />
-                    <FloatingInput id="ch-lic" label="رقم الترخيص" inputMode="numeric" value={license} onChange={(e) => setLicense(e.target.value)} required />
+                    <FloatingInput id="ch-link" label="رابط القناة (t.me/...)" dir="ltr" value={link} onChange={(e) => { setLink(e.target.value); if (fieldErrors.link) setFieldErrors((p) => ({ ...p, link: "" })); }} error={fieldErrors.link} required />
+                    <FloatingInput id="ch-name" label="اسم المكتب" value={officeName} onChange={(e) => { setOfficeName(e.target.value); if (fieldErrors.officeName) setFieldErrors((p) => ({ ...p, officeName: "" })); }} error={fieldErrors.officeName} required />
+                    <FloatingInput id="ch-lic" label="رقم الترخيص" inputMode="numeric" value={license} onChange={(e) => { setLicense(e.target.value); if (fieldErrors.license) setFieldErrors((p) => ({ ...p, license: "" })); }} error={fieldErrors.license} required />
                     <InfoNote small>القنوات العامة بس (رابط t.me/اسم). لو الترخيص ده ليه مكتب موجود، القناة بتتربط بيه بدل ما يتعمل مكتب جديد.</InfoNote>
                     {formError && <p className="text-sm text-red-500" role="alert">{formError}</p>}
                     <Button type="submit" disabled={saving} className="bg-primary text-white font-bold py-3">{saving ? "جاري الإضافة..." : "إضافة"}</Button>
@@ -222,7 +236,7 @@ export default function ManagedOffices() {
             </Modal>
             <Modal open={!!edit} title="تعديل اسم المكتب" onClose={() => setEdit(null)}>
                 <form onSubmit={submitEdit} className="flex flex-col gap-4">
-                    <FloatingInput id="ch-edit" label="اسم المكتب" value={editName} onChange={(e) => setEditName(e.target.value)} required />
+                    <FloatingInput id="ch-edit" label="اسم المكتب" value={editName} onChange={(e) => { setEditName(e.target.value); if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: "" })); }} error={fieldErrors.name} required />
                     <InfoNote small>الاسم القديم بيتحفظ كاسم تاني، وبيتغير على كل وظايف المكتب.</InfoNote>
                     {formError && <p className="text-sm text-red-500" role="alert">{formError}</p>}
                     <Button type="submit" disabled={saving} className="bg-primary text-white font-bold py-3">{saving ? "جاري الحفظ..." : "حفظ"}</Button>
