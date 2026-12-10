@@ -481,11 +481,6 @@ export default function AdminPage() {
                         الأدمن
                     </button>
                     <Link href="/admin/telegram" className="rounded-full px-4 py-1.5 text-sm font-bold transition bg-white border border-border text-text-body hover:border-primary">
-                        {counts && counts.pendingTelegramOffices > 0 && (
-                            <span className="me-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">
-                                {counts.pendingTelegramOffices}
-                            </span>
-                        )}
                         مكاتب تليجرام
                     </Link>
                 </div>

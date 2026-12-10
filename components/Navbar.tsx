@@ -89,7 +89,7 @@ export default function Navbar() {
                 const d = res?.data;
                 // Only items the admin can act on inside /admin. newApplications (24h)
                 // belongs to each office's own dashboard, so it must not inflate this badge.
-                if (alive && d) setAdminPending((d.pendingOffices ?? 0) + (d.pendingJobs ?? 0) + (d.pendingTelegramOffices ?? 0));
+                if (alive && d) setAdminPending((d.pendingOffices ?? 0) + (d.pendingJobs ?? 0));
             } catch {
                 // badge failure should never break the nav
             }
