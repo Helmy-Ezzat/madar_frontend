@@ -423,7 +423,7 @@ export default function AdminPage() {
                                         <th scope="col" className={`${TH} w-12 sticky start-0 z-20`}>
                                             <span className="sr-only">تحديد</span>
                                         </th>
-                                        <th scope="col" className={`${TH} sticky start-12 z-20 ${STICKY_EDGE} whitespace-nowrap max-w-[240px]`}>الإجراء</th>
+                                        <th scope="col" className={`${TH} sticky start-12 z-20 ${STICKY_EDGE}`}>الإجراء</th>
                                         <th scope="col" className={TH}>السبب</th>
                                         <th scope="col" className={TH}>الإدمن · التاريخ</th>
                                         <th scope="col" className={TH}>حذف</th>
@@ -432,21 +432,21 @@ export default function AdminPage() {
                                 <tbody>
                                     {audit.map((row) => (
                                         <tr key={row._id} className="group border-t border-border align-top hover:bg-surface">
-                                            <td className={`px-3 py-3 ${STICKY_CELL} bg-white group-hover:bg-surface`}>
+                                            <td className={`px-3 py-2 md:py-3 ${STICKY_CELL} bg-white group-hover:bg-surface`}>
                                                 <Checkbox
                                                     checked={selectedAuditIds.has(row._id)}
                                                     onChange={(e) => toggleAuditSelect(row._id, e.target.checked)}
                                                     aria-label={`تحديد: ${AUDIT_LABELS[row.action] ?? row.action}`}
                                                 />
                                             </td>
-                                            <td className={`px-3 py-3 text-text-main text-sm font-bold whitespace-nowrap max-w-[240px] truncate ${STICKY_CELL_OFFSET} ${STICKY_EDGE} bg-white group-hover:bg-surface`}>
+                                            <td className={`px-3 py-2 md:py-3 text-text-main text-sm font-bold break-words max-w-[160px] md:max-w-none ${STICKY_CELL_OFFSET} ${STICKY_EDGE} bg-white group-hover:bg-surface`}>
                                                 {AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}
                                             </td>
-                                            <td className="px-3 py-3 text-text-body text-xs break-words">{row.reason || "—"}</td>
-                                            <td className="px-3 py-3 text-text-muted text-xs whitespace-nowrap" dir="ltr">
+                                            <td className="px-3 py-2 md:py-3 text-text-body text-xs break-words">{row.reason || "—"}</td>
+                                            <td className="px-3 py-2 md:py-3 text-text-muted text-xs whitespace-nowrap" dir="ltr">
                                                 {row.adminEmail} · {new Date(row.createdAt).toLocaleString("ar-EG")}
                                             </td>
-                                            <td className="px-3 py-3">
+                                            <td className="px-3 py-2 md:py-3">
                                                 <Button
                                                     variant="danger"
                                                     disabled={deletingAuditId === row._id}

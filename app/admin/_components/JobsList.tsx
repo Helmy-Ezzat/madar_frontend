@@ -71,30 +71,30 @@ const JobRow = memo(function JobRow({ job, selected, expanded, busy, onSelect, o
     return (
         <>
             <tr className={`group border-t border-border align-top ${expanded ? "bg-primary-tint/50" : "hover:bg-surface"}`}>
-                <td className={`px-3 py-3 w-12 ${STICKY_CELL} ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>
+                <td className={`px-3 py-2 md:py-3 w-12 ${STICKY_CELL} ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>
                     {pending && (
                         <Checkbox checked={selected} onChange={(e) => onSelect(id, e.target.checked)} aria-label={`تحديد: ${title}`} />
                     )}
                 </td>
-                <th scope="row" className={`px-3 py-3 text-start font-bold text-text-main text-sm whitespace-nowrap max-w-[220px] truncate ${STICKY_CELL_OFFSET} ${STICKY_EDGE} ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>{title}</th>
-                <td className="px-3 py-3 text-sm text-text-body">
+                <th scope="row" className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm break-words max-w-[150px] md:max-w-none ${STICKY_CELL_OFFSET} ${STICKY_EDGE} ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>{title}</th>
+                <td className="px-3 py-2 md:py-3 text-sm text-text-body">
                     <span className="inline-flex items-center gap-2 flex-wrap">
                         {job.company_name}
                         {job.office_verified === true && <VerifiedTick />}
                     </span>
                     {job.license_number && <span className="block text-text-muted text-xs">ترخيص {job.license_number}</span>}
                 </td>
-                <td className="px-3 py-3 text-sm text-text-body">{job.job_info?.location}</td>
-                <td className="px-3 py-3 text-sm text-text-body whitespace-nowrap">{job.job_info?.salary}</td>
-                <td className="px-3 py-3 text-xs text-text-muted">{sourceLabel(job)}</td>
-                <td className="px-3 py-3 text-xs text-text-muted whitespace-nowrap">{dateOf(job)}</td>
-                <td className="px-3 py-3">
+                <td className="px-3 py-2 md:py-3 text-sm text-text-body">{job.job_info?.location}</td>
+                <td className="px-3 py-2 md:py-3 text-sm text-text-body whitespace-nowrap">{job.job_info?.salary}</td>
+                <td className="px-3 py-2 md:py-3 text-xs text-text-muted">{sourceLabel(job)}</td>
+                <td className="px-3 py-2 md:py-3 text-xs text-text-muted whitespace-nowrap">{dateOf(job)}</td>
+                <td className="px-3 py-2 md:py-3">
                     <div className="flex flex-col gap-1">
                         <StatusBadge status={job.approval_status} job />
                         {showReason(job) && <span className="text-red-500 text-xs">السبب: {job.approval_reason}</span>}
                     </div>
                 </td>
-                <td className="px-3 py-3">
+                <td className="px-3 py-2 md:py-3">
                     <div className="flex items-center gap-2 flex-wrap">
                         <ActionButtons id={id} subject={title} actions={jobActions(job.approval_status)} busy={busy} onAction={onAction} />
                         <ToggleButton id={id} controls={detailsId} expanded={expanded} subject={title} onToggle={onToggle} />
@@ -155,7 +155,7 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds,
                                     />
                                 )}
                             </th>
-                            <th scope="col" className={`${TH} sticky start-12 z-20 ${STICKY_EDGE} whitespace-nowrap max-w-[220px]`}>المسمى</th>
+                            <th scope="col" className={`${TH} sticky start-12 z-20 ${STICKY_EDGE}`}>المسمى</th>
                             <th scope="col" className={TH}>الشركة / المكتب</th>
                             <th scope="col" className={TH}>المدينة</th>
                             <th scope="col" className={TH}>الراتب</th>
