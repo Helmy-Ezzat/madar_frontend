@@ -73,6 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/`, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
     { url: `${baseUrl}/jobs`, lastModified: new Date(), changeFrequency: 'hourly', priority: 0.9 },
     { url: `${baseUrl}/about`, changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${baseUrl}/faq`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${baseUrl}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${baseUrl}/terms`, changeFrequency: 'yearly', priority: 0.2 },
     ...registeredOfficeIds.map((uid) => ({

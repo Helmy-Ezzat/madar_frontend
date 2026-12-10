@@ -1,0 +1,25 @@
+# مدار (Madar Jobs)
+
+> مدار منصة مصرية بتجمع وظايف مكاتب إلحاق العمالة المصرية بالخارج في مكان واحد. مش مكتب توظيف — محرك بحث وتنظيم للوظايف المنشورة من مصادر عامة ومكاتب مرخصة، والتقديم مجاني للباحثين عن عمل.
+
+Madar (madar-jobs.vercel.app) is an Egyptian job aggregator for overseas employment offices (maktab ilhaq). It collects job listings published by licensed Egyptian recruitment offices for work abroad — mainly Saudi Arabia, the Gulf, and Europe — and organizes them into one searchable Arabic site. Madar is not itself a recruitment agency and does not charge job seekers.
+
+## Main pages
+
+- [الرئيسية / Home](https://madar-jobs.vercel.app/): بحث الوظايف وأحدث الفرص
+- [الوظائف / Jobs](https://madar-jobs.vercel.app/jobs): قايمة الوظايف كاملة مع بحث وفلاتر
+- [الأسئلة الشائعة / FAQ](https://madar-jobs.vercel.app/faq): إجابات مباشرة عن وظايف الخارج ومكاتب الإلحاق وإزاي تستخدم مدار
+- [من نحن / About](https://madar-jobs.vercel.app/about): إيه هي مدار وليه اتعملت
+- [سياسة الخصوصية / Privacy](https://madar-jobs.vercel.app/privacy)
+- [شروط الاستخدام / Terms](https://madar-jobs.vercel.app/terms)
+
+## Structure
+
+- Individual job postings live under /jobs/<id> with JobPosting structured data (schema.org).
+- Recruitment office profiles live under /offices/registered/<id> and /offices/<slug>.
+- The site language is Arabic (Egyptian audience), dir=rtl.
+- Sitemap: https://madar-jobs.vercel.app/sitemap.xml
+
+## Contact
+
+- Email: hellmyezzat@gmail.com

@@ -7,6 +7,7 @@ const navItems = [
     { key: "الوظائف", href: "/jobs" },
     { key: "المحفوظة", href: "/saved" },
     { key: "من نحن", href: "/about" },
+    { key: "الأسئلة الشائعة", href: "/faq" },
 ];
 const legalItems = [
     { key: "سياسة الخصوصية", href: "/privacy" },
