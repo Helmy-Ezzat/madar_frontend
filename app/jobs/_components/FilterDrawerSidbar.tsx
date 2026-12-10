@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useDragControls, useReducedMotion } from "fram
 import { useState, useEffect, useRef, useId } from "react";
 import { ArrowBigRight, FilterIcon, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import { bottomSheetMotion } from "@/components/bottomSheetMotion";
 import ActiveFilters from "./ActiveFilters";
 import { FilterCheckboxStatus } from "./FilterCheckboxNavigation";
 
@@ -131,13 +132,7 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
                         // Keep the compositor-friendly entrance separate from the drag transform.
                         <motion.div
                             key="drawer"
-                            initial={reduceMotion ? false : { transform: "translateY(100%)" }}
-                            animate={{ transform: "translateY(0%)" }}
-                            exit={{
-                                transform: reduceMotion ? "translateY(0%)" : "translateY(100%)",
-                                transition: { type: "tween", duration: reduceMotion ? 0 : 0.18, ease: "easeIn" }
-                            }}
-                            transition={{ type: "tween", duration: reduceMotion ? 0 : 0.25, ease: [0.22, 0.61, 0.36, 1] }}
+                            {...bottomSheetMotion(reduceMotion)}
                             className="fixed bottom-0 left-0 right-0 h-[75vh] z-100 lg:hidden"
                         >
                             <motion.aside
