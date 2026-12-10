@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { Briefcase, ChevronDown, MapPin } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import VerifiedTick from "@/components/VerifiedTick";
 import Checkbox from "@/components/Checkbox";
 import type { AdminJob } from "@/services/officeDashboardService";
@@ -113,56 +113,6 @@ const JobRow = memo(function JobRow({ job, selected, expanded, busy, onSelect, o
     );
 });
 
-const JobCard = memo(function JobCard({ job, selected, expanded, busy, onSelect, onToggle, onAction }: RowProps) {
-    const id = job._id;
-    const title = jobTitle(job);
-    const pending = job.approval_status === "pending";
-    const detailsId = `job-card-details-${id}`;
-    const chips = [job.job_info?.location, job.job_info?.salary, sourceLabel(job), dateOf(job)].filter(Boolean) as string[];
-    return (
-        <li className="bg-white border border-border rounded-2xl p-4 flex flex-col gap-3">
-            <div className="flex items-start gap-3">
-                {pending ? (
-                    <div className="mt-2.5">
-                        <Checkbox checked={selected} onChange={(e) => onSelect(id, e.target.checked)} aria-label={`تحديد: ${title}`} />
-                    </div>
-                ) : null}
-                <div className="w-10 h-10 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
-                    <Briefcase className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div className="flex flex-col gap-1 min-w-0 flex-1">
-                    <h3 className="font-bold text-text-main text-sm">{title}</h3>
-                    <p className="text-text-body text-xs flex items-center gap-2 flex-wrap">
-                        {job.company_name}
-                        {job.office_verified === true && <VerifiedTick />}
-                        {job.license_number ? <span className="text-text-muted">· ترخيص {job.license_number}</span> : null}
-                    </p>
-                </div>
-                <StatusBadge status={job.approval_status} job />
-            </div>
-            <ul className="flex flex-wrap gap-1.5">
-                {chips.map((c, i) => (
-                    <li key={i} className="inline-flex items-center gap-1 bg-primary-tint text-primary rounded-full px-2.5 py-0.5 text-xs">
-                        {i === 0 && <MapPin className="w-3 h-3" aria-hidden="true" />}
-                        {c}
-                    </li>
-                ))}
-            </ul>
-            {showReason(job) && <p className="text-red-500 text-xs">السبب: {job.approval_reason}</p>}
-            {expanded ? (
-                <JobDetails job={job} id={detailsId} />
-            ) : (
-                job.job_info?.summary && <p className="text-text-muted text-xs leading-6 line-clamp-2">{job.job_info.summary}</p>
-            )}
-            <div className="flex items-center gap-2 flex-wrap">
-                <ActionButtons id={id} subject={title} actions={jobActions(job.approval_status)} busy={busy} onAction={onAction} />
-                <span className="ms-auto">
-                    <ToggleButton id={id} controls={detailsId} expanded={expanded} subject={title} onToggle={onToggle} />
-                </span>
-            </div>
-        </li>
-    );
-});
 
 interface ListProps {
     jobs: AdminJob[];
@@ -191,8 +141,7 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds,
         onAction,
     });
     return (
-        <>
-            <div className="hidden md:block border border-border rounded-2xl bg-white overflow-x-auto">
+        <div className="border border-border rounded-2xl bg-white overflow-x-auto">
                 <table className="w-full min-w-[960px] border-collapse">
                     <caption className="sr-only">جدول الوظائف: المسمى والشركة والمدينة والراتب والمصدر والتاريخ والحالة والإجراءات</caption>
                     <thead>
@@ -228,14 +177,5 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds,
                     </tbody>
                 </table>
             </div>
-            <ul className="md:hidden flex flex-col gap-3" aria-label="قائمة الوظائف">
-                {jobs.length === 0 && (
-                    <li className="bg-white border border-border rounded-2xl p-6 text-center text-text-muted text-sm">{emptyMessage}</li>
-                )}
-                {jobs.map((job) => (
-                    <JobCard key={job._id} {...rowProps(job)} />
-                ))}
-            </ul>
-        </>
     );
 }

@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
 import JobsList from "./_components/JobsList";
 import OfficesList from "./_components/OfficesList";
-import { EmptyState, ListError, type ActionDef, type AdminAction } from "./_components/adminShared";
+import { EmptyState, ListError, TH, type ActionDef, type AdminAction } from "./_components/adminShared";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
@@ -415,34 +415,54 @@ export default function AdminPage() {
                                 </Button>
                             )}
                         </div>
-                        {audit.map((row) => (
-                            <article key={row._id} className="bg-white border border-border rounded-2xl p-4 flex flex-col gap-1">
-                                <div className="flex items-start justify-between gap-2">
-                                    <div className="flex items-start gap-2 min-w-0">
-                                        <div className="mt-0.5 shrink-0">
-                                            <Checkbox
-                                                checked={selectedAuditIds.has(row._id)}
-                                                onChange={(e) => toggleAuditSelect(row._id, e.target.checked)}
-                                                aria-label={`تحديد: ${AUDIT_LABELS[row.action] ?? row.action}`}
-                                            />
-                                        </div>
-                                        <p className="text-text-main text-sm font-bold">{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}</p>
-                                    </div>
-                                    <Button
-                                        variant="danger"
-                                        disabled={deletingAuditId === row._id}
-                                        onClick={() => setConfirmAuditId(row._id)}
-                                        aria-label={`حذف من السجل: ${AUDIT_LABELS[row.action] ?? row.action}`}
-                                        className="shrink-0 font-bold text-xs px-3 py-1"
-                                    >
-                                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                                        حذف
-                                    </Button>
-                                </div>
-                                {row.reason && <p className="text-text-body text-xs">السبب: {row.reason}</p>}
-                                <p className="text-text-muted text-xs" dir="ltr">{row.adminEmail} · {new Date(row.createdAt).toLocaleString("ar-EG")}</p>
-                            </article>
-                        ))}
+                        <div className="border border-border rounded-2xl bg-white overflow-x-auto">
+                            <table className="w-full min-w-[640px] border-collapse">
+                                <caption className="sr-only">سجل إجراءات الإدارة: الإجراء والهدف والسبب والإدمن والتاريخ والحذف</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" className={`${TH} w-12`}>
+                                            <span className="sr-only">تحديد</span>
+                                        </th>
+                                        <th scope="col" className={TH}>الإجراء</th>
+                                        <th scope="col" className={TH}>السبب</th>
+                                        <th scope="col" className={TH}>الإدمن · التاريخ</th>
+                                        <th scope="col" className={TH}>حذف</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {audit.map((row) => (
+                                        <tr key={row._id} className="border-t border-border align-top hover:bg-surface">
+                                            <td className="px-3 py-3">
+                                                <Checkbox
+                                                    checked={selectedAuditIds.has(row._id)}
+                                                    onChange={(e) => toggleAuditSelect(row._id, e.target.checked)}
+                                                    aria-label={`تحديد: ${AUDIT_LABELS[row.action] ?? row.action}`}
+                                                />
+                                            </td>
+                                            <td className="px-3 py-3 text-text-main text-sm font-bold break-words">
+                                                {AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}
+                                            </td>
+                                            <td className="px-3 py-3 text-text-body text-xs break-words">{row.reason || "—"}</td>
+                                            <td className="px-3 py-3 text-text-muted text-xs whitespace-nowrap" dir="ltr">
+                                                {row.adminEmail} · {new Date(row.createdAt).toLocaleString("ar-EG")}
+                                            </td>
+                                            <td className="px-3 py-3">
+                                                <Button
+                                                    variant="danger"
+                                                    disabled={deletingAuditId === row._id}
+                                                    onClick={() => setConfirmAuditId(row._id)}
+                                                    aria-label={`حذف من السجل: ${AUDIT_LABELS[row.action] ?? row.action}`}
+                                                    className="shrink-0 font-bold text-xs px-3 py-1"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                                    حذف
+                                                </Button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                         </>
                     )
                 ) : section === "jobs" ? (
