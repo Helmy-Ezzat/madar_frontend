@@ -17,20 +17,25 @@ const STATUS_STYLE: Record<string, StatusStyle> = {
 // Jobs read better as "منشورة" than "نشطة".
 const JOB_STATUS_LABEL: Record<string, string> = { approved: "منشورة" };
 
+// Offices are masculine (المكتب), so their labels agree: نشط / موقوف / مرفوض.
+const OFFICE_STATUS_LABEL: Record<string, string> = { approved: "نشط", suspended: "موقوف", rejected: "مرفوض" };
+
 interface StatusBadgeProps {
     status?: string;
     /** Use the job wording (approved -> منشورة). */
     job?: boolean;
+    /** Use the office wording (masculine agreement with المكتب). */
+    office?: boolean;
     /** Force a specific label (e.g. موقوفة من الإدارة). */
     label?: string;
     /** Borderless dashboard style instead of the bordered admin badge. */
     plain?: boolean;
 }
 
-export default function StatusBadge({ status, job, label, plain }: StatusBadgeProps) {
+export default function StatusBadge({ status, job, office, label, plain }: StatusBadgeProps) {
     const key = status && STATUS_STYLE[status] ? status : "pending";
     const style = STATUS_STYLE[key];
-    const text = label ?? (job ? JOB_STATUS_LABEL[key] : undefined) ?? style.label;
+    const text = label ?? (job ? JOB_STATUS_LABEL[key] : undefined) ?? (office ? OFFICE_STATUS_LABEL[key] : undefined) ?? style.label;
     return (
         <span className={`self-start inline-flex items-center whitespace-nowrap rounded-full ${plain ? "" : "border"} px-2.5 py-0.5 font-bold ${plain ? style.plain : style.badge}`}>
             {text}

@@ -30,7 +30,7 @@ const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) 
             <td className="px-3 py-2 md:py-3 text-xs text-text-muted whitespace-nowrap">{formatDate(office.createdAt)}</td>
             <td className="px-3 py-2 md:py-3">
                 <div className="flex flex-col gap-1">
-                    <StatusBadge status={office.officeStatus} />
+                    <StatusBadge status={office.officeStatus} office />
                     {showReason(office) && <span className="text-red-500 text-xs">السبب: {office.officeStatusReason}</span>}
                 </div>
             </td>
