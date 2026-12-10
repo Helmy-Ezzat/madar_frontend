@@ -12,7 +12,7 @@ import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 
-function JobCard({ job }: { job: Job }) {
+function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
   const searchParams = useSearchParams();
   const { activeJobId, setActiveJob } = useJobContext();
 
@@ -29,11 +29,11 @@ function JobCard({ job }: { job: Job }) {
       href={href}
       scroll={false}
       onClick={() => setActiveJob(job)}
-      className="block"
+      className={compact ? "block h-full" : "block"}
     >
       <article
         className={`
-        relative group px-5 py-2.5 flex flex-col gap-2.5 bg-white 
+        relative group ${compact ? "px-4 py-3 h-full" : "px-5 py-2.5"} flex flex-col gap-2.5 bg-white
         shadow-sm rounded-2xl transition-all duration-200 cursor-pointer
         hover:shadow-md hover:bg-[#F5F6F7]
         ${isActive ? "lg:border-r-4 lg:border-r-primary bg-[#F5F6F7] shadow-md" : ""}
@@ -42,7 +42,7 @@ function JobCard({ job }: { job: Job }) {
         <div className="absolute top-3 end-3 z-20">
           <SaveJobButton jobId={job._id} />
         </div>
-        <div className="flex flex-col gap-2.5 relative z-10 pointer-events-none">
+        <div className={`flex flex-col gap-2.5 relative z-10 pointer-events-none ${compact ? "flex-1" : ""}`}>
           {/* Reserve the inline-end gutter so a long title never runs
               under the floating save button. */}
           <div className="pe-12">
@@ -51,8 +51,8 @@ function JobCard({ job }: { job: Job }) {
             )} />
           </div>
           <div className="flex items-center gap-1">
-            <div className="w-14 aspect-square shrink-0 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100">
-              <Building2 size={24} strokeWidth={1.5} />
+            <div className={`${compact ? "w-10" : "w-14"} aspect-square shrink-0 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100`}>
+              <Building2 size={compact ? 20 : 24} strokeWidth={1.5} />
             </div>
             <div className="flex flex-col">
               <div className="flex flex-row items-center gap-1 sm:flex-row">
@@ -73,7 +73,7 @@ function JobCard({ job }: { job: Job }) {
                 )}
                 {job.office_verified && <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
               </div>
-              {job.license_number && (
+              {!compact && job.license_number && (
                 <span className="text-[#828A93] text-xs">(ترخيص رقم {job.license_number})</span>
               )}
               <div className="flex flex-wrap items-center gap-1.5 mt-1">
@@ -82,7 +82,7 @@ function JobCard({ job }: { job: Job }) {
               </div>
             </div>
           </div>
-          {job.job_info.summary && (
+          {!compact && job.job_info.summary && (
             <p className="text-sm text-slate-600 line-clamp-3">
               {typeof job.job_info.summary === 'object'
                 ? (job.job_info.summary as unknown as { text: string }).text
@@ -99,7 +99,7 @@ function JobCard({ job }: { job: Job }) {
             <p className="text-sm text-slate-600 font-bold">الموقع: </p>
             <span className="text-[#828A93] text-xs">{job.job_info.location}</span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className={`flex items-center justify-between ${compact ? "mt-auto" : ""}`}>
             <time
               dateTime={job.published_at}
               className="text-sm text-[#27AA40] font-bold"

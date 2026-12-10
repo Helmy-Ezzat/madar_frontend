@@ -6,12 +6,12 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getTelegramOffice } from "@/services/officeService";
 import { getJobs } from "@/services/jobService";
 import { JobProvider } from "@/app/jobs/_context/JobContext";
-import OfficeJobCard from "./_components/OfficeJobCard";
+import JobCard from "@/app/jobs/_components/JobCard";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 import { fromNow } from "@/lib/date-utils";
 
 const BASE = "https://madar-jobs.vercel.app";
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 12;
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -136,9 +136,9 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 ) : (
                     <Suspense>
                         <JobProvider>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                                 {jobs.map((job) => (
-                                    <OfficeJobCard key={job._id} job={job} />
+                                    <JobCard key={job._id} job={job} compact />
                                 ))}
                             </div>
                         </JobProvider>
