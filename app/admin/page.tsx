@@ -115,6 +115,12 @@ export default function AdminPage() {
     const [confirmRemoveAdmin, setConfirmRemoveAdmin] = useState<AdminUserEntry | null>(null);
     const [removingAdmin, setRemovingAdmin] = useState(false);
 
+    const filteredAdmins = useMemo(() => {
+        const q = debouncedQuery.trim().toLowerCase();
+        if (!q) return admins;
+        return admins.filter((a) => (a.displayName ?? "").toLowerCase().includes(q) || a.email.toLowerCase().includes(q));
+    }, [admins, debouncedQuery]);
+
     const refreshCounts = useCallback(async () => {
         try {
             const res = await adminGetCounts();
@@ -468,10 +474,10 @@ export default function AdminPage() {
                     </Link>
                 </div>
 
-                {(section === "offices" || section === "jobs") && (
+                {(section === "offices" || section === "jobs" || section === "admins") && (
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3 bg-white border border-border rounded-2xl px-3 py-2.5">
                     <h2 className="text-sm font-bold text-text-main shrink-0">
-                        {section === "offices" ? "المكاتب المسجلة" : "الوظائف"}
+                        {section === "offices" ? "المكاتب المسجلة" : section === "admins" ? "الأدمن" : "الوظائف"}
                     </h2>
                     <div className="relative flex-1 min-w-[180px]">
                         <Search className="w-4 h-4 text-text-muted absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
@@ -479,7 +485,7 @@ export default function AdminPage() {
                             type="search"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            placeholder={section === "offices" ? "ابحث باسم المكتب أو الإيميل أو الترخيص" : "ابحث بالمسمى أو الشركة أو الترخيص"}
+                            placeholder={section === "offices" ? "ابحث باسم المكتب أو الإيميل أو الترخيص" : section === "admins" ? "ابحث بالاسم أو الإيميل" : "ابحث بالمسمى أو الشركة أو الترخيص"}
                             className="w-full bg-surface border border-border rounded-lg py-2 ps-9 pe-3 text-sm text-text-main focus:outline-none focus:border-primary"
                         />
                     </div>
@@ -516,20 +522,25 @@ export default function AdminPage() {
                                 <caption className="sr-only">قائمة الأدمن الحاليين: الاسم والإيميل والإزالة</caption>
                                 <thead>
                                     <tr>
-                                        <th scope="col" className={TH}>الاسم</th>
+                                        <th scope="col" className={`${TH} sticky start-0 z-20 sticky-cell-edge`}>الاسم</th>
                                         <th scope="col" className={TH}>الإيميل</th>
                                         <th scope="col" className={TH}>إزالة</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {admins.map((a) => (
-                                        <tr key={a._id} className="align-top hover:bg-surface">
-                                            <td className="px-3 py-2 md:py-3 text-text-main text-sm font-bold">
+                                    {filteredAdmins.length === 0 && (
+                                        <tr>
+                                            <td colSpan={3} className="px-3 py-6 text-center text-text-muted text-sm">مفيش نتايج للبحث ده.</td>
+                                        </tr>
+                                    )}
+                                    {filteredAdmins.map((a) => (
+                                        <tr key={a._id} className="group align-top hover:bg-surface">
+                                            <th scope="row" className={`px-3 py-2 md:py-3 text-start text-text-main text-sm font-bold sticky-name ${STICKY_CELL} sticky-cell-edge bg-white group-hover:bg-surface`}>
                                                 {a.displayName || "—"}
                                                 {a.firebaseUid === currentUid && (
                                                     <span className="ms-2 text-xs text-text-muted font-normal">(انت)</span>
                                                 )}
-                                            </td>
+                                            </th>
                                             <td className="px-3 py-2 md:py-3 text-xs text-text-muted" dir="ltr">{a.email}</td>
                                             <td className="px-3 py-2 md:py-3">
                                                 {a.firebaseUid !== currentUid && (
