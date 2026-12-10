@@ -166,6 +166,7 @@ const JobCard = memo(function JobCard({ job, selected, expanded, busy, onSelect,
 
 interface ListProps {
     jobs: AdminJob[];
+    emptyMessage: string;
     selectedIds: ReadonlySet<string>;
     expandedIds: ReadonlySet<string>;
     actingId: string | null;
@@ -177,7 +178,7 @@ interface ListProps {
 
 const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-surface-hover sticky top-0 z-10";
 
-export default function JobsList({ jobs, selectedIds, expandedIds, actingId, onSelect, onSelectAll, onToggle, onAction }: ListProps) {
+export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds, actingId, onSelect, onSelectAll, onToggle, onAction }: ListProps) {
     const pendingIds = jobs.filter((j) => j.approval_status === "pending").map((j) => j._id);
     const selectedPending = pendingIds.filter((id) => selectedIds.has(id)).length;
     const allChecked: boolean | "indeterminate" =
@@ -218,6 +219,11 @@ export default function JobsList({ jobs, selectedIds, expandedIds, actingId, onS
                         </tr>
                     </thead>
                     <tbody>
+                        {jobs.length === 0 && (
+                            <tr>
+                                <td colSpan={9} className="px-3 py-8 text-center text-text-muted text-sm">{emptyMessage}</td>
+                            </tr>
+                        )}
                         {jobs.map((job) => (
                             <JobRow key={job._id} {...rowProps(job)} />
                         ))}
@@ -225,6 +231,9 @@ export default function JobsList({ jobs, selectedIds, expandedIds, actingId, onS
                 </table>
             </div>
             <ul className="md:hidden flex flex-col gap-3" aria-label="قائمة الوظائف">
+                {jobs.length === 0 && (
+                    <li className="bg-white border border-border rounded-2xl p-6 text-center text-text-muted text-sm">{emptyMessage}</li>
+                )}
                 {jobs.map((job) => (
                     <JobCard key={job._id} {...rowProps(job)} />
                 ))}

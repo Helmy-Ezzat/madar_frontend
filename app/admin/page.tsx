@@ -470,11 +470,10 @@ export default function AdminPage() {
                     )}
                     {listError ? (
                         <ListError message={listError} onRetry={load} />
-                    ) : jobs.length === 0 ? (
-                        <EmptyState>مفيش وظايف مستنية مراجعة دلوقتي.</EmptyState>
                     ) : (
                         <JobsList
                             jobs={jobs}
+                            emptyMessage="مفيش وظايف مستنية مراجعة دلوقتي."
                             selectedIds={selectedIds}
                             expandedIds={expandedIds}
                             actingId={acting}
