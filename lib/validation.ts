@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+z.config({ jitless: true });
+
 /**
  * Shared client-side validation (zod). One place for every form's rules and
  * Arabic messages — don't re-declare per form. Errors are shown under the
