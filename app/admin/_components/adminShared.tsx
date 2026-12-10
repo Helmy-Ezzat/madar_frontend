@@ -1,5 +1,5 @@
-import { memo } from "react";
-import { Check, X } from "lucide-react";
+import { memo, useEffect, useRef, useState } from "react";
+import { Check, MoreVertical, X } from "lucide-react";
 
 export type AdminAction = "approve" | "reject" | "suspend" | "unsuspend" | "delete" | "verify" | "unverify";
 
@@ -35,11 +35,11 @@ export interface ActionDef {
     mode: "run" | "confirm";
 }
 
-const TONE_CLS: Record<Tone, string> = {
-    primary: "bg-primary hover:bg-primary-hover text-white font-bold",
-    danger: "border border-red-200 text-red-500 hover:bg-red-50 font-bold",
-    warn: "border border-amber-200 text-amber-600 hover:bg-amber-50 font-bold",
-    info: "border border-blue-200 text-blue-600 hover:bg-blue-50 font-medium",
+const MENU_TONE: Record<Tone, string> = {
+    primary: "text-text-main hover:bg-surface-hover font-bold",
+    danger: "text-red-500 hover:bg-red-50 font-bold",
+    warn: "text-amber-600 hover:bg-amber-50 font-bold",
+    info: "text-blue-600 hover:bg-blue-50 font-medium",
 };
 
 const PUBLISH: ActionDef = { action: "approve", label: "نشر", tone: "primary", icon: "check", mode: "run" };
@@ -76,23 +76,72 @@ interface ActionButtonsProps {
     onAction: (id: string, def: ActionDef) => void;
 }
 
+const MENU_WIDTH = 176; // w-44
+
 export const ActionButtons = memo(function ActionButtons({ id, subject, actions, busy, onAction }: ActionButtonsProps) {
+    const [open, setOpen] = useState(false);
+    const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+    const btnRef = useRef<HTMLButtonElement>(null);
+
+    // The table scrolls (overflow-auto), so the menu is fixed-positioned from
+    // the trigger's rect, its end edge aligned with the trigger's end edge.
+    const toggle = () => {
+        if (!open) {
+            const rect = btnRef.current?.getBoundingClientRect();
+            if (rect) setPos({ top: rect.bottom + 4, left: Math.max(8, rect.right - MENU_WIDTH) });
+        }
+        setOpen((v) => !v);
+    };
+
+    useEffect(() => {
+        if (!open) return;
+        const close = () => setOpen(false);
+        window.addEventListener("scroll", close, true);
+        return () => window.removeEventListener("scroll", close, true);
+    }, [open]);
+
     return (
         <>
-            {actions.map((def) => (
-                <button
-                    key={def.action}
-                    type="button"
-                    disabled={busy}
-                    aria-label={`${def.label}: ${subject}`}
-                    onClick={() => onAction(id, def)}
-                    className={`inline-flex items-center justify-center gap-1.5 min-w-[5.5rem] text-sm px-3.5 py-1.5 rounded-lg transition disabled:opacity-60 cursor-pointer ${TONE_CLS[def.tone]} ${FOCUS_RING}`}
-                >
-                    {def.icon === "check" && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
-                    {def.icon === "x" && <X className="w-4 h-4 shrink-0" aria-hidden="true" />}
-                    {def.label}
-                </button>
-            ))}
+            <button
+                ref={btnRef}
+                type="button"
+                disabled={busy}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                aria-label={`إجراءات: ${subject}`}
+                onClick={toggle}
+                className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border text-text-body hover:bg-surface-hover transition disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
+            >
+                <MoreVertical className="w-5 h-5" aria-hidden="true" />
+            </button>
+            {open && pos && (
+                <>
+                    <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+                    <div
+                        role="menu"
+                        className="fixed z-50 w-44 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden"
+                        style={{ top: pos.top, left: pos.left }}
+                    >
+                        {actions.map((def) => (
+                            <button
+                                key={def.action}
+                                role="menuitem"
+                                type="button"
+                                disabled={busy}
+                                onClick={() => {
+                                    setOpen(false);
+                                    onAction(id, def);
+                                }}
+                                className={`w-full flex items-center gap-2.5 py-2.5 px-4 text-sm transition cursor-pointer text-start disabled:opacity-60 ${MENU_TONE[def.tone]} ${FOCUS_RING}`}
+                            >
+                                {def.icon === "check" && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                                {def.icon === "x" && <X className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                                {def.label}
+                            </button>
+                        ))}
+                    </div>
+                </>
+            )}
         </>
     );
 });
