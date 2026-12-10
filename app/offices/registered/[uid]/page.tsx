@@ -58,7 +58,7 @@ export default async function RegisteredOfficePage({ params, searchParams }: Pro
     const ld = (o: unknown) => JSON.stringify(o).replace(/</g, "\\u003c");
 
     return (
-        <main className="max-w-6xl mx-auto px-4 py-8 flex flex-col gap-6">
+        <main className="max-w-7xl mx-auto px-4 py-8 flex flex-col gap-6">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd) }} />
 
             <OfficeProfileHeader
