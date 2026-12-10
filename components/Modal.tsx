@@ -26,19 +26,13 @@ export default function Modal({
             if (e.key === "Escape") onClose();
         };
         window.addEventListener("keydown", onKey);
-        // Lock page scroll. Hiding the scrollbar widens the page by its width
-        // and the layout visibly jumps, so compensate with the same amount of
-        // padding on the scrollbar's side (inline-end handles RTL for us).
-        const body = document.body;
-        const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-        const prevOverflow = body.style.overflow;
-        const prevPadding = body.style.paddingInlineEnd;
-        body.style.overflow = "hidden";
-        if (scrollbarWidth > 0) body.style.paddingInlineEnd = `${scrollbarWidth}px`;
+        // Lock page scroll. The html scrollbar-gutter: stable (globals.css)
+        // keeps the gutter reserved, so hiding the scrollbar no longer shifts
+        // the layout.
+        document.body.style.overflow = "hidden";
         return () => {
             window.removeEventListener("keydown", onKey);
-            body.style.overflow = prevOverflow;
-            body.style.paddingInlineEnd = prevPadding;
+            document.body.style.overflow = "";
         };
     }, [open, onClose]);
 

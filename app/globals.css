@@ -82,6 +82,13 @@
     --font-sans: var(--font-plex-arabic), var(--font-plex-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
+html {
+    /* Always reserve the scrollbar gutter so locking scroll while a modal is
+       open never changes the page width (no layout jump). Works on the root
+       element only; mobile overlay scrollbars ignore it. */
+    scrollbar-gutter: stable;
+}
+
 body {
     font-family: var(--font-plex-arabic), var(--font-plex-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
