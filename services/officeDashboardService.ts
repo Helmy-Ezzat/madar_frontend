@@ -110,6 +110,9 @@ export const adminListAudit = (page: number = 1) =>
 export const adminDeleteAudit = (id: string) =>
   authedFetch(`/admin/audit/${id}`, { method: "DELETE" });
 
+export const adminDeleteAuditBulk = (ids: string[]) =>
+  authedFetch(`/admin/audit/delete`, { method: "POST", body: JSON.stringify({ ids }) });
+
 export const adminApproveOffice = (id: string) =>
   authedFetch(`/admin/offices/${id}/approve`, { method: "POST" });
 

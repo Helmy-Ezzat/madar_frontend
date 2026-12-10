@@ -8,6 +8,7 @@ import { EmptyState, ListError, type ActionDef, type AdminAction } from "./_comp
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
+import Checkbox from "@/components/Checkbox";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import Pagination from "@/app/jobs/_components/Pagination";
 import {
@@ -29,6 +30,7 @@ import {
     adminApproveAllJobs,
     adminListAudit,
     adminDeleteAudit,
+    adminDeleteAuditBulk,
     type AdminOffice,
     type AdminJob,
     type AdminAuditRow,
@@ -82,6 +84,10 @@ export default function AdminPage() {
     const [confirm, setConfirm] = useState<{ id: string; action: "reject" | "suspend" | "delete" } | null>(null);
     const [confirmAuditId, setConfirmAuditId] = useState<string | null>(null);
     const [deletingAuditId, setDeletingAuditId] = useState<string | null>(null);
+    const [selectedAudit, setSelectedAudit] = useState<string[]>([]);
+    const selectedAuditIds = useMemo(() => new Set(selectedAudit), [selectedAudit]);
+    const [confirmAuditBulk, setConfirmAuditBulk] = useState(false);
+    const [deletingAuditBulk, setDeletingAuditBulk] = useState(false);
     const [confirmAll, setConfirmAll] = useState(false);
     const [approvingAll, setApprovingAll] = useState(false);
     const [counts, setCounts] = useState<{ pendingOffices: number; pendingJobs: number } | null>(null);
@@ -142,6 +148,7 @@ export default function AdminPage() {
 
     const load = useCallback(() => {
         setSelected([]);
+        setSelectedAudit([]);
         return fetchPage(1);
     }, [fetchPage]);
 
@@ -249,6 +256,26 @@ export default function AdminPage() {
         } finally {
             setDeletingAuditId(null);
             setConfirmAuditId(null);
+        }
+    };
+
+    const toggleAuditSelect = (id: string, checked: boolean) => {
+        setSelectedAudit((prev) => (checked ? (prev.includes(id) ? prev : [...prev, id]) : prev.filter((x) => x !== id)));
+    };
+
+    const deleteAuditBulk = async () => {
+        if (selectedAudit.length === 0) return;
+        const n = selectedAudit.length;
+        setDeletingAuditBulk(true);
+        try {
+            await adminDeleteAuditBulk(selectedAudit);
+            showToast(`اتمسحوا من السجل (${n})`);
+            await load();
+        } catch (err) {
+            showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
+        } finally {
+            setDeletingAuditBulk(false);
+            setConfirmAuditBulk(false);
         }
     };
 
@@ -365,10 +392,39 @@ export default function AdminPage() {
                     audit.length === 0 ? (
                         <p className="text-text-muted text-sm bg-white border border-border rounded-2xl p-6 text-center">مفيش حاجة في السجل لسه.</p>
                     ) : (
-                        audit.map((row) => (
+                        <>
+                        <div className="flex items-center gap-3">
+                            <Checkbox
+                                checked={selectedAudit.length > 0 && selectedAudit.length === audit.length ? true : selectedAudit.length > 0 ? "indeterminate" : false}
+                                onChange={(e) => setSelectedAudit(e.target.checked ? audit.map((r) => r._id) : [])}
+                                aria-label="تحديد كل سطور السجل"
+                            />
+                            <span className="text-text-muted text-xs font-bold">تحديد الكل</span>
+                            {selectedAudit.length > 0 && (
+                                <button
+                                    type="button"
+                                    disabled={deletingAuditBulk}
+                                    onClick={() => setConfirmAuditBulk(true)}
+                                    className="ms-auto inline-flex items-center gap-1 border border-red-200 text-red-500 hover:bg-red-50 font-bold text-xs px-3 py-1.5 rounded-lg transition disabled:opacity-60 cursor-pointer"
+                                >
+                                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                    {deletingAuditBulk ? "جاري الحذف..." : `حذف المحدد (${selectedAudit.length})`}
+                                </button>
+                            )}
+                        </div>
+                        {audit.map((row) => (
                             <article key={row._id} className="bg-white border border-border rounded-2xl p-4 flex flex-col gap-1">
                                 <div className="flex items-start justify-between gap-2">
-                                    <p className="text-text-main text-sm font-bold">{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}</p>
+                                    <div className="flex items-start gap-2 min-w-0">
+                                        <div className="mt-0.5 shrink-0">
+                                            <Checkbox
+                                                checked={selectedAuditIds.has(row._id)}
+                                                onChange={(e) => toggleAuditSelect(row._id, e.target.checked)}
+                                                aria-label={`تحديد: ${AUDIT_LABELS[row.action] ?? row.action}`}
+                                            />
+                                        </div>
+                                        <p className="text-text-main text-sm font-bold">{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}</p>
+                                    </div>
                                     <button
                                         type="button"
                                         disabled={deletingAuditId === row._id}
@@ -383,7 +439,8 @@ export default function AdminPage() {
                                 {row.reason && <p className="text-text-body text-xs">السبب: {row.reason}</p>}
                                 <p className="text-text-muted text-xs" dir="ltr">{row.adminEmail} · {new Date(row.createdAt).toLocaleString("ar-EG")}</p>
                             </article>
-                        ))
+                        ))}
+                        </>
                     )
                 ) : section === "jobs" ? (
                     <>
@@ -503,6 +560,13 @@ export default function AdminPage() {
                     if (confirmAuditId) deleteAudit(confirmAuditId);
                 }}
                 onCancel={() => setConfirmAuditId(null)}
+            />
+            <ConfirmDialog
+                open={confirmAuditBulk}
+                title={`هتمسح ${selectedAudit.length} سطر من السجل. مفيش تراجع. متأكد؟`}
+                confirmLabel="حذف المحدد"
+                onConfirm={deleteAuditBulk}
+                onCancel={() => setConfirmAuditBulk(false)}
             />
         </main>
     );
