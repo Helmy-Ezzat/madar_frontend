@@ -591,9 +591,10 @@ export default function AdminPage() {
                             <Checkbox
                                 checked={selectedAudit.length > 0 && selectedAudit.length === audit.length ? true : selectedAudit.length > 0 ? "indeterminate" : false}
                                 onChange={(e) => setSelectedAudit(e.target.checked ? audit.map((r) => r._id) : [])}
+                                id="audit-select-all"
                                 aria-label="تحديد كل سطور السجل"
                             />
-                            <span className="text-text-muted text-xs font-bold">تحديد الكل</span>
+                            <label htmlFor="audit-select-all" className="text-text-muted text-xs font-bold cursor-pointer">تحديد الكل</label>
                             {selectedAudit.length > 0 && (
                                 <Button
                                     variant="danger"
