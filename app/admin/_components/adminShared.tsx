@@ -7,24 +7,7 @@ export type AdminAction = "approve" | "reject" | "suspend" | "unsuspend" | "dele
 export const FOCUS_RING =
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
-const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
-    pending: { label: "تحت المراجعة", cls: "bg-amber-50 text-amber-700 border-amber-200" },
-    approved: { label: "نشطة", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-    suspended: { label: "موقوفة", cls: "bg-gray-100 text-gray-600 border-gray-200" },
-    rejected: { label: "مرفوضة", cls: "bg-red-50 text-red-600 border-red-200" },
-};
-const JOB_STATUS_LABEL: Record<string, string> = { approved: "منشورة" };
-
-export const StatusBadge = memo(function StatusBadge({ status, job }: { status?: string; job?: boolean }) {
-    const key = status && STATUS_BADGE[status] ? status : "pending";
-    const base = STATUS_BADGE[key];
-    const label = job && JOB_STATUS_LABEL[key] ? JOB_STATUS_LABEL[key] : base.label;
-    return (
-        <span className={`self-start inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-bold ${base.cls}`}>
-            {label}
-        </span>
-    );
-});
+export { default as StatusBadge } from "@/components/StatusBadge";
 
 type Tone = "primary" | "danger" | "warn" | "info";
 export interface ActionDef {

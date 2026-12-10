@@ -1,6 +1,7 @@
 "use client";
 
 import Button from "@/components/Button";
+import StatusBadge from "@/components/StatusBadge";
 import { useCallback, useEffect, useState } from "react";
 import DashboardJobsSkeleton from "./_components/DashboardJobsSkeleton";
 import Link from "next/link";
@@ -345,21 +346,12 @@ export default function OfficeDashboardPage() {
                                     <div className="flex flex-col gap-1">
                                         <p className="font-bold text-text-main flex items-center gap-2 flex-wrap">
                                             {job.job_info?.job_titles?.[0]}
-                                            {job.approval_status === "approved" && (
-                                                <span className="rounded-full bg-green-50 text-green-600 text-[11px] font-bold px-2.5 py-0.5">منشورة</span>
-                                            )}
-                                            {job.approval_status === "closed" && (
-                                                <span className="rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold px-2.5 py-0.5">انتهى التقديم</span>
-                                            )}
-                                            {job.approval_status === "suspended" && (
-                                                <span className="rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold px-2.5 py-0.5">موقوفة من الإدارة</span>
-                                            )}
-                                            {job.approval_status === "rejected" && (
-                                                <span className="rounded-full bg-red-50 text-red-500 text-[11px] font-bold px-2.5 py-0.5">مرفوضة</span>
-                                            )}
-                                            {(!job.approval_status || job.approval_status === "pending") && (
-                                                <span className="rounded-full bg-amber-50 text-amber-600 text-[11px] font-bold px-2.5 py-0.5">تحت المراجعة</span>
-                                            )}
+                                            <StatusBadge
+                                                status={job.approval_status || "pending"}
+                                                plain
+                                                job
+                                                label={job.approval_status === "suspended" ? "موقوفة من الإدارة" : undefined}
+                                            />
                                         </p>
                                         <p className="text-text-muted text-xs flex items-center gap-1">
                                             <MapPin className="w-3.5 h-3.5" />
