@@ -10,6 +10,7 @@ import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
 import Checkbox from "@/components/Checkbox";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import Modal from "@/components/Modal";
 import Pagination from "@/app/jobs/_components/Pagination";
 import {
     adminGetCounts,
@@ -454,8 +455,8 @@ export default function AdminPage() {
                         <Plus className="w-4 h-4" />
                         نزّل وظيفة باسم مدار
                     </button>
-                    {showPostForm && (
-                        <form onSubmit={submitPost} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4">
+                    <Modal open={showPostForm} title="نزّل وظيفة باسم مدار" onClose={() => setShowPostForm(false)}>
+                        <form onSubmit={submitPost} className="flex flex-col gap-4">
                             <p className="text-text-muted text-xs">الوظيفة هتظهر باسم مدار نفسها، مش باسم أي مكتب.</p>
                             <FloatingInput id="post-title" type="text" label="المسمى الوظيفي" value={postTitle} onChange={(e) => setPostTitle(e.target.value)} required />
                             <FloatingInput id="post-location" type="text" label="المدينة / الدولة" value={postLocation} onChange={(e) => setPostLocation(e.target.value)} required />
@@ -469,7 +470,7 @@ export default function AdminPage() {
                                 {posting ? "جاري النشر..." : "انشر الوظيفة"}
                             </Button>
                         </form>
-                    )}
+                    </Modal>
                     {listError ? (
                         <ListError message={listError} onRetry={load} />
                     ) : (
