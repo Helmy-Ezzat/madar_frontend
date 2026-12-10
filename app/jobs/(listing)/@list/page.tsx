@@ -6,6 +6,7 @@ type Props = {
   searchParams: Promise<{
     page?: string;
     q?: string;
+    search?: string;
     location?: string;
     company?: string;
     specialization?: string;
@@ -14,13 +15,13 @@ type Props = {
 };
 
 export default async function JobsListSlot({ searchParams }: Props) {
-  const { page, q, location, company, specialization, date_posted } = await searchParams;
+  const { page, q, search, location, company, specialization, date_posted } = await searchParams;
 
   return (
     <Suspense fallback={<JobsListSkeleton />}>
       <JobsList
         page={Number(page) || 1}
-        q={q}
+        q={q || search}
         location={location}
         company={company}
         specialization={specialization}

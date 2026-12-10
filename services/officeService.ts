@@ -48,6 +48,17 @@ export const getRegisteredOffice = async (uid: string): Promise<RegisteredOffice
     return json.data;
 };
 
+export const getRegisteredOfficeIds = async (): Promise<string[]> => {
+    try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/jobs/registered-office-ids`, { next: { revalidate: 3600 } });
+        if (!res.ok) return [];
+        const json = await res.json();
+        return Array.isArray(json.data) ? json.data : [];
+    } catch {
+        return [];
+    }
+};
+
 export const getTelegramOfficeSlugs = async (): Promise<string[]> => {
     try {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/jobs/office-slugs`, { next: { revalidate: 3600 } });

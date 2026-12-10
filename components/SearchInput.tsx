@@ -24,7 +24,7 @@ export default function SearchInput(props: React.ComponentProps<typeof Input> & 
     const inputId = useId();
     const listboxId = useId();
 
-    const qParam = searchParams.get("q") || "";
+    const qParam = searchParams.get("q") || searchParams.get("search") || "";
     const specParam = searchParams.get("specialization") || "";
     const locParam = searchParams.get("location") || "";
     // When a suggestion/chip filter is active (no q), show its value in the box.
