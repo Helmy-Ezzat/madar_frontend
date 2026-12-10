@@ -9,6 +9,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import Modal from "@/components/Modal";
 import Button from "@/components/Button";
 import FloatingInput from "@/components/FloatingInput";
+import Tooltip from "@/components/Tooltip";
 import {
     adminAddChannel,
     adminDeleteTelegramOffice,
@@ -151,16 +152,17 @@ export default function ManagedOffices() {
                                                 return (
                                                     <span key={c.username} className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${c.enabled ? "border-border text-text-body" : "border-red-200 bg-red-50 text-red-500"}`}>
                                                         <span dir="ltr">{c.username}</span>
-                                                        <button
-                                                            type="button"
-                                                            disabled={busy}
-                                                            title={c.enabled ? "إيقاف السحب من القناة دي" : "تفعيل السحب من القناة دي"}
-                                                            aria-label={`${c.enabled ? "إيقاف" : "تفعيل"} السحب من ${c.username}`}
-                                                            onClick={() => toggleChannel(c.username, c.enabled)}
-                                                            className={`rounded-full p-0.5 transition hover:bg-slate-200 disabled:opacity-40 ${c.enabled ? "text-text-muted" : "text-primary"}`}
-                                                        >
-                                                            {c.enabled ? <Pause size={11} /> : <Play size={11} />}
-                                                        </button>
+                                                        <Tooltip label={c.enabled ? "إيقاف السحب من القناة دي" : "تفعيل السحب من القناة دي"}>
+                                                            <button
+                                                                type="button"
+                                                                disabled={busy}
+                                                                aria-label={`${c.enabled ? "إيقاف" : "تفعيل"} السحب من ${c.username}`}
+                                                                onClick={() => toggleChannel(c.username, c.enabled)}
+                                                                className={`rounded-full p-0.5 transition hover:bg-slate-200 disabled:opacity-40 ${c.enabled ? "text-text-muted" : "text-primary"}`}
+                                                            >
+                                                                {c.enabled ? <Pause size={11} /> : <Play size={11} />}
+                                                            </button>
+                                                        </Tooltip>
                                                     </span>
                                                 );
                                             })}
@@ -169,9 +171,13 @@ export default function ManagedOffices() {
                                     <td className="px-3 py-2 md:py-3 text-sm text-text-body">{o.jobCount}</td>
                                     <td className="px-3 py-2 md:py-3">
                                         <div className="flex flex-col gap-1">
-                                            <span className="w-fit" title={o.status === "suspended" ? (o.statusReason?.trim() || "من غير سبب مسجل") : undefined}>
+                                            {o.status === "suspended" ? (
+                                                <Tooltip label={o.statusReason?.trim() || "من غير سبب مسجل"}>
+                                                    <StatusBadge status={o.status} office />
+                                                </Tooltip>
+                                            ) : (
                                                 <StatusBadge status={o.status} office />
-                                            </span>
+                                            )}
                                         </div>
                                     </td>
                                     <td className="px-3 py-2 md:py-3">
