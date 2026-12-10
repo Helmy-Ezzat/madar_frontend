@@ -1,3 +1,4 @@
+import CountUpStat from "./CountUpStat";
 import { getJobs } from "@/services/jobService";
 import { getOffices } from "@/services/officeService";
 import { getSpecializationsTotal } from "@/services/specializationService";
@@ -14,16 +15,19 @@ export default async function StatsStrip() {
     const stats = [
         {
             icon: Briefcase,
+            count: jobsResponse.metadata.total_count,
             value: pluralAr(jobsResponse.metadata.total_count, nouns.job),
             label: "متاحة للتقديم",
         },
         {
             icon: Building2,
+            count: offices.length,
             value: pluralAr(offices.length, nouns.office),
             label: "إلحاق مرخصة",
         },
         {
             icon: Tags,
+            count: specializationsTotal,
             value: pluralAr(specializationsTotal, nouns.specialization),
             label: "وظيفي على المنصة",
         },
@@ -38,7 +42,7 @@ export default async function StatsStrip() {
                             <stat.icon className="w-4 h-4 md:w-5.5 md:h-5.5" strokeWidth={1.8} />
                         </div>
                         <span className="text-sm md:text-2xl font-bold text-text-main leading-tight">
-                            {stat.value}
+                            <CountUpStat count={stat.count} finalText={stat.value} />
                         </span>
                         <span className="text-[11px] md:text-sm text-text-muted leading-tight">
                             {stat.label}
