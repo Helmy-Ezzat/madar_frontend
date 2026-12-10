@@ -541,7 +541,7 @@ export default function AdminPage() {
                                                     <span className="ms-2 text-xs text-text-muted font-normal">(انت)</span>
                                                 )}
                                             </th>
-                                            <td className="px-3 py-2 md:py-3 text-xs text-text-muted" dir="ltr">{a.email}</td>
+                                            <td className="px-3 py-2 md:py-3 text-xs text-text-muted text-right overflow-hidden" dir="ltr"><span className="block whitespace-nowrap" title={a.email}>{a.email}</span></td>
                                             <td className="px-3 py-2 md:py-3">
                                                 {a.firebaseUid !== currentUid && (
                                                     <Button
@@ -614,7 +614,7 @@ export default function AdminPage() {
                                                 {AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}
                                             </td>
                                             <td className="px-3 py-2 md:py-3 text-text-body text-xs break-words">{row.reason || "—"}</td>
-                                            <td className="px-3 py-2 md:py-3 text-text-muted text-xs whitespace-nowrap" dir="ltr">
+                                            <td className="px-3 py-2 md:py-3 text-text-muted text-xs whitespace-nowrap text-right" dir="ltr">
                                                 {row.adminEmail} · {new Date(row.createdAt).toLocaleString("ar-EG")}
                                             </td>
                                             <td className="px-3 py-2 md:py-3">
