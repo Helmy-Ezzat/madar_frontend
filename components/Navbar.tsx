@@ -43,6 +43,19 @@ const sidebarNavItems: NavItem[] = topNavItems.filter((i) => i.key !== "من ن�
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
+
+    // The mobile menu locks body scroll with position:fixed (globals.css).
+    // Offset the body by the scroll position so the page behind does not
+    // snap to the top, and restore the position on close.
+    useEffect(() => {
+        if (!isOpen) return;
+        const y = window.scrollY;
+        document.body.style.top = `-${y}px`;
+        return () => {
+            document.body.style.top = "";
+            window.scrollTo(0, y);
+        };
+    }, [isOpen]);
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const { user, dbUser, logout, loading } = useAuth();

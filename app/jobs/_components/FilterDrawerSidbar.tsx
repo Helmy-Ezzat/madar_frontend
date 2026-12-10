@@ -15,6 +15,19 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
         setIsOpen(false);
     }, [searchParams]);
 
+    // The drawer locks body scroll with position:fixed (globals.css).
+    // Offset the body by the scroll position so the page behind does not
+    // snap to the top, and restore the position on close.
+    useEffect(() => {
+        if (!isOpen) return;
+        const y = window.scrollY;
+        document.body.style.top = `-${y}px`;
+        return () => {
+            document.body.style.top = "";
+            window.scrollTo(0, y);
+        };
+    }, [isOpen]);
+
     return (
         <>
             {/* Desktop Sidebar */}
