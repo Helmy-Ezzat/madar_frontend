@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { ChevronDown } from "lucide-react";
+import Modal from "@/components/Modal";
 import VerifiedTick from "@/components/VerifiedTick";
 import Checkbox from "@/components/Checkbox";
 import type { AdminJob } from "@/services/officeDashboardService";
@@ -10,10 +10,9 @@ import { ActionButtons, FOCUS_RING, StatusBadge, TH, STICKY_CELL, STICKY_CELL_OF
 interface RowProps {
     job: AdminJob;
     selected: boolean;
-    expanded: boolean;
     busy: boolean;
     onSelect: (id: string, checked: boolean) => void;
-    onToggle: (id: string) => void;
+    onOpen: (id: string) => void;
     onAction: (id: string, def: ActionDef) => void;
 }
 
@@ -47,69 +46,55 @@ function JobDetails({ job, id }: { job: AdminJob; id: string }) {
     );
 }
 
-function ToggleButton({ id, controls, expanded, subject, onToggle }: { id: string; controls: string; expanded: boolean; subject: string; onToggle: (id: string) => void }) {
+function DetailsButton({ id, subject, onOpen }: { id: string; subject: string; onOpen: (id: string) => void }) {
     return (
         <button
             type="button"
-            aria-expanded={expanded}
-            aria-controls={controls}
-            aria-label={`${expanded ? "إخفاء" : "عرض"} التفاصيل: ${subject}`}
-            onClick={() => onToggle(id)}
+            aria-label={`عرض التفاصيل: ${subject}`}
+            onClick={() => onOpen(id)}
             className={`inline-flex items-center gap-1 text-primary text-xs font-bold hover:underline cursor-pointer rounded ${FOCUS_RING}`}
         >
-            {expanded ? "إخفاء" : "تفاصيل"}
-            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
+            تفاصيل
         </button>
     );
 }
 
-const JobRow = memo(function JobRow({ job, selected, expanded, busy, onSelect, onToggle, onAction }: RowProps) {
+const JobRow = memo(function JobRow({ job, selected, busy, onSelect, onOpen, onAction }: RowProps) {
     const id = job._id;
     const title = jobTitle(job);
     const pending = job.approval_status === "pending";
-    const detailsId = `job-details-${id}`;
     return (
-        <>
-            <tr className={`group align-top ${expanded ? "bg-primary-tint/50" : "hover:bg-surface"}`}>
-                <td className={`px-3 py-2 md:py-3 w-12 ${STICKY_CELL} ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>
-                    {pending && (
-                        <Checkbox checked={selected} onChange={(e) => onSelect(id, e.target.checked)} aria-label={`تحديد: ${title}`} />
-                    )}
-                </td>
-                <th scope="row" title={title} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm sticky-name ${STICKY_CELL_OFFSET} sticky-cell-edge ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>{title}</th>
-                <td className="px-3 py-2 md:py-3 text-sm text-text-body">
-                    <span className="inline-flex items-center gap-2 flex-nowrap md:flex-wrap whitespace-nowrap">
-                        {job.company_name}
-                        {job.office_verified === true && <VerifiedTick />}
-                    </span>
-                    {job.license_number && <span className="block text-text-muted text-xs">ترخيص {job.license_number}</span>}
-                </td>
-                <td className="px-3 py-2 md:py-3 text-sm text-text-body">{job.job_info?.location}</td>
-                <td className="px-3 py-2 md:py-3 text-sm text-text-body whitespace-nowrap">{job.job_info?.salary}</td>
-                <td className="px-3 py-2 md:py-3 text-xs text-text-muted">{sourceLabel(job)}</td>
-                <td className="px-3 py-2 md:py-3 text-xs text-text-muted whitespace-nowrap">{dateOf(job)}</td>
-                <td className="px-3 py-2 md:py-3">
-                    <div className="flex flex-col gap-1">
-                        <StatusBadge status={job.approval_status} job />
-                        {showReason(job) && <span className="text-red-500 text-xs">السبب: {job.approval_reason}</span>}
-                    </div>
-                </td>
-                <td className="px-3 py-2 md:py-3">
-                    <div className="flex items-center gap-2 flex-nowrap md:flex-wrap">
-                        <ActionButtons id={id} subject={title} actions={jobActions(job.approval_status)} busy={busy} onAction={onAction} />
-                        <ToggleButton id={id} controls={detailsId} expanded={expanded} subject={title} onToggle={onToggle} />
-                    </div>
-                </td>
-            </tr>
-            {expanded && (
-                <tr className="bg-primary-tint/50">
-                    <td />
-                    <td colSpan={8} className="px-3 pb-4 pt-1">
-                        <JobDetails job={job} id={detailsId} />
-                    </td>
-                </tr>
-            )}
-        </>
+        <tr className="group align-top hover:bg-surface">
+            <td className={`px-3 py-2 md:py-3 w-12 ${STICKY_CELL} bg-white group-hover:bg-surface`}>
+                {pending && (
+                    <Checkbox checked={selected} onChange={(e) => onSelect(id, e.target.checked)} aria-label={`تحديد: ${title}`} />
+                )}
+            </td>
+            <th scope="row" title={title} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm sticky-name ${STICKY_CELL_OFFSET} sticky-cell-edge bg-white group-hover:bg-surface`}>{title}</th>
+            <td className="px-3 py-2 md:py-3 text-sm text-text-body">
+                <span className="inline-flex items-center gap-2 flex-nowrap md:flex-wrap whitespace-nowrap">
+                    {job.company_name}
+                    {job.office_verified === true && <VerifiedTick />}
+                </span>
+                {job.license_number && <span className="block text-text-muted text-xs">ترخيص {job.license_number}</span>}
+            </td>
+            <td className="px-3 py-2 md:py-3 text-sm text-text-body">{job.job_info?.location}</td>
+            <td className="px-3 py-2 md:py-3 text-sm text-text-body whitespace-nowrap">{job.job_info?.salary}</td>
+            <td className="px-3 py-2 md:py-3 text-xs text-text-muted">{sourceLabel(job)}</td>
+            <td className="px-3 py-2 md:py-3 text-xs text-text-muted whitespace-nowrap">{dateOf(job)}</td>
+            <td className="px-3 py-2 md:py-3">
+                <div className="flex flex-col gap-1">
+                    <StatusBadge status={job.approval_status} job />
+                    {showReason(job) && <span className="text-red-500 text-xs">السبب: {job.approval_reason}</span>}
+                </div>
+            </td>
+            <td className="px-3 py-2 md:py-3">
+                <div className="flex items-center gap-2 flex-nowrap md:flex-wrap">
+                    <ActionButtons id={id} subject={title} actions={jobActions(job.approval_status)} busy={busy} onAction={onAction} />
+                    <DetailsButton id={id} subject={title} onOpen={onOpen} />
+                </div>
+            </td>
+        </tr>
     );
 });
 
@@ -118,15 +103,16 @@ interface ListProps {
     jobs: AdminJob[];
     emptyMessage: string;
     selectedIds: ReadonlySet<string>;
-    expandedIds: ReadonlySet<string>;
+    detailsId: string | null;
     actingId: string | null;
     onSelect: (id: string, checked: boolean) => void;
     onSelectAll: (checked: boolean) => void;
-    onToggle: (id: string) => void;
+    onOpenDetails: (id: string) => void;
+    onCloseDetails: () => void;
     onAction: (id: string, def: ActionDef) => void;
 }
 
-export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds, actingId, onSelect, onSelectAll, onToggle, onAction }: ListProps) {
+export default function JobsList({ jobs, emptyMessage, selectedIds, detailsId, actingId, onSelect, onSelectAll, onOpenDetails, onCloseDetails, onAction }: ListProps) {
     const pendingIds = jobs.filter((j) => j.approval_status === "pending").map((j) => j._id);
     const selectedPending = pendingIds.filter((id) => selectedIds.has(id)).length;
     const allChecked: boolean | "indeterminate" =
@@ -134,12 +120,12 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds,
     const rowProps = (job: AdminJob) => ({
         job,
         selected: selectedIds.has(job._id),
-        expanded: expandedIds.has(job._id),
         busy: actingId === job._id,
         onSelect,
-        onToggle,
+        onOpen: onOpenDetails,
         onAction,
     });
+    const openJob = jobs.find((j) => j._id === detailsId) ?? null;
     return (
         <TableScroll>
                 <table className="w-full min-w-[960px] border-collapse">
@@ -176,6 +162,9 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds,
                         ))}
                     </tbody>
                 </table>
+            <Modal open={openJob !== null} title={openJob ? jobTitle(openJob) : ""} onClose={onCloseDetails}>
+                {openJob && <JobDetails job={openJob} id={`job-details-${openJob._id}`} />}
+            </Modal>
         </TableScroll>
     );
 }

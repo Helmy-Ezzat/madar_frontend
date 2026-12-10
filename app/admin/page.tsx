@@ -79,8 +79,7 @@ export default function AdminPage() {
     const [listError, setListError] = useState<string | null>(null);
     const [selected, setSelected] = useState<string[]>([]);
     const selectedIds = useMemo(() => new Set(selected), [selected]);
-    const [expanded, setExpanded] = useState<string[]>([]);
-    const expandedIds = useMemo(() => new Set(expanded), [expanded]);
+    const [detailsId, setDetailsId] = useState<string | null>(null);
     const [audit, setAudit] = useState<AdminAuditRow[]>([]);
     const [acting, setActing] = useState<string | null>(null);
     const [confirm, setConfirm] = useState<{ id: string; action: "reject" | "suspend" | "delete" } | null>(null);
@@ -231,9 +230,8 @@ export default function AdminPage() {
         setSelected((prev) => (checked ? (prev.includes(id) ? prev : [...prev, id]) : prev.filter((x) => x !== id)));
     }, []);
 
-    const toggleExpand = useCallback((id: string) => {
-        setExpanded((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-    }, []);
+    const openDetails = useCallback((id: string) => setDetailsId(id), []);
+    const closeDetails = useCallback(() => setDetailsId(null), []);
 
     const selectAllPending = useCallback((checked: boolean) => {
         const ids = jobs.filter((j) => j.approval_status === "pending").map((j) => j._id);
@@ -498,11 +496,12 @@ export default function AdminPage() {
                             jobs={jobs}
                             emptyMessage="مفيش وظايف مستنية مراجعة دلوقتي."
                             selectedIds={selectedIds}
-                            expandedIds={expandedIds}
+                            detailsId={detailsId}
                             actingId={acting}
                             onSelect={toggleSelect}
                             onSelectAll={selectAllPending}
-                            onToggle={toggleExpand}
+                            onOpenDetails={openDetails}
+                            onCloseDetails={closeDetails}
                             onAction={handleAction}
                         />
                     )}
