@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Pencil, Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
+import DropdownMenu from "@/components/DropdownMenu";
+import StatusBadge from "@/components/StatusBadge";
 import { useAuth } from "@/contexts/AuthContext";
 import Modal from "@/components/Modal";
 import Button from "@/components/Button";
 import FloatingInput from "@/components/FloatingInput";
 import { adminAddChannel, adminListChannels, adminUpdateChannel, type AdminTelegramChannel } from "@/services/officeDashboardService";
-import { ListError, TH, TableScroll } from "../../_components/adminShared";
+import { ListError, TH, STICKY_CELL, TableScroll } from "../../_components/adminShared";
 
 export default function AdminChannelsPage() {
     const { dbUser, loading } = useAuth();
@@ -92,35 +94,39 @@ export default function AdminChannelsPage() {
                     <div className="py-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
                 ) : (
                     <TableScroll>
-                        <table className="w-full min-w-[680px] border-collapse">
-                            <caption className="sr-only">قنوات تليجرام: القناة والمكتب والترخيص والوظايف والحالة</caption>
+                        <table className="w-full min-w-[680px] table-fixed border-collapse">
+                            <caption className="sr-only">قنوات تليجرام: القناة والمكتب والترخيص والوظايف والحالة والإجراءات</caption>
                             <thead>
                                 <tr>
-                                    <th scope="col" className={TH}>القناة</th>
-                                    <th scope="col" className={TH}>المكتب</th>
-                                    <th scope="col" className={TH}>الترخيص</th>
-                                    <th scope="col" className={TH}>الوظايف</th>
-                                    <th scope="col" className={TH}>الحالة</th>
-                                    <th scope="col" className={TH}>إجراءات</th>
+                                    <th scope="col" className={`${TH} w-[150px] md:w-[22%] sticky start-0 z-20 sticky-cell-edge`}>القناة</th>
+                                    <th scope="col" className={`${TH} w-[170px] md:w-[30%]`}>المكتب</th>
+                                    <th scope="col" className={`${TH} w-[90px] md:w-[12%]`}>الترخيص</th>
+                                    <th scope="col" className={`${TH} w-[80px] md:w-[10%]`}>الوظايف</th>
+                                    <th scope="col" className={`${TH} w-[100px] md:w-[13%]`}>الحالة</th>
+                                    <th scope="col" className={`${TH} w-[90px] md:w-[13%]`}>الإجراءات</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {channels.map((c) => (
-                                    <tr key={c._id} className="align-top hover:bg-surface">
-                                        <th scope="row" className="px-3 py-3 text-start font-bold text-text-main text-sm" dir="ltr">{c.username}</th>
-                                        <td className="px-3 py-3 text-sm text-text-body">{c.office?.name ?? "—"}</td>
-                                        <td className="px-3 py-3 text-sm text-text-body">{c.office?.licenseNumber ?? "—"}</td>
-                                        <td className="px-3 py-3 text-sm text-text-body">{c.jobCount}</td>
-                                        <td className="px-3 py-3 text-sm">{c.enabled ? <span className="text-green-600 font-bold">شغالة</span> : <span className="text-text-muted font-bold">موقوفة</span>}</td>
-                                        <td className="px-3 py-3">
-                                            <div className="flex items-center gap-2 flex-wrap">
-                                                <Button variant={c.enabled ? "warn" : "info"} disabled={busyId === c._id} onClick={() => toggle(c)} className="text-xs font-bold px-3 py-1.5">
-                                                    {c.enabled ? "إيقاف" : "تفعيل"}
-                                                </Button>
-                                                <Button variant="info" onClick={() => { setFormError(null); setEdit(c); setEditName(c.office?.name ?? ""); }} className="text-xs font-bold px-3 py-1.5">
-                                                    <Pencil size={13} /> الاسم
-                                                </Button>
-                                            </div>
+                                    <tr key={c._id} className="group align-top hover:bg-surface">
+                                        <th scope="row" title={c.username} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm ${STICKY_CELL} sticky-cell-edge bg-white group-hover:bg-surface`} dir="ltr">
+                                            <span className="sticky-name block truncate text-right">{c.username}</span>
+                                        </th>
+                                        <td className="px-3 py-2 md:py-3 text-sm text-text-body break-words">{c.office?.name ?? "—"}</td>
+                                        <td className="px-3 py-2 md:py-3 text-sm text-text-body break-words">{c.office?.licenseNumber ?? "—"}</td>
+                                        <td className="px-3 py-2 md:py-3 text-sm text-text-body">{c.jobCount}</td>
+                                        <td className="px-3 py-2 md:py-3"><StatusBadge status={c.enabled ? "approved" : "suspended"} label={c.enabled ? "شغالة" : "موقوفة"} /></td>
+                                        <td className="px-3 py-2 md:py-3">
+                                            <DropdownMenu
+                                                ariaLabel={`إجراءات: ${c.username}`}
+                                                disabled={busyId === c._id}
+                                                items={[
+                                                    c.enabled
+                                                        ? { key: "disable", label: "إيقاف", tone: "warn", onSelect: () => toggle(c) }
+                                                        : { key: "enable", label: "تفعيل", tone: "primary", onSelect: () => toggle(c) },
+                                                    { key: "rename", label: "تعديل اسم المكتب", tone: "info", onSelect: () => { setFormError(null); setEdit(c); setEditName(c.office?.name ?? ""); } },
+                                                ]}
+                                            />
                                         </td>
                                     </tr>
                                 ))}

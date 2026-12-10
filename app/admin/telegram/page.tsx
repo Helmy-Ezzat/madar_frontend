@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { adminTelegramPreview, type TelegramPlan } from "@/services/officeDashboardService";
-import { ListError, TH, TableScroll } from "../_components/adminShared";
+import { ListError, TH, STICKY_CELL, TableScroll } from "../_components/adminShared";
 import ManagedOffices from "./ManagedOffices";
 
 export default function AdminTelegramPage() {
@@ -75,11 +75,11 @@ export default function AdminTelegramPage() {
                         </div>
 
                         <TableScroll>
-                            <table className="w-full min-w-[720px] border-collapse">
+                            <table className="w-full min-w-[720px] table-fixed border-collapse">
                                 <caption className="sr-only">المكاتب اللي هتتعمل من قنوات تليجرام</caption>
                                 <thead>
                                     <tr>
-                                        <th scope="col" className={TH}>المكتب</th>
+                                        <th scope="col" className={`${TH} w-[130px] md:w-[26%] sticky start-0 z-20 sticky-cell-edge`}>المكتب</th>
                                         <th scope="col" className={TH}>الترخيص</th>
                                         <th scope="col" className={TH}>القنوات</th>
                                         <th scope="col" className={TH}>الوظايف</th>
@@ -89,21 +89,21 @@ export default function AdminTelegramPage() {
                                 </thead>
                                 <tbody>
                                     {plan.offices.map((o) => (
-                                        <tr key={o.licenseNumber} className="align-top hover:bg-surface">
-                                            <th scope="row" className="px-3 py-3 text-start font-bold text-text-main text-sm">
-                                                {o.name}
+                                        <tr key={o.licenseNumber} className="group align-top hover:bg-surface">
+                                            <th scope="row" title={o.name} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm ${STICKY_CELL} sticky-cell-edge bg-white group-hover:bg-surface`}>
+                                                <span className="sticky-name block min-w-0">{o.name}</span>
                                                 <span className="mt-1 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-text-muted">غير مسجل · مصدره تليجرام</span>
                                                 {o.aliases.length > 0 && <span className="block text-text-muted text-xs font-normal">يشمل: {o.aliases.join("، ")}</span>}
                                             </th>
-                                            <td className="px-3 py-3 text-sm text-text-body">{o.licenseNumber}</td>
-                                            <td className="px-3 py-3 text-xs text-text-muted" dir="ltr">
+                                            <td className="px-3 py-2 md:py-3 text-sm text-text-body">{o.licenseNumber}</td>
+                                            <td className="px-3 py-2 md:py-3 text-xs text-text-muted" dir="ltr">
                                                 {o.channels.map((c) => (
                                                     <span key={c.username} className="block text-right">{c.username} ({c.jobs})</span>
                                                 ))}
                                             </td>
-                                            <td className="px-3 py-3 text-sm text-text-body">{o.totalJobs}</td>
-                                            <td className="px-3 py-3 text-sm text-text-body">{o.jobsToRename}</td>
-                                            <td className="px-3 py-3 text-sm text-text-body">{o.existsInDb ? "أيوه" : "لا"}</td>
+                                            <td className="px-3 py-2 md:py-3 text-sm text-text-body">{o.totalJobs}</td>
+                                            <td className="px-3 py-2 md:py-3 text-sm text-text-body">{o.jobsToRename}</td>
+                                            <td className="px-3 py-2 md:py-3 text-sm text-text-body">{o.existsInDb ? "أيوه" : "لا"}</td>
                                         </tr>
                                     ))}
                                 </tbody>

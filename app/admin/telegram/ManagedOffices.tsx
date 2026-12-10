@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import DropdownMenu from "@/components/DropdownMenu";
+import StatusBadge from "@/components/StatusBadge";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import {
     adminDeleteTelegramOffice,
@@ -11,7 +13,7 @@ import {
     adminUnsuspendTelegramOffice,
     type AdminTelegramOffice,
 } from "@/services/officeDashboardService";
-import { ListError, TH, TableScroll } from "../_components/adminShared";
+import { ListError, TH, STICKY_CELL, TableScroll } from "../_components/adminShared";
 
 type Pending = { office: AdminTelegramOffice; kind: "suspend" | "delete" } | null;
 
@@ -57,55 +59,49 @@ export default function ManagedOffices() {
                 <p className="text-text-muted text-sm">لسه مفيش مكاتب اتعملت.</p>
             ) : (
                 <TableScroll>
-                    <table className="w-full min-w-[760px] border-collapse">
-                        <caption className="sr-only">مكاتب تليجرام: الاسم والترخيص والوظايف والحالة والإجراءات</caption>
+                    <table className="w-full min-w-[760px] table-fixed border-collapse">
+                        <caption className="sr-only">مكاتب تليجرام: الاسم والترخيص والقنوات والوظايف والحالة والإجراءات</caption>
                         <thead>
                             <tr>
-                                <th scope="col" className={TH}>المكتب</th>
-                                <th scope="col" className={TH}>الترخيص</th>
-                                <th scope="col" className={TH}>القنوات</th>
-                                <th scope="col" className={TH}>الوظايف</th>
-                                <th scope="col" className={TH}>الحالة</th>
-                                <th scope="col" className={TH}>إجراءات</th>
+                                <th scope="col" className={`${TH} w-[130px] md:w-[26%] sticky start-0 z-20 sticky-cell-edge`}>المكتب</th>
+                                <th scope="col" className={`${TH} w-[90px] md:w-[10%]`}>الترخيص</th>
+                                <th scope="col" className={`${TH} w-[170px] md:w-[24%]`}>القنوات</th>
+                                <th scope="col" className={`${TH} w-[80px] md:w-[10%]`}>الوظايف</th>
+                                <th scope="col" className={`${TH} w-[110px] md:w-[16%]`}>الحالة</th>
+                                <th scope="col" className={`${TH} w-[90px] md:w-[14%]`}>الإجراءات</th>
                             </tr>
                         </thead>
                         <tbody>
                             {offices.map((o) => (
-                                <tr key={o._id} className="align-top hover:bg-surface">
-                                    <th scope="row" className="px-3 py-3 text-start font-bold text-text-main text-sm">
-                                        <Link href={`/offices/${o.slug}`} className="hover:text-primary hover:underline">{o.name}</Link>
+                                <tr key={o._id} className="group align-top hover:bg-surface">
+                                    <th scope="row" title={o.name} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm ${STICKY_CELL} sticky-cell-edge bg-white group-hover:bg-surface`}>
+                                        <Link href={`/offices/${o.slug}`} className="sticky-name block min-w-0 hover:text-primary hover:underline">{o.name}</Link>
                                         <span className="mt-1 block w-fit rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-text-muted">غير مسجل · مصدره تليجرام</span>
                                     </th>
-                                    <td className="px-3 py-3 text-sm text-text-body">{o.licenseNumber}</td>
-                                    <td className="px-3 py-3 text-xs text-text-muted" dir="ltr">
+                                    <td className="px-3 py-2 md:py-3 text-sm text-text-body break-words">{o.licenseNumber}</td>
+                                    <td className="px-3 py-2 md:py-3 text-xs text-text-muted" dir="ltr">
                                         {o.channels.map((c) => (
-                                            <span key={c.username} className="block text-right">{c.username}{c.enabled ? "" : " (موقوفة)"}</span>
+                                            <span key={c.username} className="block text-right truncate" title={c.username}>{c.username}{c.enabled ? "" : " (موقوفة)"}</span>
                                         ))}
                                     </td>
-                                    <td className="px-3 py-3 text-sm text-text-body">{o.jobCount}</td>
-                                    <td className="px-3 py-3 text-sm">
-                                        {o.status === "suspended"
-                                            ? <span className="text-red-500 font-bold">موقوف{o.statusReason ? ` (${o.statusReason})` : ""}</span>
-                                            : <span className="text-green-600 font-bold">شغال</span>}
-                                    </td>
-                                    <td className="px-3 py-3">
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                            {o.status === "suspended" ? (
-                                                <button type="button" disabled={busyId === o._id} onClick={() => run(() => adminUnsuspendTelegramOffice(o._id), o._id)}
-                                                    className="text-xs font-bold text-primary border border-primary/30 rounded-lg px-3 py-1.5 hover:bg-primary-tint disabled:opacity-50 cursor-pointer">
-                                                    إعادة تفعيل
-                                                </button>
-                                            ) : (
-                                                <button type="button" disabled={busyId === o._id} onClick={() => setPending({ office: o, kind: "suspend" })}
-                                                    className="text-xs font-bold text-amber-600 border border-amber-300 rounded-lg px-3 py-1.5 hover:bg-amber-50 disabled:opacity-50 cursor-pointer">
-                                                    إيقاف
-                                                </button>
-                                            )}
-                                            <button type="button" disabled={busyId === o._id} onClick={() => setPending({ office: o, kind: "delete" })}
-                                                className="inline-flex items-center gap-1 text-xs font-bold text-red-600 border border-red-200 rounded-lg px-3 py-1.5 hover:bg-red-50 disabled:opacity-50 cursor-pointer">
-                                                <Trash2 size={14} /> حذف نهائي
-                                            </button>
+                                    <td className="px-3 py-2 md:py-3 text-sm text-text-body">{o.jobCount}</td>
+                                    <td className="px-3 py-2 md:py-3">
+                                        <div className="flex flex-col gap-1">
+                                            <StatusBadge status={o.status} office />
+                                            {o.status === "suspended" && o.statusReason && <span className="text-red-500 text-xs">السبب: {o.statusReason}</span>}
                                         </div>
+                                    </td>
+                                    <td className="px-3 py-2 md:py-3">
+                                        <DropdownMenu
+                                            ariaLabel={`إجراءات: ${o.name}`}
+                                            disabled={busyId === o._id}
+                                            items={[
+                                                o.status === "suspended"
+                                                    ? { key: "unsuspend", label: "إعادة تفعيل", tone: "primary", onSelect: () => run(() => adminUnsuspendTelegramOffice(o._id), o._id) }
+                                                    : { key: "suspend", label: "إيقاف", tone: "warn", onSelect: () => setPending({ office: o, kind: "suspend" }) },
+                                                { key: "delete", label: "حذف نهائي", tone: "danger", onSelect: () => setPending({ office: o, kind: "delete" }) },
+                                            ]}
+                                        />
                                     </td>
                                 </tr>
                             ))}
