@@ -4,7 +4,7 @@ import { memo } from "react";
 import { Building2 } from "lucide-react";
 import VerifiedTick from "@/components/VerifiedTick";
 import type { AdminOffice } from "@/services/officeDashboardService";
-import { ActionButtons, StatusBadge, formatDate, officeActions, type ActionDef } from "./adminShared";
+import { ActionButtons, StatusBadge, TH, formatDate, officeActions, type ActionDef } from "./adminShared";
 
 interface RowProps {
     office: AdminOffice;
@@ -79,7 +79,6 @@ interface ListProps {
     onAction: (id: string, def: ActionDef) => void;
 }
 
-const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-surface-hover";
 const EMPTY = <span className="text-text-muted">—</span>;
 
 export default function OfficesList({ offices, actingId, onAction }: ListProps) {

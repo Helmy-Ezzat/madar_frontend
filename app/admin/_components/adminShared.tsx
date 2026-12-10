@@ -7,6 +7,9 @@ export type AdminAction = "approve" | "reject" | "suspend" | "unsuspend" | "dele
 export const FOCUS_RING =
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
+/** Shared header cell style for the admin tables. */
+export const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-surface-hover";
+
 export { default as StatusBadge } from "@/components/StatusBadge";
 
 type Tone = "primary" | "danger" | "warn" | "info";

@@ -10,14 +10,25 @@ interface ConfirmDialogProps {
     onCancel: () => void;
     /** Show an optional reason box (max 300 chars); the text is passed to onConfirm. */
     reasonLabel?: string;
+    /** Optional leading visual, e.g. a lucide icon. */
+    icon?: React.ReactNode;
 }
 
-export default function ConfirmDialog({ open, title, confirmLabel, onConfirm, onCancel, reasonLabel }: ConfirmDialogProps) {
+export default function ConfirmDialog({ open, title, confirmLabel, onConfirm, onCancel, reasonLabel, icon }: ConfirmDialogProps) {
     const [reason, setReason] = useState("");
     if (!open) return null;
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true">
-            <div className="bg-white rounded-2xl p-6 w-full max-w-sm flex flex-col gap-4 text-center shadow-xl">
+        <div
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => { setReason(""); onCancel(); }}
+        >
+            <div
+                className="bg-white rounded-2xl p-6 w-full max-w-sm flex flex-col gap-4 text-center shadow-xl"
+                onClick={(e) => e.stopPropagation()}
+            >
+                {icon}
                 <p className="font-bold text-text-main">{title}</p>
                 {reasonLabel && (
                     <textarea

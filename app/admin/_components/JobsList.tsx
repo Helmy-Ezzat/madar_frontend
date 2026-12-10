@@ -5,7 +5,7 @@ import { Briefcase, ChevronDown, MapPin } from "lucide-react";
 import VerifiedTick from "@/components/VerifiedTick";
 import Checkbox from "@/components/Checkbox";
 import type { AdminJob } from "@/services/officeDashboardService";
-import { ActionButtons, FOCUS_RING, StatusBadge, formatDate, jobActions, type ActionDef } from "./adminShared";
+import { ActionButtons, FOCUS_RING, StatusBadge, TH, formatDate, jobActions, type ActionDef } from "./adminShared";
 
 interface RowProps {
     job: AdminJob;
@@ -175,8 +175,6 @@ interface ListProps {
     onToggle: (id: string) => void;
     onAction: (id: string, def: ActionDef) => void;
 }
-
-const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-surface-hover";
 
 export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds, actingId, onSelect, onSelectAll, onToggle, onAction }: ListProps) {
     const pendingIds = jobs.filter((j) => j.approval_status === "pending").map((j) => j._id);
