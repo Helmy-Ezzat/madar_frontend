@@ -11,11 +11,11 @@ export default function Hero() {
 
     return (
         <main className="grid grid-cols-1 lg:grid-cols-2 px-4 sm:px-6 lg:px-8 md:min-h-screen -mt-24 pt-24 md:-mt-20 md:pt-20 bg-gradient-to-b from-primary/10 via-primary/5 to-background">
-            <div className="flex md:hidden items-center justify-center">
+            <div className="flex lg:hidden items-center justify-center">
                 <Image
                     src="/undraw_searching-everywhere_tffi.svg"
-                    alt="The Search"
-                    className="drop-shadow-xl "
+                    alt=""
+                    className="drop-shadow-xl"
                     width={200}
                     height={200}
                 />
@@ -70,7 +70,7 @@ export default function Hero() {
             <div className="hidden lg:flex items-center justify-center">
                 <Image
                     src="/undraw_the-search_cjxa.svg"
-                    alt="The Search"
+                    alt=""
                     className="drop-shadow-xl w-full h-auto max-w-md xl:max-w-lg"
                     width={256}
                     height={192}
