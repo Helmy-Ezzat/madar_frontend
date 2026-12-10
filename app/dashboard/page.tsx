@@ -21,7 +21,7 @@ import {
     upgradeToOffice,
 } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
-import { Building2, ChevronDown, Loader2, MapPin, Trash2, Users } from "lucide-react";
+import { Building2, ChevronDown, CircleStop, Loader2, LogIn, MapPin, Pencil, Plus, RotateCcw, Trash2, Users } from "lucide-react";
 
 interface Applicant {
     _id: string;
@@ -95,7 +95,7 @@ export default function OfficeDashboardPage() {
             <main className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
                 <p className="text-text-main font-bold text-lg">لوحة مكتب إلحاق العمالة</p>
                 <p className="text-text-body text-sm">سجّل دخولك بحساب المكتب عشان تدخل لوحتك.</p>
-                <Link href="/login" className="bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-bold">تسجيل الدخول</Link>
+                <Link href="/login" className="inline-flex items-center gap-1.5 bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-bold"><LogIn aria-hidden="true" className="size-4 shrink-0" /> تسجيل الدخول</Link>
             </main>
         );
     }
@@ -348,6 +348,7 @@ export default function OfficeDashboardPage() {
                             disabled={posting}
                             className="font-bold py-3"
                         >
+                            {!posting && <Plus aria-hidden="true" className="size-4 shrink-0" />}
                             {posting ? "جاري النشر..." : "انشر الوظيفة"}
                         </Button>
                     </form>
@@ -382,13 +383,14 @@ export default function OfficeDashboardPage() {
                                             <p className="text-red-500 text-xs">السبب: {(job as { approval_reason?: string }).approval_reason}</p>
                                         )}
                                     </div>
-                                    <div className="flex items-center gap-1">
+                                    <div className="flex flex-wrap items-center gap-1">
                                         {["approved", "closed", "pending", null, undefined, ""].includes(job.approval_status ?? null) && (
                                             <button
                                                 type="button"
                                                 onClick={() => (editingJobId === job._id ? setEditingJobId(null) : startEdit(job))}
-                                                className="text-primary hover:bg-primary/5 text-xs font-bold px-3 py-2 rounded-lg transition"
+                                                className="inline-flex items-center gap-1.5 text-primary hover:bg-primary/5 text-xs font-bold px-3 py-2 rounded-lg transition"
                                             >
+                                                {editingJobId !== job._id && <Pencil aria-hidden="true" className="size-4 shrink-0" />}
                                                 {editingJobId === job._id ? "إلغاء" : "تعديل"}
                                             </button>
                                         )}
@@ -396,8 +398,9 @@ export default function OfficeDashboardPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => setConfirmCloseJob(job._id)}
-                                                className="text-amber-600 hover:bg-amber-50 text-xs font-bold px-3 py-2 rounded-lg transition"
+                                                className="inline-flex items-center gap-1.5 text-amber-600 hover:bg-amber-50 text-xs font-bold px-3 py-2 rounded-lg transition"
                                             >
+                                                <CircleStop aria-hidden="true" className="size-4 shrink-0" />
                                                 إنهاء التقديم
                                             </button>
                                         )}
@@ -405,8 +408,9 @@ export default function OfficeDashboardPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => setConfirmReopenJob(job._id)}
-                                                className="text-green-600 hover:bg-green-50 text-xs font-bold px-3 py-2 rounded-lg transition"
+                                                className="inline-flex items-center gap-1.5 text-green-600 hover:bg-green-50 text-xs font-bold px-3 py-2 rounded-lg transition"
                                             >
+                                                <RotateCcw aria-hidden="true" className="size-4 shrink-0" />
                                                 إعادة فتح التقديم
                                             </button>
                                         )}

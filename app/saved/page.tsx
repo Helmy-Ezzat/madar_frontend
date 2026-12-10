@@ -4,7 +4,7 @@ import VerifiedTick from "@/components/VerifiedTick";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Building2, MapPin, Wallet, Heart } from "lucide-react";
+import { BriefcaseBusiness, Building2, Heart, LogIn, MapPin, Wallet } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSavedJobs } from "@/contexts/SavedJobsContext";
 import { fetchSavedJobs, type SavedJobEntry } from "@/services/savedJobsService";
@@ -66,6 +66,7 @@ export default function SavedJobsPage() {
           onClick={() => router.push("/login")}
           className="inline-flex items-center gap-2 py-2.5 px-6 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-semibold transition-all shadow-sm"
         >
+          <LogIn aria-hidden="true" className="size-4 shrink-0" />
           تسجيل الدخول
         </button>
       </main>
@@ -90,6 +91,7 @@ export default function SavedJobsPage() {
             href="/jobs"
             className="inline-flex items-center gap-2 py-2.5 px-6 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-semibold transition-all shadow-sm"
           >
+            <BriefcaseBusiness aria-hidden="true" className="size-4 shrink-0" />
             تصفح الوظائف
           </Link>
         </div>
