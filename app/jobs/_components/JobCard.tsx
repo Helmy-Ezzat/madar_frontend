@@ -66,6 +66,16 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
                       {job.company_name}
                     </strong>
                   </Link>
+                ) : job.posted_by && job.posted_by !== "madar" ? (
+                  <Link
+                    href={`/offices/registered/${job.posted_by}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="pointer-events-auto hover:text-primary transition-colors truncate max-w-[240px] sm:max-w-none"
+                  >
+                    <strong className="text-base font-bold">
+                      {job.company_name}
+                    </strong>
+                  </Link>
                 ) : (
                   <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">
                     {job.company_name}

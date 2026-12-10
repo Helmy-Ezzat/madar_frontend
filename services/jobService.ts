@@ -17,6 +17,7 @@ export const getJobs = async (args: GetJobsArgs): Promise<JobsResponse> => {
         if (args.specialization) params.set("specialization", args.specialization);
         if (args.date_posted) params.set("date_posted", args.date_posted);
         if (args.office) params.set("office", args.office);
+        if (args.postedBy) params.set("posted_by", args.postedBy);
 
         const res = await fetch(`${API_BASE_URL}/jobs?${params.toString()}`, {
             next: { revalidate: 15 }, // Revalidate every 15 seconds

@@ -1,4 +1,4 @@
-import { Office, TelegramOfficePublic } from "@/types";
+import type { Office, TelegramOfficePublic, RegisteredOfficePublic } from "@/types";
 
 export const getOffices = async (): Promise<Office[]> => {
     const controller = new AbortController();
@@ -37,6 +37,17 @@ export const getTelegramOffice = async (slug: string): Promise<TelegramOfficePub
 };
 
 /** Slugs of Telegram offices that have public jobs (for the sitemap). Empty on any failure. */
+export const getRegisteredOffice = async (uid: string): Promise<RegisteredOfficePublic | null> => {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/jobs/registered-offices/${encodeURIComponent(uid)}`, {
+        next: { revalidate: 60 },
+        headers: { Accept: "application/json" },
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Failed to fetch registered office ${uid}: ${res.statusText}`);
+    const json = await res.json();
+    return json.data;
+};
+
 export const getTelegramOfficeSlugs = async (): Promise<string[]> => {
     try {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/jobs/office-slugs`, { next: { revalidate: 3600 } });

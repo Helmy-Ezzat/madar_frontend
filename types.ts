@@ -49,6 +49,16 @@ export interface GetJobsArgs {
     specialization?: string;
     date_posted?: string;
     office?: string;
+    postedBy?: string;
+}
+
+export interface RegisteredOfficePublic {
+    uid: string;
+    name: string;
+    licenseNumber: string;
+    officeVerified: boolean;
+    createdAt: string;
+    jobCount: number;
 }
 
 export interface TelegramOfficePublic {

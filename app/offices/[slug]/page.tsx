@@ -5,10 +5,10 @@ import { Suspense } from "react";
 import { getTelegramOffice } from "@/services/officeService";
 import { getJobs } from "@/services/jobService";
 import { JobProvider } from "@/app/jobs/_context/JobContext";
-import OfficeJobsGrid from "./_components/OfficeJobsGrid";
+import OfficeJobsGrid from "../_components/OfficeJobsGrid";
+import OfficeProfileHeader from "../_components/OfficeProfileHeader";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 import Pagination from "@/app/jobs/_components/Pagination";
-import { fromNow } from "@/lib/date-utils";
 
 const BASE = "https://madar-jobs.vercel.app";
 const PAGE_SIZE = 12;
@@ -96,28 +96,14 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(j) }} />
             ))}
 
-            <header className="bg-white rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col gap-4">
-                <div className="flex items-center gap-4">
-                    <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full bg-primary-tint flex items-center justify-center text-primary text-3xl sm:text-4xl font-bold select-none">
-                        {office.name.trim().charAt(0)}
-                    </div>
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                        <h1 className="text-2xl sm:text-3xl font-bold truncate">{office.name}</h1>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[#828A93] text-xs">(ترخيص رقم {office.licenseNumber})</span>
-                            {office.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}
-                        </div>
-                    </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm border-t border-slate-100 pt-4">
-                    <span className="text-slate-600 font-bold">{office.jobCount} وظيفة منشورة</span>
-                    {jobs[0] && (
-                        <span className="text-slate-500">
-                            آخر نشر: <span className="font-bold text-slate-600">{fromNow(jobs[0].published_at)}</span>
-                        </span>
-                    )}
-                </div>
-                {office.description && <p className="text-sm text-slate-600">{office.description}</p>}
+            <OfficeProfileHeader
+                name={office.name}
+                licenseNumber={office.licenseNumber}
+                jobCount={office.jobCount}
+                lastPublishedAt={jobs[0]?.published_at}
+                description={office.description}
+                chips={office.claimStatus === "unclaimed" ? <UnclaimedOfficeChip /> : undefined}
+            >
                 {office.claimStatus === "unclaimed" && (
                     <div className="rounded-xl bg-primary-tint p-3 flex flex-wrap items-center justify-between gap-2">
                         <span className="text-sm text-slate-700">الصفحة دي اتعملت من قناة المكتب على تليجرام. ده مكتبك؟</span>
@@ -126,7 +112,7 @@ export default async function OfficePage({ params, searchParams }: Props) {
                         </Link>
                     </div>
                 )}
-            </header>
+            </OfficeProfileHeader>
 
             <section aria-label={`وظائف ${office.name}`}>
                 {jobs.length === 0 ? (
