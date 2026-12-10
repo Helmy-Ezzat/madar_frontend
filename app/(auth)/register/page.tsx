@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import FloatingInput from "@/components/FloatingInput";
 import MarkerHighlight from "@/components/MarkerHighlight";
 import { friendlyAuthError } from "@/lib/authErrors";
+import { registerSchema, officeRequestSchema, validateFields, type FieldErrors } from "@/lib/validation";
 
 const GoogleIcon = () => (
   <svg width="20" height="20" viewBox="0 0 48 48">
@@ -30,8 +31,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
-  const [officeNameError, setOfficeNameError] = useState("");
-  const [licenseError, setLicenseError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const { register, loginWithGoogle } = useAuth();
@@ -41,15 +41,12 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
 
-    if (password.length < 6) {
-      setError("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+    const v = validateFields(registerSchema, { displayName, email, password, confirmPassword });
+    if (!v.ok) {
+      setFieldErrors(v.errors);
       return;
     }
-    if (password !== confirmPassword) {
-      setError("كلمتا المرور غير متطابقتين");
-      return;
-    }
-
+    setFieldErrors({});
     setLoading(true);
     try {
       await register(
@@ -72,15 +69,12 @@ export default function RegisterPage() {
 
   async function handleGoogle() {
     setError("");
-    setOfficeNameError("");
-    setLicenseError("");
+    setFieldErrors({});
     if (accountType === "office") {
-      const missingName = !officeName.trim();
-      const missingLicense = !licenseNumber.trim();
-      if (missingName) setOfficeNameError("اكتب اسم المكتب الأول");
-      if (missingLicense) setLicenseError("اكتب رقم الترخيص الأول");
-      if (missingName || missingLicense) {
-        document.getElementById(missingName ? "officeName" : "licenseNumber")?.focus();
+      const v = validateFields(officeRequestSchema, { officeName, licenseNumber });
+      if (!v.ok) {
+        setFieldErrors(v.errors);
+        document.getElementById(v.errors.officeName ? "officeName" : "licenseNumber")?.focus();
         return;
       }
     }
@@ -148,7 +142,11 @@ export default function RegisterPage() {
             type="text"
             label="الإسم"
             value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
+            onChange={(e) => {
+              setDisplayName(e.target.value);
+              if (fieldErrors.displayName) setFieldErrors((p) => ({ ...p, displayName: "" }));
+            }}
+            error={fieldErrors.displayName}
             required
           />
         )}
@@ -162,15 +160,11 @@ export default function RegisterPage() {
               value={officeName}
               onChange={(e) => {
                 setOfficeName(e.target.value);
-                if (officeNameError) setOfficeNameError("");
+                if (fieldErrors.officeName) setFieldErrors((p) => ({ ...p, officeName: "" }));
               }}
+              error={fieldErrors.officeName}
               required
             />
-            {officeNameError && (
-              <p className="text-red-500 text-sm -mt-2" role="alert">
-                {officeNameError}
-              </p>
-            )}
             <FloatingInput
               id="licenseNumber"
               type="text"
@@ -178,15 +172,11 @@ export default function RegisterPage() {
               value={licenseNumber}
               onChange={(e) => {
                 setLicenseNumber(e.target.value);
-                if (licenseError) setLicenseError("");
+                if (fieldErrors.licenseNumber) setFieldErrors((p) => ({ ...p, licenseNumber: "" }));
               }}
+              error={fieldErrors.licenseNumber}
               required
             />
-            {licenseError && (
-              <p className="text-red-500 text-sm -mt-2" role="alert">
-                {licenseError}
-              </p>
-            )}
             <p className="text-xs text-text-muted -mt-2">
               حسابات مكاتب إلحاق العمالة بتتفعّل بعد مراجعة الإدارة، وبعدها بتقدر تنزل وظائف. شارة "مكتب موثّق" تمنحها الإدارة يدويًا بعد مراجعة الترخيص.
             </p>
@@ -199,7 +189,11 @@ export default function RegisterPage() {
               type="email"
               label="البريد الإلكتروني"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: "" }));
+              }}
+              error={fieldErrors.email}
               required
             />
             <FloatingInput
@@ -207,18 +201,24 @@ export default function RegisterPage() {
               type="password"
               label="كلمة المرور"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: "" }));
+              }}
+              error={fieldErrors.password}
               required
-              minLength={6}
             />
             <FloatingInput
               id="confirmPassword"
               type="password"
               label="تأكيد كلمة المرور"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                if (fieldErrors.confirmPassword) setFieldErrors((p) => ({ ...p, confirmPassword: "" }));
+              }}
+              error={fieldErrors.confirmPassword}
               required
-              minLength={6}
             />
             <Button
               type="submit"

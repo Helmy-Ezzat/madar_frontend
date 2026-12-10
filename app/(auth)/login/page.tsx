@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import FloatingInput from "@/components/FloatingInput";
 import MarkerHighlight from "@/components/MarkerHighlight";
 import { friendlyAuthError } from "@/lib/authErrors";
+import { loginSchema, validateFields, type FieldErrors } from "@/lib/validation";
 
 const GoogleIcon = () => (
   <svg width="20" height="20" viewBox="0 0 48 48">
@@ -22,6 +23,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const { login, loginWithGoogle } = useAuth();
@@ -30,6 +32,12 @@ export default function LoginPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
+    const v = validateFields(loginSchema, { email, password });
+    if (!v.ok) {
+      setFieldErrors(v.errors);
+      return;
+    }
+    setFieldErrors({});
     setLoading(true);
     try {
       await login(email, password);
@@ -76,7 +84,11 @@ export default function LoginPage() {
     type="email"
     label="البريد الإلكتروني"
     value={email}
-    onChange={(e) => setEmail(e.target.value)}
+    onChange={(e) => {
+      setEmail(e.target.value);
+      if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: "" }));
+    }}
+    error={fieldErrors.email}
     required
   />
   <FloatingInput
@@ -84,7 +96,11 @@ export default function LoginPage() {
     type="password"
     label="كلمة المرور"
     value={password}
-    onChange={(e) => setPassword(e.target.value)}
+    onChange={(e) => {
+      setPassword(e.target.value);
+      if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: "" }));
+    }}
+    error={fieldErrors.password}
     required
   />
   <Button

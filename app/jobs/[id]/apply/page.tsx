@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import Button, { BUTTON_VARIANTS } from "@/components/Button";
 import FloatingInput from "@/components/FloatingInput";
+import { applySchema, validateFields, type FieldErrors } from "@/lib/validation";
 import VerifiedTick from "@/components/VerifiedTick";
 import BackLink from "@/components/BackLink";
 import JobSourceChip from "@/components/JobSourceChip";
@@ -30,6 +31,7 @@ export default function ApplyPage() {
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
     const [note, setNote] = useState("");
+    const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
     useEffect(() => {
         if (!jobId) return;
@@ -49,6 +51,12 @@ export default function ApplyPage() {
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
+        const v = validateFields(applySchema, { name, phone, note: note.trim() || undefined });
+        if (!v.ok) {
+            setFieldErrors(v.errors);
+            return;
+        }
+        setFieldErrors({});
         setSending(true);
         try {
             await applyToJob(jobId, { name: name.trim(), phone: phone.trim(), note: note.trim() || undefined });
@@ -150,9 +158,9 @@ export default function ApplyPage() {
                 ) : (
                     <form onSubmit={submit} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4">
                         <h1 className="text-lg font-bold text-text-main">قدّم على الوظيفة</h1>
-                        <FloatingInput id="apply-name" type="text" label="الاسم بالكامل" value={name} onChange={(e) => setName(e.target.value)} required />
-                        <FloatingInput id="apply-phone" type="tel" label="رقم الجوال" value={phone} onChange={(e) => setPhone(e.target.value)} required />
-                        <FloatingInput id="apply-note" type="text" label="ملاحظة للمكتب (اختياري)" value={note} onChange={(e) => setNote(e.target.value)} />
+                        <FloatingInput id="apply-name" type="text" label="الاسم بالكامل" value={name} onChange={(e) => { setName(e.target.value); if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: "" })); }} error={fieldErrors.name} required />
+                        <FloatingInput id="apply-phone" type="tel" label="رقم الجوال" dir="ltr" value={phone} onChange={(e) => { setPhone(e.target.value); if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: "" })); }} error={fieldErrors.phone} required />
+                        <FloatingInput id="apply-note" type="text" label="ملاحظة للمكتب (اختياري)" value={note} onChange={(e) => { setNote(e.target.value); if (fieldErrors.note) setFieldErrors((p) => ({ ...p, note: "" })); }} error={fieldErrors.note} />
                         <Button
                             type="submit"
                             disabled={sending}
