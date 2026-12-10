@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Building2, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getTelegramOffice } from "@/services/officeService";
 import { getJobs } from "@/services/jobService";
 import { JobProvider } from "@/app/jobs/_context/JobContext";
-import JobCard from "@/app/jobs/_components/JobCard";
+import OfficeJobCard from "./_components/OfficeJobCard";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
+import { fromNow } from "@/lib/date-utils";
 
 const BASE = "https://madar-jobs.vercel.app";
 const PAGE_SIZE = 10;
@@ -90,26 +91,33 @@ export default async function OfficePage({ params, searchParams }: Props) {
     const href = (n: number) => (n > 1 ? `/offices/${slug}?page=${n}` : `/offices/${slug}`);
 
     return (
-        <main className="max-w-3xl mx-auto px-4 py-8 flex flex-col gap-6">
+        <main className="max-w-6xl mx-auto px-4 py-8 flex flex-col gap-6">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(orgLd) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd) }} />
             {jobsLd.map((j, i) => (
                 <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(j) }} />
             ))}
 
-            <header className="bg-white rounded-2xl shadow-sm p-5 flex flex-col gap-3">
-                <div className="flex items-center gap-3">
-                    <div className="w-14 aspect-square shrink-0 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100">
-                        <Building2 size={24} strokeWidth={1.5} />
+            <header className="bg-white rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col gap-4">
+                <div className="flex items-center gap-4">
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full bg-primary-tint flex items-center justify-center text-primary text-3xl sm:text-4xl font-bold select-none">
+                        {office.name.trim().charAt(0)}
                     </div>
-                    <div className="flex flex-col gap-1 min-w-0">
-                        <h1 className="text-xl font-bold">{office.name}</h1>
-                        <span className="text-[#828A93] text-xs">(ترخيص رقم {office.licenseNumber})</span>
+                    <div className="flex flex-col gap-1.5 min-w-0">
+                        <h1 className="text-2xl sm:text-3xl font-bold truncate">{office.name}</h1>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[#828A93] text-xs">(ترخيص رقم {office.licenseNumber})</span>
+                            {office.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}
+                        </div>
                     </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    {office.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}
-                    <span className="text-sm text-slate-600 font-bold">{office.jobCount} وظيفة منشورة</span>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm border-t border-slate-100 pt-4">
+                    <span className="text-slate-600 font-bold">{office.jobCount} وظيفة منشورة</span>
+                    {jobs[0] && (
+                        <span className="text-slate-500">
+                            آخر نشر: <span className="font-bold text-slate-600">{fromNow(jobs[0].published_at)}</span>
+                        </span>
+                    )}
                 </div>
                 {office.description && <p className="text-sm text-slate-600">{office.description}</p>}
                 {office.claimStatus === "unclaimed" && (
@@ -122,15 +130,17 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 )}
             </header>
 
-            <section aria-label={`وظائف ${office.name}`} className="flex flex-col gap-3">
+            <section aria-label={`وظائف ${office.name}`}>
                 {jobs.length === 0 ? (
                     <p className="text-center text-slate-500 py-10">مفيش وظائف منشورة لسه</p>
                 ) : (
                     <Suspense>
                         <JobProvider>
-                            {jobs.map((job) => (
-                                <JobCard key={job._id} job={job} />
-                            ))}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                                {jobs.map((job) => (
+                                    <OfficeJobCard key={job._id} job={job} />
+                                ))}
+                            </div>
                         </JobProvider>
                     </Suspense>
                 )}

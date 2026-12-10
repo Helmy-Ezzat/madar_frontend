@@ -56,9 +56,21 @@ function JobCard({ job }: { job: Job }) {
             </div>
             <div className="flex flex-col">
               <div className="flex flex-row items-center gap-1 sm:flex-row">
-                <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">
-                  {job.company_name}
-                </strong>
+                {job.office?.slug ? (
+                  <Link
+                    href={`/offices/${job.office.slug}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="pointer-events-auto hover:text-primary transition-colors truncate max-w-[240px] sm:max-w-none"
+                  >
+                    <strong className="text-base font-bold">
+                      {job.company_name}
+                    </strong>
+                  </Link>
+                ) : (
+                  <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">
+                    {job.company_name}
+                  </strong>
+                )}
                 {job.office_verified && <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
               </div>
               {job.license_number && (
