@@ -9,6 +9,7 @@ import WhyMadar from "@/components/home/WhyMadar";
 import VideoSpot from "@/components/home/VideoSpot";
 import CtaSection from "@/components/home/CtaSection";
 import FaqSection from "@/components/home/FaqSection";
+import ContactSection from "@/components/home/ContactSection";
 import OfficesSection from "@/components/OfficesSection";
 import StatsStripSkeleton from "@/components/home/skeleton/StatsStripSkeleton";
 import LatestJobsSkeleton from "@/components/home/skeleton/LatestJobsSkeleton";
@@ -34,6 +35,7 @@ export default function Home() {
             <OfficesSection />
          </Suspense>
          <FaqSection />
+         <ContactSection />
          <CtaSection />
       </>
    );
