@@ -169,8 +169,9 @@ export default function ManagedOffices() {
                                     <td className="px-3 py-2 md:py-3 text-sm text-text-body">{o.jobCount}</td>
                                     <td className="px-3 py-2 md:py-3">
                                         <div className="flex flex-col gap-1">
-                                            <StatusBadge status={o.status} office />
-                                            {o.status === "suspended" && o.statusReason && <span className="text-red-500 text-xs">السبب: {o.statusReason}</span>}
+                                            <span className="w-fit" title={o.status === "suspended" ? (o.statusReason?.trim() || "من غير سبب مسجل") : undefined}>
+                                                <StatusBadge status={o.status} office />
+                                            </span>
                                         </div>
                                     </td>
                                     <td className="px-3 py-2 md:py-3">
