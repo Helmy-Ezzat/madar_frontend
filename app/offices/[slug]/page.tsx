@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { getTelegramOffice } from "@/services/officeService";
 import { getJobs } from "@/services/jobService";
 import { JobProvider } from "@/app/jobs/_context/JobContext";
-import JobCard from "@/app/jobs/_components/JobCard";
+import OfficeJobsGrid from "./_components/OfficeJobsGrid";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 import Pagination from "@/app/jobs/_components/Pagination";
 import { fromNow } from "@/lib/date-utils";
@@ -134,11 +134,7 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 ) : (
                     <Suspense>
                         <JobProvider>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                                {jobs.map((job) => (
-                                    <JobCard key={job._id} job={job} compact />
-                                ))}
-                            </div>
+                            <OfficeJobsGrid jobs={jobs} />
                         </JobProvider>
                     </Suspense>
                 )}

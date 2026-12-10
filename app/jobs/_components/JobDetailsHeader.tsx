@@ -16,7 +16,7 @@ import ApplyButton from "./ApplyButton";
  * server-rendered JobDetails and the instant JobDetailsOptimistic so
  * the swap between them is visually seamless.
  */
-export default function JobDetailsHeader({ job }: { job: Job }) {
+export default function JobDetailsHeader({ job, onClose }: { job: Job; onClose?: () => void }) {
     // Many source posts bundle several roles in one ad; the primary role
     // leads (wrapped, never under the close button) and the rest read as
     // chips instead of one chopped line.
@@ -31,7 +31,7 @@ export default function JobDetailsHeader({ job }: { job: Job }) {
                 </h2>
                 {/* Close Button */}
                 <div className="shrink-0">
-                    <JobDetailsCloseButton />
+                    <JobDetailsCloseButton onClose={onClose} />
                 </div>
             </div>
             {otherTitles.length > 0 && (

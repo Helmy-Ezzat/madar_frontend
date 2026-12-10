@@ -10,10 +10,10 @@ import JobDetailsHeader from "./JobDetailsHeader";
  * which stays mounted through the swap, so the panel opens with real
  * content and never flashes or re-animates.
  */
-export default function JobDetailsOptimistic({ job }: { job: Job }) {
+export default function JobDetailsOptimistic({ job, onClose }: { job: Job; onClose?: () => void }) {
     return (
         <>
-            <JobDetailsHeader job={job} />
+            <JobDetailsHeader job={job} onClose={onClose} />
             {job.raw_text ? (
                 <article className="overflow-y-auto min-h-0 py-6">
                     <div className="whitespace-pre-wrap text-sm leading-8 text-gray-700 font-medium px-5">
