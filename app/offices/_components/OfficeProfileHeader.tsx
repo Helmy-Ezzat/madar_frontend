@@ -27,11 +27,11 @@ export default function OfficeProfileHeader({
                     {name.trim().charAt(0)}
                 </div>
                 <div className="flex flex-col gap-1.5 min-w-0">
-                    <h1 className="text-2xl sm:text-3xl font-bold truncate">{name}</h1>
-                    <div className="flex flex-wrap items-center gap-2">
-                        {licenseNumber && <span className="text-[#828A93] text-xs">(ترخيص رقم {licenseNumber})</span>}
-                        {chips}
+                    <div className="flex items-center gap-1.5 min-w-0">
+                        <h1 className="text-2xl sm:text-3xl font-bold truncate">{name}</h1>
+                        {chips && <span className="shrink-0 inline-flex items-center">{chips}</span>}
                     </div>
+                    {licenseNumber && <span className="text-[#828A93] text-xs">(ترخيص رقم {licenseNumber})</span>}
                 </div>
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm border-t border-slate-100 pt-4">
