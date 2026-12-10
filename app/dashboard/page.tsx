@@ -137,7 +137,7 @@ export default function OfficeDashboardPage() {
                 <p className="text-text-body text-sm max-w-md">
                     نفس حسابك الحالي هيبقى حساب مكتب. الإدارة بتراجع الطلب يدويًا، وأول ما يتفعّل هتقدر تنزل وظائف. مفيش إشعار بيوصلك لما يتفعّل، فادخل الصفحة دي تاني تتابع الحالة. شارة "مكتب موثّق" تمنحها الإدارة يدويًا بعد مراجعة ترخيص المكتب.
                 </p>
-                <form onSubmit={submitUpgrade} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4 w-full max-w-md text-start">
+                <form noValidate onSubmit={submitUpgrade} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4 w-full max-w-md text-start">
                     <FloatingInput id="up-office" type="text" label="اسم المكتب" value={upOfficeName} onChange={(e) => { setUpOfficeName(e.target.value); if (upErrors.officeName) setUpErrors((p) => ({ ...p, officeName: "" })); }} error={upErrors.officeName} required />
                     <FloatingInput id="up-license" type="text" label="رقم الترخيص" value={upLicense} onChange={(e) => { setUpLicense(e.target.value); if (upErrors.licenseNumber) setUpErrors((p) => ({ ...p, licenseNumber: "" })); }} error={upErrors.licenseNumber} required />
                     <Button
@@ -323,7 +323,7 @@ export default function OfficeDashboardPage() {
                 {/* Post a job */}
                 <section className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-4">
                     <h2 className="text-lg font-bold text-text-main">نزّل وظيفة جديدة</h2>
-                    <form onSubmit={submitJob} className="flex flex-col gap-4">
+                    <form noValidate onSubmit={submitJob} className="flex flex-col gap-4">
                         <FloatingInput id="job-title" type="text" label="المسمى الوظيفي" value={title} onChange={(e) => { setTitle(e.target.value); if (postErrors.title) setPostErrors((p) => ({ ...p, title: "" })); }} error={postErrors.title} required />
                         <FloatingInput id="job-location" type="text" label="المدينة / الدولة" value={location} onChange={(e) => { setLocation(e.target.value); if (postErrors.location) setPostErrors((p) => ({ ...p, location: "" })); }} error={postErrors.location} required />
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -421,7 +421,7 @@ export default function OfficeDashboardPage() {
                                     </div>
                                 </div>
                                 {editingJobId === job._id && (
-                                    <form onSubmit={submitEdit} className="border-t border-border-light pt-3 flex flex-col gap-3">
+                                    <form noValidate onSubmit={submitEdit} className="border-t border-border-light pt-3 flex flex-col gap-3">
                                         <p className="text-xs text-text-muted">أي تعديل بيرجع الوظيفة للمراجعة قبل ما تظهر تاني.</p>
                                         <FloatingInput id={`edit-title-${job._id}`} type="text" label="المسمى الوظيفي" value={editTitle} onChange={(e) => { setEditTitle(e.target.value); if (editErrors.title) setEditErrors((p) => ({ ...p, title: "" })); }} error={editErrors.title} required />
                                         <FloatingInput id={`edit-location-${job._id}`} type="text" label="المدينة / الدولة" value={editLocation} onChange={(e) => { setEditLocation(e.target.value); if (editErrors.location) setEditErrors((p) => ({ ...p, location: "" })); }} error={editErrors.location} required />

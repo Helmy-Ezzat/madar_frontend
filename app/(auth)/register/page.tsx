@@ -107,7 +107,7 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
         {/* Account type: job seeker or labor-recruitment office */}
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="نوع الحساب">
           <button

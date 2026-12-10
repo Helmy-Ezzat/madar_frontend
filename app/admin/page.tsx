@@ -536,7 +536,7 @@ export default function AdminPage() {
                     <div className="flex flex-col gap-4">
                         <InfoNote small>الأدمن بيقدر يدير المكاتب والوظايف والسجل من اللوحة دي. الإضافة بإيميل حساب مسجل على مدار، ومينفعش تشيل نفسك أو آخر أدمن.</InfoNote>
                         <Modal open={showAddAdmin} title="إضافة أدمن" onClose={() => setShowAddAdmin(false)}>
-                            <form onSubmit={submitAddAdmin} className="flex flex-col gap-4">
+                            <form noValidate onSubmit={submitAddAdmin} className="flex flex-col gap-4">
                                 <InfoNote small>الشخص لازم يكون مسجل حساب على مدار بنفس الإيميل، وهيوصله إشعار إنه اتعيّن أدمن.</InfoNote>
                                 <FloatingInput id="admin-email" type="email" label="إيميل الأدمن الجديد" dir="ltr" value={adminEmail} onChange={(e) => { setAdminEmail(e.target.value); if (adminEmailError) setAdminEmailError(""); }} error={adminEmailError} required />
                                 <Button type="submit" disabled={addingAdmin} className="py-2.5 text-sm font-bold">
@@ -666,7 +666,7 @@ export default function AdminPage() {
                 ) : section === "jobs" ? (
                     <>
                     <Modal open={showPostForm} title="نزّل وظيفة باسم مدار" onClose={() => setShowPostForm(false)}>
-                        <form onSubmit={submitPost} className="flex flex-col gap-4">
+                        <form noValidate onSubmit={submitPost} className="flex flex-col gap-4">
                             <InfoNote small>الوظيفة هتظهر باسم مدار نفسها، مش باسم أي مكتب.</InfoNote>
                             <FloatingInput id="post-title" type="text" label="المسمى الوظيفي" value={postTitle} onChange={(e) => { setPostTitle(e.target.value); if (postErrors.title) setPostErrors((p) => ({ ...p, title: "" })); }} error={postErrors.title} required />
                             <FloatingInput id="post-location" type="text" label="المدينة / الدولة" value={postLocation} onChange={(e) => { setPostLocation(e.target.value); if (postErrors.location) setPostErrors((p) => ({ ...p, location: "" })); }} error={postErrors.location} required />

@@ -156,7 +156,7 @@ export default function ApplyPage() {
                         </Link>
                     </div>
                 ) : (
-                    <form onSubmit={submit} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4">
+                    <form noValidate onSubmit={submit} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4">
                         <h1 className="text-lg font-bold text-text-main">قدّم على الوظيفة</h1>
                         <FloatingInput id="apply-name" type="text" label="الاسم بالكامل" value={name} onChange={(e) => { setName(e.target.value); if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: "" })); }} error={fieldErrors.name} required />
                         <FloatingInput id="apply-phone" type="tel" label="رقم الجوال" dir="ltr" value={phone} onChange={(e) => { setPhone(e.target.value); if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: "" })); }} error={fieldErrors.phone} required />

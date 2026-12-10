@@ -225,7 +225,7 @@ export default function ManagedOffices() {
                 onCancel={() => setPending(null)}
             />
             <Modal open={addOpen} title="إضافة قناة سحب" onClose={() => setAddOpen(false)}>
-                <form onSubmit={submitAdd} className="flex flex-col gap-4">
+                <form noValidate onSubmit={submitAdd} className="flex flex-col gap-4">
                     <FloatingInput id="ch-link" label="رابط القناة (t.me/...)" dir="ltr" value={link} onChange={(e) => { setLink(e.target.value); if (fieldErrors.link) setFieldErrors((p) => ({ ...p, link: "" })); }} error={fieldErrors.link} required />
                     <FloatingInput id="ch-name" label="اسم المكتب" value={officeName} onChange={(e) => { setOfficeName(e.target.value); if (fieldErrors.officeName) setFieldErrors((p) => ({ ...p, officeName: "" })); }} error={fieldErrors.officeName} required />
                     <FloatingInput id="ch-lic" label="رقم الترخيص" inputMode="numeric" value={license} onChange={(e) => { setLicense(e.target.value); if (fieldErrors.license) setFieldErrors((p) => ({ ...p, license: "" })); }} error={fieldErrors.license} required />
@@ -235,7 +235,7 @@ export default function ManagedOffices() {
                 </form>
             </Modal>
             <Modal open={!!edit} title="تعديل اسم المكتب" onClose={() => setEdit(null)}>
-                <form onSubmit={submitEdit} className="flex flex-col gap-4">
+                <form noValidate onSubmit={submitEdit} className="flex flex-col gap-4">
                     <FloatingInput id="ch-edit" label="اسم المكتب" value={editName} onChange={(e) => { setEditName(e.target.value); if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: "" })); }} error={fieldErrors.name} required />
                     <InfoNote small>الاسم القديم بيتحفظ كاسم تاني، وبيتغير على كل وظايف المكتب.</InfoNote>
                     {formError && <p className="text-sm text-red-500" role="alert">{formError}</p>}
