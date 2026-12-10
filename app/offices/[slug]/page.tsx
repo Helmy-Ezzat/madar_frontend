@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getTelegramOffice } from "@/services/officeService";
 import { getJobs } from "@/services/jobService";
 import { JobProvider } from "@/app/jobs/_context/JobContext";
 import JobCard from "@/app/jobs/_components/JobCard";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
+import Pagination from "@/app/jobs/_components/Pagination";
 import { fromNow } from "@/lib/date-utils";
 
 const BASE = "https://madar-jobs.vercel.app";
@@ -88,8 +88,6 @@ export default async function OfficePage({ params, searchParams }: Props) {
         });
     const ld = (o: unknown) => JSON.stringify(o).replace(/</g, "\\u003c");
 
-    const href = (n: number) => (n > 1 ? `/offices/${slug}?page=${n}` : `/offices/${slug}`);
-
     return (
         <main className="max-w-6xl mx-auto px-4 py-8 flex flex-col gap-6">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(orgLd) }} />
@@ -146,21 +144,9 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 )}
             </section>
 
-            {metadata.total_pages > 1 && (
-                <nav aria-label="التنقل بين الصفحات" className="flex items-center justify-between gap-3 text-sm">
-                    {metadata.has_next_page ? (
-                        <Link href={href(page + 1)} className="inline-flex items-center gap-1 text-primary font-semibold">
-                            <ChevronRight size={16} /> التالي
-                        </Link>
-                    ) : <span />}
-                    <span className="text-slate-500">صفحة {page} من {metadata.total_pages}</span>
-                    {page > 1 ? (
-                        <Link href={href(page - 1)} className="inline-flex items-center gap-1 text-primary font-semibold">
-                            السابق <ChevronLeft size={16} />
-                        </Link>
-                    ) : <span />}
-                </nav>
-            )}
+            <Suspense>
+                <Pagination metadata={metadata} />
+            </Suspense>
         </main>
     );
 }

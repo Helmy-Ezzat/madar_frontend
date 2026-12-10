@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { useTransition } from "react";
 
 interface PaginationProps {
@@ -18,6 +18,7 @@ interface PaginationProps {
 
 export default function Pagination({ metadata, onPageChange, itemLabel = "وظيفة" }: PaginationProps) {
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const router = useRouter();
   
   // to handle the delay between pages 
@@ -29,7 +30,7 @@ export default function Pagination({ metadata, onPageChange, itemLabel = "وظي
   const createPageURL = (pageNumber: number | string) => {
     const params = new URLSearchParams(searchParams);
     params.set("page", pageNumber.toString());
-    return `/jobs?${params.toString()}`;
+    return `${pathname}?${params.toString()}`;
   };
 
   // to handle the navigation programmatically
