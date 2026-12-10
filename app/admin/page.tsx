@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
 import JobsList from "./_components/JobsList";
 import OfficesList from "./_components/OfficesList";
-import { EmptyState, ListError, TH, STICKY_CELL, STICKY_CELL_OFFSET, STICKY_EDGE, type ActionDef, type AdminAction } from "./_components/adminShared";
+import { EmptyState, ListError, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, type ActionDef, type AdminAction } from "./_components/adminShared";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
@@ -415,7 +415,7 @@ export default function AdminPage() {
                                 </Button>
                             )}
                         </div>
-                        <div className="border border-border rounded-2xl bg-white overflow-x-auto">
+                        <TableScroll>
                             <table className="w-full min-w-[640px] border-collapse">
                                 <caption className="sr-only">سجل إجراءات الإدارة: الإجراء والهدف والسبب والإدمن والتاريخ والحذف</caption>
                                 <thead>
@@ -423,7 +423,7 @@ export default function AdminPage() {
                                         <th scope="col" className={`${TH} w-12 sticky start-0 z-20`}>
                                             <span className="sr-only">تحديد</span>
                                         </th>
-                                        <th scope="col" className={`${TH} sticky start-12 z-20 ${STICKY_EDGE}`}>الإجراء</th>
+                                        <th scope="col" className={`${TH} sticky start-12 z-20 sticky-cell-edge`}>الإجراء</th>
                                         <th scope="col" className={TH}>السبب</th>
                                         <th scope="col" className={TH}>الإدمن · التاريخ</th>
                                         <th scope="col" className={TH}>حذف</th>
@@ -439,7 +439,7 @@ export default function AdminPage() {
                                                     aria-label={`تحديد: ${AUDIT_LABELS[row.action] ?? row.action}`}
                                                 />
                                             </td>
-                                            <td className={`px-3 py-2 md:py-3 text-text-main text-sm font-bold break-words max-w-[160px] md:max-w-none ${STICKY_CELL_OFFSET} ${STICKY_EDGE} bg-white group-hover:bg-surface`}>
+                                            <td className={`px-3 py-2 md:py-3 text-text-main text-sm font-bold break-words max-w-[160px] md:max-w-none ${STICKY_CELL_OFFSET} sticky-cell-edge bg-white group-hover:bg-surface`}>
                                                 {AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}
                                             </td>
                                             <td className="px-3 py-2 md:py-3 text-text-body text-xs break-words">{row.reason || "—"}</td>
@@ -462,7 +462,7 @@ export default function AdminPage() {
                                     ))}
                                 </tbody>
                             </table>
-                        </div>
+                        </TableScroll>
                         </>
                     )
                 ) : section === "jobs" ? (

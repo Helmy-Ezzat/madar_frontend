@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 import VerifiedTick from "@/components/VerifiedTick";
 import Checkbox from "@/components/Checkbox";
 import type { AdminJob } from "@/services/officeDashboardService";
-import { ActionButtons, FOCUS_RING, StatusBadge, TH, STICKY_CELL, STICKY_CELL_OFFSET, STICKY_EDGE, formatDate, jobActions, type ActionDef } from "./adminShared";
+import { ActionButtons, FOCUS_RING, StatusBadge, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, formatDate, jobActions, type ActionDef } from "./adminShared";
 
 interface RowProps {
     job: AdminJob;
@@ -76,7 +76,7 @@ const JobRow = memo(function JobRow({ job, selected, expanded, busy, onSelect, o
                         <Checkbox checked={selected} onChange={(e) => onSelect(id, e.target.checked)} aria-label={`تحديد: ${title}`} />
                     )}
                 </td>
-                <th scope="row" className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm break-words max-w-[150px] md:max-w-none ${STICKY_CELL_OFFSET} ${STICKY_EDGE} ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>{title}</th>
+                <th scope="row" className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm break-words max-w-[150px] md:max-w-none ${STICKY_CELL_OFFSET} sticky-cell-edge ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>{title}</th>
                 <td className="px-3 py-2 md:py-3 text-sm text-text-body">
                     <span className="inline-flex items-center gap-2 flex-wrap">
                         {job.company_name}
@@ -141,7 +141,7 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds,
         onAction,
     });
     return (
-        <div className="border border-border rounded-2xl bg-white overflow-x-auto">
+        <TableScroll>
                 <table className="w-full min-w-[960px] border-collapse">
                     <caption className="sr-only">جدول الوظائف: المسمى والشركة والمدينة والراتب والمصدر والتاريخ والحالة والإجراءات</caption>
                     <thead>
@@ -155,7 +155,7 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds,
                                     />
                                 )}
                             </th>
-                            <th scope="col" className={`${TH} sticky start-12 z-20 ${STICKY_EDGE}`}>المسمى</th>
+                            <th scope="col" className={`${TH} sticky start-12 z-20 sticky-cell-edge`}>المسمى</th>
                             <th scope="col" className={TH}>الشركة / المكتب</th>
                             <th scope="col" className={TH}>المدينة</th>
                             <th scope="col" className={TH}>الراتب</th>
@@ -176,6 +176,6 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds,
                         ))}
                     </tbody>
                 </table>
-            </div>
+        </TableScroll>
     );
 }

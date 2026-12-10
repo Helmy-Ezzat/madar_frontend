@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import Button from "@/components/Button";
 import DropdownMenu, { type DropdownItem } from "@/components/DropdownMenu";
@@ -16,12 +16,38 @@ export const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-sur
  * cell (name / title / action) sticks to the inline-start edge (the right in
  * RTL) while the other columns slide under it. Pair with an opaque background
  * (bg-white, or the row's state colour) so scrolled content never shows
- * through, and STICKY_EDGE on the last frozen cell to mark the boundary.
+ * through, and the sticky-cell-edge class on the last frozen cell to mark the boundary.
  */
 export const STICKY_CELL = "sticky start-0 z-10";
 /** One column in, for tables whose first column is the w-12 checkbox. */
 export const STICKY_CELL_OFFSET = "sticky start-12 z-10";
-export const STICKY_EDGE = "border-e border-border shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.3)]";
+
+/**
+ * Horizontal-scroll wrapper for the admin tables. Tracks scrollLeft and sets
+ * data-scrolled, which globals.css uses to show the frozen column's edge
+ * divider/shadow only after the table has been scrolled sideways.
+ */
+export function TableScroll({ children }: { children: React.ReactNode }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [scrolled, setScrolled] = useState(false);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const onScroll = () => setScrolled(Math.abs(el.scrollLeft) > 1);
+        onScroll();
+        el.addEventListener("scroll", onScroll, { passive: true });
+        return () => el.removeEventListener("scroll", onScroll);
+    }, []);
+    return (
+        <div
+            ref={ref}
+            data-scrolled={scrolled}
+            className="table-scroll-x border border-border rounded-2xl bg-white overflow-x-auto"
+        >
+            {children}
+        </div>
+    );
+}
 
 export { default as StatusBadge } from "@/components/StatusBadge";
 
