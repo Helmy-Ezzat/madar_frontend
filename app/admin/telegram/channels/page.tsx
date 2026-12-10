@@ -109,8 +109,8 @@ export default function AdminChannelsPage() {
                             <tbody>
                                 {channels.map((c) => (
                                     <tr key={c._id} className="group align-top hover:bg-surface">
-                                        <th scope="row" title={c.username} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm ${STICKY_CELL} sticky-cell-edge bg-white group-hover:bg-surface`} dir="ltr">
-                                            <span className="sticky-name block truncate text-right">{c.username}</span>
+                                        <th scope="row" title={c.username} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm ${STICKY_CELL} sticky-cell-edge bg-white group-hover:bg-surface`}>
+                                            <span dir="ltr" className="sticky-name block truncate text-right">{c.username}</span>
                                         </th>
                                         <td className="px-3 py-2 md:py-3 text-sm text-text-body break-words">{c.office?.name ?? "—"}</td>
                                         <td className="px-3 py-2 md:py-3 text-sm text-text-body break-words">{c.office?.licenseNumber ?? "—"}</td>
