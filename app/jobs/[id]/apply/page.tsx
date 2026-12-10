@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
+import Button, { BUTTON_VARIANTS } from "@/components/Button";
 import FloatingInput from "@/components/FloatingInput";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
@@ -110,7 +111,7 @@ export default function ApplyPage() {
                         </p>
                         <Link
                             href="/jobs"
-                            className="mt-2 bg-primary hover:bg-primary-hover text-white font-bold text-sm px-6 py-2.5 rounded-lg transition"
+                            className={`mt-2 ${BUTTON_VARIANTS.primary} font-bold text-sm px-6 py-2.5 rounded-lg transition`}
                         >
                             ارجع للوظائف
                         </Link>
@@ -120,7 +121,7 @@ export default function ApplyPage() {
                         <p className="text-text-main font-bold">سجّل دخولك الأول عشان تقدّم على الوظيفة.</p>
                         <Link
                             href="/login"
-                            className="bg-primary hover:bg-primary-hover text-white font-bold text-sm px-6 py-2.5 rounded-lg transition"
+                            className={`${BUTTON_VARIANTS.primary} font-bold text-sm px-6 py-2.5 rounded-lg transition`}
                         >
                             تسجيل الدخول
                         </Link>
@@ -131,13 +132,13 @@ export default function ApplyPage() {
                         <FloatingInput id="apply-name" type="text" label="الاسم بالكامل" value={name} onChange={(e) => setName(e.target.value)} required />
                         <FloatingInput id="apply-phone" type="tel" label="رقم الجوال" value={phone} onChange={(e) => setPhone(e.target.value)} required />
                         <FloatingInput id="apply-note" type="text" label="ملاحظة للمكتب (اختياري)" value={note} onChange={(e) => setNote(e.target.value)} />
-                        <button
+                        <Button
                             type="submit"
                             disabled={sending}
-                            className="bg-primary hover:bg-primary-hover text-white rounded-lg py-3 text-sm font-bold transition disabled:opacity-60"
+                            className="py-3 text-sm font-bold"
                         >
                             {sending ? "جاري الإرسال..." : "إرسال الطلب"}
-                        </button>
+                        </Button>
                     </form>
                 )}
             </div>

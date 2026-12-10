@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/components/Button";
 import { useCallback, useEffect, useState } from "react";
 import DashboardJobsSkeleton from "./_components/DashboardJobsSkeleton";
 import Link from "next/link";
@@ -132,13 +133,13 @@ export default function OfficeDashboardPage() {
                 <form onSubmit={submitUpgrade} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4 w-full max-w-md text-start">
                     <FloatingInput id="up-office" type="text" label="اسم المكتب" value={upOfficeName} onChange={(e) => setUpOfficeName(e.target.value)} required />
                     <FloatingInput id="up-license" type="text" label="رقم الترخيص" value={upLicense} onChange={(e) => setUpLicense(e.target.value)} required />
-                    <button
+                    <Button
                         type="submit"
                         disabled={upgrading}
-                        className="bg-primary hover:bg-primary-hover text-white rounded-lg py-2.5 text-sm font-bold transition disabled:opacity-60"
+                        className="py-2.5 text-sm font-bold"
                     >
                         {upgrading ? "جاري الإرسال..." : "قدّم طلب تحويل الحساب"}
-                    </button>
+                    </Button>
                 </form>
             </main>
         );
@@ -320,13 +321,13 @@ export default function OfficeDashboardPage() {
                                 className="w-full rounded-lg border border-border px-3 py-2.5 text-sm focus:outline-none focus:border-primary resize-y"
                             />
                         </div>
-                        <button
+                        <Button
                             type="submit"
                             disabled={posting}
-                            className="bg-primary hover:bg-primary-hover text-white font-bold py-3 rounded-lg transition disabled:opacity-60"
+                            className="font-bold py-3"
                         >
                             {posting ? "جاري النشر..." : "انشر الوظيفة"}
-                        </button>
+                        </Button>
                     </form>
                 </section>
 
@@ -422,13 +423,13 @@ export default function OfficeDashboardPage() {
                                             rows={4}
                                             className="w-full rounded-lg border border-border px-3 py-2.5 text-sm focus:outline-none focus:border-primary resize-y"
                                         />
-                                        <button
+                                        <Button
                                             type="submit"
                                             disabled={savingEdit}
-                                            className="bg-primary hover:bg-primary-hover text-white font-bold py-2.5 rounded-lg transition disabled:opacity-60 text-sm"
+                                            className="font-bold py-2.5 text-sm"
                                         >
                                             {savingEdit ? "جاري الحفظ..." : "احفظ التعديل"}
-                                        </button>
+                                        </Button>
                                     </form>
                                 )}
                                 <button

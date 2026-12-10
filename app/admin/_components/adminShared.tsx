@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { Check, MoreVertical, X } from "lucide-react";
+import Button from "@/components/Button";
 
 export type AdminAction = "approve" | "reject" | "suspend" | "unsuspend" | "delete" | "verify" | "unverify";
 
@@ -150,13 +151,9 @@ export function ListError({ message, onRetry }: { message: string; onRetry: () =
     return (
         <div role="alert" className="bg-white border border-red-200 rounded-2xl p-6 flex flex-col items-center gap-3 text-center">
             <p className="text-red-600 text-sm font-bold">{message}</p>
-            <button
-                type="button"
-                onClick={onRetry}
-                className={`bg-primary hover:bg-primary-hover text-white text-sm font-bold px-4 py-2 rounded-lg transition cursor-pointer ${FOCUS_RING}`}
-            >
+            <Button onClick={onRetry} className={`text-sm font-bold px-4 py-2 ${FOCUS_RING}`}>
                 إعادة المحاولة
-            </button>
+            </Button>
         </div>
     );
 }

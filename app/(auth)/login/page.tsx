@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/components/Button";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -86,13 +87,13 @@ export default function LoginPage() {
     onChange={(e) => setPassword(e.target.value)}
     required
   />
-  <button
+  <Button
     type="submit"
     disabled={loading || googleLoading}
-    className="w-full bg-primary hover:bg-primary-hover text-white font-medium py-3 rounded-lg transition disabled:opacity-60 disabled:cursor-not-allowed"
+    className="w-full font-medium py-3 disabled:cursor-not-allowed"
   >
     {loading ? "جاري التحميل..." : "تسجيل الدخول"}
-  </button>
+  </Button>
 </form>
 
       <div className="flex items-center gap-3 my-6">

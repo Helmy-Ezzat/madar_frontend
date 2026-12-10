@@ -37,6 +37,7 @@ import {
     type AdminPageMeta,
 } from "@/services/officeDashboardService";
 import { Loader2, Plus, Search, Trash2 } from "lucide-react";
+import Button from "@/components/Button";
 
 const AUDIT_LABELS: Record<string, string> = {
     "office.approve": "اعتماد مكتب",
@@ -402,15 +403,15 @@ export default function AdminPage() {
                             />
                             <span className="text-text-muted text-xs font-bold">تحديد الكل</span>
                             {selectedAudit.length > 0 && (
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="danger"
                                     disabled={deletingAuditBulk}
                                     onClick={() => setConfirmAuditBulk(true)}
-                                    className="ms-auto inline-flex items-center gap-1 border border-red-200 text-red-500 hover:bg-red-50 font-bold text-xs px-3 py-1.5 rounded-lg transition disabled:opacity-60 cursor-pointer"
+                                    className="ms-auto font-bold text-xs px-3 py-1.5"
                                 >
                                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                     {deletingAuditBulk ? "جاري الحذف..." : `حذف المحدد (${selectedAudit.length})`}
-                                </button>
+                                </Button>
                             )}
                         </div>
                         {audit.map((row) => (
@@ -426,16 +427,16 @@ export default function AdminPage() {
                                         </div>
                                         <p className="text-text-main text-sm font-bold">{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}</p>
                                     </div>
-                                    <button
-                                        type="button"
+                                    <Button
+                                        variant="danger"
                                         disabled={deletingAuditId === row._id}
                                         onClick={() => setConfirmAuditId(row._id)}
                                         aria-label={`حذف من السجل: ${AUDIT_LABELS[row.action] ?? row.action}`}
-                                        className="inline-flex items-center gap-1 shrink-0 border border-red-200 text-red-500 hover:bg-red-50 font-bold text-xs px-3 py-1 rounded-lg transition disabled:opacity-60 cursor-pointer"
+                                        className="shrink-0 font-bold text-xs px-3 py-1"
                                     >
                                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                         حذف
-                                    </button>
+                                    </Button>
                                 </div>
                                 {row.reason && <p className="text-text-body text-xs">السبب: {row.reason}</p>}
                                 <p className="text-text-muted text-xs" dir="ltr">{row.adminEmail} · {new Date(row.createdAt).toLocaleString("ar-EG")}</p>
@@ -460,13 +461,13 @@ export default function AdminPage() {
                             <FloatingInput id="post-location" type="text" label="المدينة / الدولة" value={postLocation} onChange={(e) => setPostLocation(e.target.value)} required />
                             <FloatingInput id="post-salary" type="text" label="الراتب (اختياري)" value={postSalary} onChange={(e) => setPostSalary(e.target.value)} />
                             <FloatingInput id="post-summary" type="text" label="تفاصيل الوظيفة" value={postSummary} onChange={(e) => setPostSummary(e.target.value)} required />
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={posting}
-                                className="bg-primary hover:bg-primary-hover text-white rounded-lg py-2.5 text-sm font-bold transition disabled:opacity-60"
+                                className="py-2.5 text-sm font-bold"
                             >
                                 {posting ? "جاري النشر..." : "انشر الوظيفة"}
-                            </button>
+                            </Button>
                         </form>
                     )}
                     {listError ? (
@@ -515,14 +516,13 @@ export default function AdminPage() {
                         >
                             إلغاء التحديد
                         </button>
-                        <button
-                            type="button"
+                        <Button
                             disabled={approvingAll}
                             onClick={() => setConfirmAll(true)}
-                            className="ms-auto bg-primary hover:bg-primary-hover text-white font-bold px-5 py-2.5 rounded-xl transition text-sm disabled:opacity-60 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            className="ms-auto font-bold px-5 py-2.5 rounded-xl text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                             {approvingAll ? "جاري الموافقة..." : `موافقة على المحدد (${selected.length})`}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}

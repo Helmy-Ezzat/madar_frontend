@@ -1,5 +1,6 @@
 "use client";
 
+import { BUTTON_VARIANTS } from "@/components/Button";
 import { useState } from "react";
 import Link from "next/link";
 import { Bell, ChevronRight } from "lucide-react";
@@ -72,7 +73,7 @@ export default function NotificationBell({
                                 <Link
                                     href={active.type === "job_approved" ? `/jobs/${active.jobId}` : "/dashboard"}
                                     onClick={close}
-                                    className="bg-primary hover:bg-primary-hover text-white text-sm font-bold text-center rounded-lg py-2 transition"
+                                    className={`${BUTTON_VARIANTS.primary} text-sm font-bold text-center rounded-lg py-2 transition`}
                                 >
                                     {active.type === "job_approved" ? "افتح الوظيفة" : "افتح لوحة التحكم"}
                                 </Link>
