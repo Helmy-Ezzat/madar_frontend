@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTelegramOffice } from "@/services/officeService";
@@ -98,6 +97,7 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(j) }} />
             ))}
 
+            {/* TODO: Add office claims only with license and ownership verification. Generic registration does not link this Telegram page. */}
             <OfficeProfileHeader
                 name={office.name}
                 licenseNumber={office.licenseNumber}
@@ -106,20 +106,7 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 description={office.description}
                 unclaimedMobile={office.claimStatus === "unclaimed"}
                 chips={office.claimStatus === "unclaimed" ? <UnclaimedOfficeChip /> : undefined}
-            >
-                {office.claimStatus === "unclaimed" && (
-                    <div className="rounded-xl bg-primary-tint p-3 flex flex-wrap items-center justify-between gap-2 max-sm:flex-col max-sm:items-start max-sm:justify-start">
-                        <span className="text-sm text-slate-700 max-sm:hidden">الصفحة دي اتعملت من قناة المكتب على تليجرام. ده مكتبك؟</span>
-                        <span className="text-sm text-slate-700 sm:hidden"><strong>ده مكتبك؟</strong> الصفحة دي اتعملت من قناة المكتب على تليجرام.</span>
-                        <Link href="/register" className="hidden sm:inline-flex items-center py-2 px-3.5 bg-primary text-white rounded-lg text-xs font-semibold">
-                            سجل مكتبك
-                        </Link>
-                        <Link href="/register?type=office" className="sm:hidden inline-flex min-h-11 items-center px-3.5 bg-primary text-white rounded-lg text-xs font-semibold">
-                            سجل مكتبك
-                        </Link>
-                    </div>
-                )}
-            </OfficeProfileHeader>
+            />
 
             <section aria-label={`وظائف ${office.name}`}>
                 {jobs.length === 0 ? (
