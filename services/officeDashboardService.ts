@@ -237,3 +237,28 @@ export const adminTelegramPreview = async (): Promise<TelegramPlan> => {
   const res = await authedFetch("/admin/telegram-offices/preview");
   return res.data;
 };
+
+export interface AdminTelegramOffice {
+  _id: string;
+  slug: string;
+  name: string;
+  aliases: string[];
+  licenseNumber: string;
+  claimStatus: "unclaimed" | "claimed";
+  status: "approved" | "suspended";
+  statusReason: string;
+  createdAt: string;
+  jobCount: number;
+  channels: { username: string; enabled: boolean }[];
+}
+
+export const adminListTelegramOffices = async (): Promise<AdminTelegramOffice[]> => {
+  const res = await authedFetch("/admin/telegram-offices");
+  return res.data;
+};
+export const adminSuspendTelegramOffice = (id: string, reason?: string) =>
+  authedFetch(`/admin/telegram-offices/${id}/suspend`, { method: "POST", body: JSON.stringify({ reason }) });
+export const adminUnsuspendTelegramOffice = (id: string) =>
+  authedFetch(`/admin/telegram-offices/${id}/unsuspend`, { method: "POST" });
+export const adminDeleteTelegramOffice = (id: string) =>
+  authedFetch(`/admin/telegram-offices/${id}`, { method: "DELETE" });

@@ -55,6 +55,9 @@ const AUDIT_LABELS: Record<string, string> = {
     "job.unsuspend": "إعادة نشر وظيفة",
     "job.delete": "حذف وظيفة",
     "office.delete": "حذف مكتب نهائيا",
+    "telegram_office.suspend": "إيقاف مكتب تليجرام",
+    "telegram_office.unsuspend": "إعادة تفعيل مكتب تليجرام",
+    "telegram_office.delete": "حذف مكتب تليجرام نهائيا",
     "job.create_platform": "وظيفة باسم مدار",
 };
 

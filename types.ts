@@ -23,6 +23,8 @@ export interface Job {
     posted_by?: string;
     office_verified?: boolean;
     approval_status?: string;
+    /** Set when the job belongs to a Telegram-sourced office (unclaimed or claimed). */
+    office?: { slug: string; name: string; claimStatus: 'unclaimed' | 'claimed' } | null;
 }
 
 export interface PaginationMetadata {
@@ -46,6 +48,17 @@ export interface GetJobsArgs {
     company?: string;
     specialization?: string;
     date_posted?: string;
+    office?: string;
+}
+
+export interface TelegramOfficePublic {
+    slug: string;
+    name: string;
+    aliases: string[];
+    licenseNumber: string;
+    description: string;
+    claimStatus: 'unclaimed' | 'claimed';
+    jobCount: number;
 }
 
 export interface Office {

@@ -10,6 +10,7 @@ import { JobCardTitle } from "./JobCardTitle";
 import SaveJobButton from "@/components/SaveJobButton";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
+import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 
 function JobCard({ job }: { job: Job }) {
   const searchParams = useSearchParams();
@@ -65,6 +66,7 @@ function JobCard({ job }: { job: Job }) {
               )}
               <div className="flex flex-wrap items-center gap-1.5 mt-1">
                 <JobSourceChip postedBy={job.posted_by} />
+                {job.office?.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}
               </div>
             </div>
           </div>

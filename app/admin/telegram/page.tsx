@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { adminTelegramPreview, type TelegramPlan } from "@/services/officeDashboardService";
 import { ListError, TH, TableScroll } from "../_components/adminShared";
+import ManagedOffices from "./ManagedOffices";
 
 export default function AdminTelegramPage() {
     const { dbUser, loading } = useAuth();
@@ -45,9 +46,11 @@ export default function AdminTelegramPage() {
         <main className="bg-background min-h-screen pt-10 px-4 pb-10">
             <div className="max-w-6xl mx-auto flex flex-col gap-6">
                 <div className="flex items-center gap-3 flex-wrap">
-                    <h1 className="text-2xl font-bold text-text-main">مكاتب تليجرام (معاينة)</h1>
+                    <h1 className="text-2xl font-bold text-text-main">مكاتب تليجرام</h1>
                     <Link href="/admin" className="text-primary text-sm font-bold hover:underline ms-auto">رجوع للإدارة</Link>
                 </div>
+                <ManagedOffices />
+                <h2 className="text-lg font-bold text-text-main">المعاينة (خطة السحب)</h2>
                 <p className="text-text-muted text-sm">معاينة للقراءة بس: دي المكاتب اللي هتتعمل من القنوات الموجودة. مفيش حاجة اتكتبت.</p>
 
                 {error ? (

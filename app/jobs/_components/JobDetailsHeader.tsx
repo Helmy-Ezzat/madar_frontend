@@ -7,6 +7,8 @@ import JobDetailsCloseButton from "./JobDetailsCloseButton";
 import SaveJobButton from "@/components/SaveJobButton";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
+import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
+import Link from "next/link";
 import ApplyButton from "./ApplyButton";
 
 /**
@@ -57,7 +59,13 @@ export default function JobDetailsHeader({ job }: { job: Job }) {
                 <div className="flex flex-col">
                     <div className="flex flex-row items-center gap-1 sm:flex-row">
                         <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">
-                            {job.company_name}
+                            {job.office ? (
+                                <Link href={`/offices/${job.office.slug}`} className="hover:text-primary hover:underline">
+                                    {job.office.name}
+                                </Link>
+                            ) : (
+                                job.company_name
+                            )}
                         </strong>
                         {job.office_verified && <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
                     </div>
@@ -66,6 +74,7 @@ export default function JobDetailsHeader({ job }: { job: Job }) {
                     )}
                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
                         <JobSourceChip postedBy={job.posted_by} />
+                        {job.office?.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}
                     </div>
                 </div>
             </div>

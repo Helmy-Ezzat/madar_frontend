@@ -1,4 +1,4 @@
-import { Office } from "@/types";
+import { Office, TelegramOfficePublic } from "@/types";
 
 export const getOffices = async (): Promise<Office[]> => {
     const controller = new AbortController();
@@ -21,6 +21,29 @@ export const getOffices = async (): Promise<Office[]> => {
     } catch (error) {
         clearTimeout(timeoutId);
         console.error("Fetch Error (getOffices):", error);
+        return [];
+    }
+};
+
+export const getTelegramOffice = async (slug: string): Promise<TelegramOfficePublic | null> => {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/jobs/offices/${encodeURIComponent(slug)}`, {
+        next: { revalidate: 60 },
+        headers: { Accept: "application/json" },
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Failed to fetch office ${slug}: ${res.statusText}`);
+    const json = await res.json();
+    return json.data;
+};
+
+/** Slugs of Telegram offices that have public jobs (for the sitemap). Empty on any failure. */
+export const getTelegramOfficeSlugs = async (): Promise<string[]> => {
+    try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/jobs/office-slugs`, { next: { revalidate: 3600 } });
+        if (!res.ok) return [];
+        const json = await res.json();
+        return Array.isArray(json.data) ? json.data : [];
+    } catch {
         return [];
     }
 };

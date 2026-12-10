@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { getJobs } from '@/services/jobService'
+import { getTelegramOfficeSlugs } from '@/services/officeService'
 
 const baseUrl = 'https://madar-jobs.vercel.app';
 const PAGE_SIZE = 50; // API caps limit at 50 per page
@@ -63,12 +64,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     throw new Error('sitemap: no jobs fetched (backend rate limit or outage)');
   }
 
+  const officeSlugs = await getTelegramOfficeSlugs();
+
   return [
     { url: `${baseUrl}/`, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
     { url: `${baseUrl}/jobs`, lastModified: new Date(), changeFrequency: 'hourly', priority: 0.9 },
     { url: `${baseUrl}/about`, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${baseUrl}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${baseUrl}/terms`, changeFrequency: 'yearly', priority: 0.2 },
+    ...officeSlugs.map((slug) => ({
+      url: `${baseUrl}/offices/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'daily' as const,
+      priority: 0.8,
+    })),
     ...jobs.map((j) => ({
       url: `${baseUrl}/jobs/${j._id}`,
       lastModified: new Date(j.published_at),
