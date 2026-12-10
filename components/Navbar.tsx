@@ -256,23 +256,6 @@ export default function Navbar() {
                                             </span>
                                         )}
                                     </Link>
-                                    {(isOffice || isAdmin) && (
-                                        <button
-                                            onClick={() => {
-                                                setMenuOpen(false);
-                                                setBellOpen(true);
-                                            }}
-                                            className="w-full flex items-center gap-3 py-2.5 px-4 hover:bg-surface-hover transition text-sm cursor-pointer text-start"
-                                        >
-                                            <Bell className="w-4.5 h-4.5 text-slate-400" />
-                                            <span>الإشعارات</span>
-                                            {notif.unread > 0 && (
-                                                <span className="ms-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">
-                                                    {notif.unread}
-                                                </span>
-                                            )}
-                                        </button>
-                                    )}
                                     {dbUser?.role === "office" && (
                                         <Link
                                             href="/dashboard"
@@ -451,26 +434,6 @@ export default function Navbar() {
                                         </span>
                                     )}
                                 </Link>
-                            </li>
-                        )}
-                        {(isOffice || isAdmin) && (
-                            <li>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setIsOpen(false);
-                                        setBellOpen(true);
-                                    }}
-                                    className="w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-200 text-text-main hover:bg-surface-hover cursor-pointer text-start"
-                                >
-                                    <Bell className="w-5 h-5 text-slate-400" />
-                                    <span>الإشعارات</span>
-                                    {notif.unread > 0 && (
-                                        <span className="ms-auto min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center">
-                                            {notif.unread}
-                                        </span>
-                                    )}
-                                </button>
                             </li>
                         )}
                         {dbUser?.role === "office" && (
