@@ -104,12 +104,17 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 jobCount={office.jobCount}
                 lastPublishedAt={jobs[0]?.published_at}
                 description={office.description}
+                unclaimedMobile={office.claimStatus === "unclaimed"}
                 chips={office.claimStatus === "unclaimed" ? <UnclaimedOfficeChip /> : undefined}
             >
                 {office.claimStatus === "unclaimed" && (
-                    <div className="rounded-xl bg-primary-tint p-3 flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm text-slate-700">الصفحة دي اتعملت من قناة المكتب على تليجرام. ده مكتبك؟</span>
-                        <Link href="/register" className="inline-flex items-center py-2 px-3.5 bg-primary text-white rounded-lg text-xs font-semibold">
+                    <div className="rounded-xl bg-primary-tint p-3 flex flex-wrap items-center justify-between gap-2 max-sm:flex-col max-sm:items-start max-sm:justify-start">
+                        <span className="text-sm text-slate-700 max-sm:hidden">الصفحة دي اتعملت من قناة المكتب على تليجرام. ده مكتبك؟</span>
+                        <span className="text-sm text-slate-700 sm:hidden"><strong>ده مكتبك؟</strong> الصفحة دي اتعملت من قناة المكتب على تليجرام.</span>
+                        <Link href="/register" className="hidden sm:inline-flex items-center py-2 px-3.5 bg-primary text-white rounded-lg text-xs font-semibold">
+                            سجل مكتبك
+                        </Link>
+                        <Link href="/register?type=office" className="sm:hidden inline-flex min-h-11 items-center px-3.5 bg-primary text-white rounded-lg text-xs font-semibold">
                             سجل مكتبك
                         </Link>
                     </div>
