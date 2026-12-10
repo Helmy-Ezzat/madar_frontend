@@ -5,6 +5,7 @@ import SearchInput from "./SearchInput";
 import MarkerHighlight from "./MarkerHighlight";
 import HeroChips from "./HeroChips";
 import HeroChipsSkeleton from "./HeroChipsSkeleton";
+import HeroOfficeCta from "./HeroOfficeCta";
 
 export default function Hero() {
 
@@ -64,12 +65,7 @@ export default function Hero() {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                         </svg>
                     </Link>
-                <Link
-                    href="/register?type=office"
-                    className="text-sm md:text-base font-semibold text-primary hover:underline -mt-2"
-                >
-                    للمكاتب: انشر وظايفك مجاناً لفترة محدودة
-                </Link>
+                <HeroOfficeCta />
             </section>
             <div className="hidden lg:flex items-center justify-center">
                 <Image
