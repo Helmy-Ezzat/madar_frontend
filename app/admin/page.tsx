@@ -28,12 +28,13 @@ import {
     adminCreateJob,
     adminApproveAllJobs,
     adminListAudit,
+    adminDeleteAudit,
     type AdminOffice,
     type AdminJob,
     type AdminAuditRow,
     type AdminPageMeta,
 } from "@/services/officeDashboardService";
-import { Loader2, Plus, Search } from "lucide-react";
+import { Loader2, Plus, Search, Trash2 } from "lucide-react";
 
 const AUDIT_LABELS: Record<string, string> = {
     "office.approve": "اعتماد مكتب",
@@ -79,6 +80,8 @@ export default function AdminPage() {
     const [audit, setAudit] = useState<AdminAuditRow[]>([]);
     const [acting, setActing] = useState<string | null>(null);
     const [confirm, setConfirm] = useState<{ id: string; action: "reject" | "suspend" | "delete" } | null>(null);
+    const [confirmAuditId, setConfirmAuditId] = useState<string | null>(null);
+    const [deletingAuditId, setDeletingAuditId] = useState<string | null>(null);
     const [confirmAll, setConfirmAll] = useState(false);
     const [approvingAll, setApprovingAll] = useState(false);
     const [counts, setCounts] = useState<{ pendingOffices: number; pendingJobs: number } | null>(null);
@@ -114,7 +117,9 @@ export default function AdminPage() {
                 setOffices(() => res.data ?? []);
                 meta = res.meta;
             } else if (section === "jobs") {
-                const res = await adminListJobs(status, debouncedQuery, pageNo);
+                // Review screen: pending jobs only. Approved/rejected/suspended
+                // jobs leave the list; per-job actions return when we need them.
+                const res = await adminListJobs("pending", debouncedQuery, pageNo);
                 setJobs(() => res.data ?? []);
                 meta = res.meta;
             } else {
@@ -233,6 +238,20 @@ export default function AdminPage() {
 
     const openPostForm = () => setShowPostForm((v) => !v);
 
+    const deleteAudit = async (id: string) => {
+        setDeletingAuditId(id);
+        try {
+            await adminDeleteAudit(id);
+            showToast("السطر اتمسح من السجل");
+            await load();
+        } catch (err) {
+            showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
+        } finally {
+            setDeletingAuditId(null);
+            setConfirmAuditId(null);
+        }
+    };
+
     const submitPost = async (e: React.FormEvent) => {
         e.preventDefault();
         setPosting(true);
@@ -348,7 +367,19 @@ export default function AdminPage() {
                     ) : (
                         audit.map((row) => (
                             <article key={row._id} className="bg-white border border-border rounded-2xl p-4 flex flex-col gap-1">
-                                <p className="text-text-main text-sm font-bold">{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}</p>
+                                <div className="flex items-start justify-between gap-2">
+                                    <p className="text-text-main text-sm font-bold">{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}</p>
+                                    <button
+                                        type="button"
+                                        disabled={deletingAuditId === row._id}
+                                        onClick={() => setConfirmAuditId(row._id)}
+                                        aria-label={`حذف من السجل: ${AUDIT_LABELS[row.action] ?? row.action}`}
+                                        className="inline-flex items-center gap-1 shrink-0 border border-red-200 text-red-500 hover:bg-red-50 font-bold text-xs px-3 py-1 rounded-lg transition disabled:opacity-60 cursor-pointer"
+                                    >
+                                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                        حذف
+                                    </button>
+                                </div>
                                 {row.reason && <p className="text-text-body text-xs">السبب: {row.reason}</p>}
                                 <p className="text-text-muted text-xs" dir="ltr">{row.adminEmail} · {new Date(row.createdAt).toLocaleString("ar-EG")}</p>
                             </article>
@@ -383,7 +414,7 @@ export default function AdminPage() {
                     {listError ? (
                         <ListError message={listError} onRetry={load} />
                     ) : jobs.length === 0 ? (
-                        <EmptyState>مفيش وظائف في القائمة دي دلوقتي.</EmptyState>
+                        <EmptyState>مفيش وظايف مستنية مراجعة دلوقتي.</EmptyState>
                     ) : (
                         <JobsList
                             jobs={jobs}
@@ -463,6 +494,15 @@ export default function AdminPage() {
                 confirmLabel="موافقة على المحدد"
                 onConfirm={approveAll}
                 onCancel={() => setConfirmAll(false)}
+            />
+            <ConfirmDialog
+                open={confirmAuditId !== null}
+                title="متأكد إنك عايز تمسح السطر ده من السجل؟ مفيش تراجع."
+                confirmLabel="حذف"
+                onConfirm={() => {
+                    if (confirmAuditId) deleteAudit(confirmAuditId);
+                }}
+                onCancel={() => setConfirmAuditId(null)}
             />
         </main>
     );

@@ -107,6 +107,9 @@ export const adminListOffices = (status: string = "pending", q: string = "", pag
 export const adminListAudit = (page: number = 1) =>
   authedFetch(`/admin/audit?page=${page}`);
 
+export const adminDeleteAudit = (id: string) =>
+  authedFetch(`/admin/audit/${id}`, { method: "DELETE" });
+
 export const adminApproveOffice = (id: string) =>
   authedFetch(`/admin/offices/${id}/approve`, { method: "POST" });
 
