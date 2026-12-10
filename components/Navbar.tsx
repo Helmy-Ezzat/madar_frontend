@@ -178,7 +178,7 @@ export default function Navbar() {
                     </ul>
 
                     <div className="flex items-center gap-2">
-                    {isOffice && <NotificationBell blend={blendTop} notif={notif} open={bellOpen} onOpenChange={setBellOpen} />}
+                    {(isOffice || isAdmin) && <NotificationBell blend={blendTop} notif={notif} open={bellOpen} onOpenChange={setBellOpen} />}
                     {/* Trigger: desktop (logged in) opens a dropdown; mobile opens the sidebar. Guests on desktop get auth buttons instead. */}
                     <div className={`relative ${user ? "" : "md:hidden"}`}>
                         <button
