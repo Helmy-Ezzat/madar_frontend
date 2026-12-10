@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
 import JobsList from "./_components/JobsList";
@@ -374,6 +375,9 @@ export default function AdminPage() {
                     >
                         السجل
                     </button>
+                    <Link href="/admin/telegram" className="rounded-full px-4 py-1.5 text-sm font-bold transition bg-white border border-border text-text-body hover:border-primary">
+                        مكاتب تليجرام
+                    </Link>
                 </div>
 
                 {section !== "audit" && (

@@ -213,3 +213,27 @@ export const markNotificationRead = (id: string) =>
 
 export const markAllNotificationsRead = () =>
   authedFetch("/notifications/read-all", { method: "POST" });
+
+// Telegram offices: read-only dry run of the seed/backfill
+export interface TelegramPlanChannel { username: string; registryName: string; jobs: number; jobsWithOtherName: number }
+export interface TelegramPlanOffice {
+  licenseNumber: string;
+  name: string;
+  aliases: string[];
+  channels: TelegramPlanChannel[];
+  totalJobs: number;
+  jobsToRename: number;
+  existsInDb: boolean;
+}
+export interface TelegramPlan {
+  dryRun: boolean;
+  summary: { offices: number; channels: number; jobsCovered: number; jobsToRename: number; conflicts: number };
+  offices: TelegramPlanOffice[];
+  conflicts: { kind: string; licenseNumber: string; detail: string }[];
+  orphanChannelsInJobs: { channel: string; jobs: number }[];
+}
+
+export const adminTelegramPreview = async (): Promise<TelegramPlan> => {
+  const res = await authedFetch("/admin/telegram-offices/preview");
+  return res.data;
+};
