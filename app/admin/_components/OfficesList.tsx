@@ -79,13 +79,13 @@ interface ListProps {
     onAction: (id: string, def: ActionDef) => void;
 }
 
-const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-surface-hover sticky top-0 z-10";
+const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-surface-hover";
 const EMPTY = <span className="text-text-muted">—</span>;
 
 export default function OfficesList({ offices, actingId, onAction }: ListProps) {
     return (
         <>
-            <div className="hidden md:block border border-border rounded-2xl bg-white max-h-[75vh] overflow-auto">
+            <div className="hidden md:block border border-border rounded-2xl bg-white overflow-x-auto">
                 <table className="w-full min-w-[820px] table-fixed border-collapse">
                     <caption className="sr-only">جدول المكاتب: الاسم والبريد والترخيص والمسؤول وتاريخ التسجيل والحالة والإجراءات</caption>
                     <thead>

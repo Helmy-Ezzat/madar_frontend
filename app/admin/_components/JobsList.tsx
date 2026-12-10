@@ -176,7 +176,7 @@ interface ListProps {
     onAction: (id: string, def: ActionDef) => void;
 }
 
-const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-surface-hover sticky top-0 z-10";
+const TH = "px-3 py-3 text-start text-xs font-bold text-text-muted bg-surface-hover";
 
 export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds, actingId, onSelect, onSelectAll, onToggle, onAction }: ListProps) {
     const pendingIds = jobs.filter((j) => j.approval_status === "pending").map((j) => j._id);
@@ -194,7 +194,7 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, expandedIds,
     });
     return (
         <>
-            <div className="hidden md:block border border-border rounded-2xl bg-white max-h-[75vh] overflow-auto">
+            <div className="hidden md:block border border-border rounded-2xl bg-white overflow-x-auto">
                 <table className="w-full min-w-[960px] border-collapse">
                     <caption className="sr-only">جدول الوظائف: المسمى والشركة والمدينة والراتب والمصدر والتاريخ والحالة والإجراءات</caption>
                     <thead>

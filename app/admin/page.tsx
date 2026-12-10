@@ -240,6 +240,7 @@ export default function AdminPage() {
 
     const changePage = useCallback((n: number) => {
         setSelected([]);
+        setSelectedAudit([]);
         fetchPage(n);
     }, [fetchPage]);
 
@@ -491,12 +492,12 @@ export default function AdminPage() {
                 ) : (
                     <OfficesList offices={offices} actingId={acting} onAction={handleAction} />
                 )}
-                {!loadingList && !listError && total > PAGE_SIZE && section !== "audit" && (
+                {!loadingList && !listError && total > PAGE_SIZE && (
                     <Suspense fallback={null}>
                         <Pagination
                             metadata={{ page, limit: PAGE_SIZE, total_count: total, total_pages: Math.ceil(total / PAGE_SIZE) }}
                             onPageChange={changePage}
-                            itemLabel={section === "offices" ? "مكتب" : "وظيفة"}
+                            itemLabel={section === "offices" ? "مكتب" : section === "jobs" ? "وظيفة" : "سطر"}
                         />
                     </Suspense>
                 )}
