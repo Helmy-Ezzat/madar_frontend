@@ -61,7 +61,7 @@ export default async function LatestJobs() {
                                 )}
                             </div>
 
-                            <time dateTime={job.published_at} className="text-xs text-[#27AA40] font-bold mt-auto">
+                            <time dateTime={job.published_at} className="text-xs text-[#18752C] font-bold mt-auto">
                                 {fromNow(job.published_at)}
                             </time>
                         </Link>
