@@ -12,6 +12,8 @@ const TITLES: Record<UserNotificationItem["type"], string> = {
     job_approved: "تمت الموافقة على الوظيفة",
     job_rejected: "تم رفض الوظيفة",
     job_suspended: "تم إيقاف الوظيفة",
+    admin_granted: "اتعينت أدمن على مدار",
+    admin_removed: "اتشالت صلاحية الأدمن من حسابك",
 };
 
 /** In-site notifications for offices: list, then a detail view, then the job itself. */
@@ -70,13 +72,18 @@ export default function NotificationBell({
                                 {active.jobTitle && <p className="text-sm text-text-body">{active.jobTitle}</p>}
                                 {active.reason && <p className="text-red-500 text-xs">السبب: {active.reason}</p>}
                                 <p className="text-text-muted text-xs">{fromNow(active.createdAt)}</p>
-                                <Link
-                                    href={active.type === "job_approved" ? `/jobs/${active.jobId}` : "/dashboard"}
-                                    onClick={close}
-                                    className={`${BUTTON_VARIANTS.primary} text-sm font-bold text-center rounded-lg py-2 transition`}
-                                >
-                                    {active.type === "job_approved" ? "افتح الوظيفة" : "افتح لوحة التحكم"}
-                                </Link>
+                                {active.type === "admin_granted" && (
+                                    <p className="text-sm text-text-body">تقدر تفتح لوحة الإدارة دلوقتي.</p>
+                                )}
+                                {active.type !== "admin_removed" && (
+                                    <Link
+                                        href={active.type === "job_approved" ? `/jobs/${active.jobId}` : active.type === "admin_granted" ? "/admin" : "/dashboard"}
+                                        onClick={close}
+                                        className={`${BUTTON_VARIANTS.primary} text-sm font-bold text-center rounded-lg py-2 transition`}
+                                    >
+                                        {active.type === "job_approved" ? "افتح الوظيفة" : active.type === "admin_granted" ? "افتح لوحة الإدارة" : "افتح لوحة التحكم"}
+                                    </Link>
+                                )}
                             </div>
                         ) : (
                             <>

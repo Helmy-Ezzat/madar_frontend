@@ -63,7 +63,8 @@ export default function Navbar() {
     const { savedIds } = useSavedJobs();
     const savedCount = user ? savedIds.size : 0;
     const isOffice = !!user && dbUser?.role === "office";
-    const notif = useOfficeNotifications(isOffice);
+    const isAdmin = dbUser?.isAdmin === true;
+    const notif = useOfficeNotifications(isOffice || isAdmin);
     const [bellOpen, setBellOpen] = useState(false);
 
     // Mobile home: nav blends into the hero at the top, navy appears on scroll
@@ -77,7 +78,6 @@ export default function Navbar() {
     }, []);
     const blendTop = pathname === "/" && !scrolled;
 
-    const isAdmin = dbUser?.isAdmin === true;
     const [adminPending, setAdminPending] = useState(0);
     useEffect(() => {
         if (!isAdmin) return;
@@ -256,7 +256,7 @@ export default function Navbar() {
                                             </span>
                                         )}
                                     </Link>
-                                    {isOffice && (
+                                    {(isOffice || isAdmin) && (
                                         <button
                                             onClick={() => {
                                                 setMenuOpen(false);
@@ -453,7 +453,7 @@ export default function Navbar() {
                                 </Link>
                             </li>
                         )}
-                        {isOffice && (
+                        {(isOffice || isAdmin) && (
                             <li>
                                 <button
                                     type="button"
