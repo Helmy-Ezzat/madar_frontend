@@ -8,6 +8,7 @@ import { useToast } from "@/components/Toast";
 import Button, { BUTTON_VARIANTS } from "@/components/Button";
 import FloatingInput from "@/components/FloatingInput";
 import VerifiedTick from "@/components/VerifiedTick";
+import BackLink from "@/components/BackLink";
 import JobSourceChip from "@/components/JobSourceChip";
 import { applyToJob, getAppliedState } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
@@ -71,8 +72,27 @@ export default function ApplyPage() {
 
     if (!job || authLoading) {
         return (
-            <main className="min-h-[60vh] flex items-center justify-center">
-                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            <main className="bg-background min-h-screen py-10 px-4">
+                <div className="max-w-xl mx-auto flex flex-col gap-6">
+                    <BackLink href={`/jobs/${jobId}`} label="رجوع للوظيفة" />
+                    <div className="flex flex-col gap-6 animate-pulse" aria-hidden="true">
+                        <div className="bg-white border border-border rounded-2xl p-5 flex items-start gap-3">
+                            <div className="w-11 h-11 rounded-full bg-gray-200 shrink-0" />
+                            <div className="flex flex-col gap-2 w-full">
+                                <div className="h-5 bg-gray-200 rounded-md w-1/2" />
+                                <div className="h-4 bg-gray-100 rounded-md w-1/3" />
+                                <div className="h-3 bg-gray-50 rounded-md w-2/5" />
+                            </div>
+                        </div>
+                        <div className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4">
+                            <div className="h-6 bg-gray-200 rounded-md w-32" />
+                            <div className="h-12 bg-gray-100 rounded-lg w-full" />
+                            <div className="h-12 bg-gray-100 rounded-lg w-full" />
+                            <div className="h-12 bg-gray-100 rounded-lg w-full" />
+                            <div className="h-11 bg-gray-200 rounded-lg w-full" />
+                        </div>
+                    </div>
+                </div>
             </main>
         );
     }
@@ -80,6 +100,7 @@ export default function ApplyPage() {
     return (
         <main className="bg-background min-h-screen py-10 px-4">
             <div className="max-w-xl mx-auto flex flex-col gap-6">
+                <BackLink href={`/jobs/${jobId}`} label="رجوع للوظيفة" />
                 {/* Job summary */}
                 <div className="bg-white border border-border rounded-2xl p-5 flex items-start gap-3">
                     <div className="w-11 h-11 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">

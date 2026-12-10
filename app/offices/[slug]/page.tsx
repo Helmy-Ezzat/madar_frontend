@@ -8,6 +8,7 @@ import { JobProvider } from "@/app/jobs/_context/JobContext";
 import OfficeJobsGrid from "../_components/OfficeJobsGrid";
 import OfficeProfileHeader from "../_components/OfficeProfileHeader";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
+import BackLink from "@/components/BackLink";
 import Pagination from "@/app/jobs/_components/Pagination";
 
 const BASE = "https://madar-jobs.vercel.app";
@@ -90,6 +91,7 @@ export default async function OfficePage({ params, searchParams }: Props) {
 
     return (
         <main className="max-w-7xl mx-auto px-4 py-8 flex flex-col gap-6">
+            <BackLink href="/jobs" label="رجوع للوظائف" />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(orgLd) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd) }} />
             {jobsLd.map((j, i) => (

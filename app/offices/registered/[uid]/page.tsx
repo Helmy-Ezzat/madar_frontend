@@ -8,6 +8,7 @@ import OfficeJobsGrid from "../../_components/OfficeJobsGrid";
 import OfficeProfileHeader from "../../_components/OfficeProfileHeader";
 import Pagination from "@/app/jobs/_components/Pagination";
 import VerifiedTick from "@/components/VerifiedTick";
+import BackLink from "@/components/BackLink";
 
 const BASE = "https://madar-jobs.vercel.app";
 const PAGE_SIZE = 12;
@@ -59,6 +60,7 @@ export default async function RegisteredOfficePage({ params, searchParams }: Pro
 
     return (
         <main className="max-w-7xl mx-auto px-4 py-8 flex flex-col gap-6">
+            <BackLink href="/jobs" label="رجوع للوظائف" />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd) }} />
 
             <OfficeProfileHeader
