@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { fromNow } from "@/lib/date-utils";
+import { twMerge } from "tailwind-merge";
 
 /** Shared office profile header: avatar initial, name, license, chips,
  *  job count + last publish, optional description and a banner slot. */
@@ -11,6 +12,7 @@ export default function OfficeProfileHeader({
     description,
     chips,
     children,
+    unclaimedMobile = false,
 }: {
     name: string;
     licenseNumber: string;
@@ -19,23 +21,29 @@ export default function OfficeProfileHeader({
     description?: string;
     chips?: ReactNode;
     children?: ReactNode;
+    unclaimedMobile?: boolean;
 }) {
     return (
-        <header className="bg-white rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col gap-4">
-            <div className="flex items-center gap-4">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full bg-primary-tint flex items-center justify-center text-primary text-3xl sm:text-4xl font-bold select-none">
+        <header className={twMerge("bg-white rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col gap-4", unclaimedMobile && "max-sm:p-4 max-sm:gap-3")}>
+            <div className={twMerge("flex items-center gap-4", unclaimedMobile && "max-sm:items-start max-sm:gap-3")}>
+                <div aria-hidden="true" className={twMerge("w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full bg-primary-tint flex items-center justify-center text-primary text-3xl sm:text-4xl font-bold select-none", unclaimedMobile && "max-sm:size-11 max-sm:text-xl")}>
                     {name.trim().charAt(0)}
                 </div>
-                <div className="flex flex-col gap-1.5 min-w-0">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                        <h1 className="text-2xl sm:text-3xl font-bold truncate">{name}</h1>
-                        {chips && <span className="shrink-0 inline-flex items-center">{chips}</span>}
+                <div className={twMerge("flex flex-col gap-1.5 min-w-0", unclaimedMobile && "max-sm:flex-1")}>
+                    <div className={twMerge("flex items-center gap-1.5 min-w-0", unclaimedMobile && "max-sm:contents")}>
+                        <h1 className={twMerge("text-2xl sm:text-3xl font-bold truncate", unclaimedMobile && "max-sm:text-xl max-sm:whitespace-normal max-sm:overflow-visible max-sm:wrap-anywhere")}>{name}</h1>
+                        {chips && <span className={twMerge("shrink-0 inline-flex items-center", unclaimedMobile && "max-sm:order-1 max-sm:self-start")}>{chips}</span>}
                     </div>
                     {licenseNumber && <span className="text-[#828A93] text-xs">(ترخيص رقم {licenseNumber})</span>}
                 </div>
             </div>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm border-t border-slate-100 pt-4">
-                <span className="text-slate-600 font-bold">{jobCount} وظيفة منشورة</span>
+            <div className={twMerge("flex flex-wrap items-center gap-x-6 gap-y-2 text-sm border-t border-slate-100 pt-4", unclaimedMobile && "max-sm:items-baseline max-sm:gap-x-4 max-sm:pt-3")}>
+                <span className={twMerge("text-slate-600 font-bold", unclaimedMobile && "max-sm:hidden")}>{jobCount} وظيفة منشورة</span>
+                {unclaimedMobile && (
+                    <span className="sm:hidden text-slate-600">
+                        {new Intl.NumberFormat("en-US").format(jobCount)} إعلان منشور <span className="text-xs">(يشمل الإعلانات المقفولة)</span>
+                    </span>
+                )}
                 {lastPublishedAt && (
                     <span className="text-slate-500">
                         آخر نشر: <span className="font-bold text-slate-600">{fromNow(lastPublishedAt)}</span>
