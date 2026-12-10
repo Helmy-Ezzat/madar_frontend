@@ -46,8 +46,9 @@ export default function AdminTelegramPage() {
         <main className="bg-background min-h-screen pt-10 px-4 pb-10">
             <div className="max-w-6xl mx-auto flex flex-col gap-6">
                 <div className="flex items-center gap-3 flex-wrap">
-                    <h1 className="text-2xl font-bold text-text-main">مكاتب تليجرام</h1>
-                    <Link href="/admin" className="text-primary text-sm font-bold hover:underline ms-auto">رجوع للإدارة</Link>
+                    <h1 className="text-2xl font-bold text-text-main me-auto">مكاتب تليجرام</h1>
+                    <Link href="/admin/telegram/channels" className="text-primary text-sm font-bold hover:underline">إدارة القنوات</Link>
+                    <Link href="/admin" className="text-primary text-sm font-bold hover:underline">رجوع للإدارة</Link>
                 </div>
                 <ManagedOffices />
                 <h2 className="text-lg font-bold text-text-main">المعاينة (خطة السحب)</h2>

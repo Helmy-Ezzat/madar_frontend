@@ -262,3 +262,16 @@ export const adminUnsuspendTelegramOffice = (id: string) =>
   authedFetch(`/admin/telegram-offices/${id}/unsuspend`, { method: "POST" });
 export const adminDeleteTelegramOffice = (id: string) =>
   authedFetch(`/admin/telegram-offices/${id}`, { method: "DELETE" });
+
+export interface AdminTelegramChannel {
+  _id: string;
+  username: string;
+  enabled: boolean;
+  jobCount: number;
+  office: { _id: string; name: string; licenseNumber: string; slug: string; status: string } | null;
+}
+export const adminListChannels = async (): Promise<AdminTelegramChannel[]> => (await authedFetch("/admin/telegram-channels")).data;
+export const adminAddChannel = (body: { link: string; officeName: string; licenseNumber: string }) =>
+  authedFetch("/admin/telegram-channels", { method: "POST", body: JSON.stringify(body) });
+export const adminUpdateChannel = (id: string, body: { enabled?: boolean; officeName?: string }) =>
+  authedFetch(`/admin/telegram-channels/${id}`, { method: "PATCH", body: JSON.stringify(body) });
