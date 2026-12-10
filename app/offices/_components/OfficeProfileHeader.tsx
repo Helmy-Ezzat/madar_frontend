@@ -14,6 +14,7 @@ export default function OfficeProfileHeader({
     chips,
     children,
     unclaimedMobile = false,
+    registeredMobile = false,
 }: {
     name: string;
     licenseNumber: string;
@@ -23,17 +24,19 @@ export default function OfficeProfileHeader({
     chips?: ReactNode;
     children?: ReactNode;
     unclaimedMobile?: boolean;
+    registeredMobile?: boolean;
 }) {
+    const compactMobile = unclaimedMobile || registeredMobile;
     return (
-        <header className={twMerge("bg-white rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col gap-4", unclaimedMobile && "max-sm:p-4 max-sm:gap-3")}>
-            <div className={twMerge("flex items-center gap-4", unclaimedMobile && "max-sm:items-start max-sm:gap-3")}>
-                <div aria-hidden="true" className={twMerge("w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full bg-primary-tint flex items-center justify-center text-primary text-3xl sm:text-4xl font-bold select-none", unclaimedMobile && "max-sm:size-11 max-sm:text-xl")}>
+        <header className={twMerge("bg-white rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col gap-4", compactMobile && "max-sm:p-4 max-sm:gap-3")}>
+            <div className={twMerge("flex items-center gap-4", compactMobile && "max-sm:items-start max-sm:gap-3")}>
+                <div aria-hidden="true" className={twMerge("w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full bg-primary-tint flex items-center justify-center text-primary text-3xl sm:text-4xl font-bold select-none", compactMobile && "max-sm:size-11 max-sm:text-xl")}>
                     {name.trim().charAt(0)}
                 </div>
-                <div className={twMerge("flex flex-col gap-1.5 min-w-0", unclaimedMobile && "max-sm:flex-1")}>
-                    <div className={twMerge("flex items-center gap-1.5 min-w-0", unclaimedMobile && "max-sm:contents")}>
-                        <h1 className={twMerge("text-2xl sm:text-3xl font-bold truncate", unclaimedMobile && "max-sm:text-xl max-sm:whitespace-normal max-sm:overflow-visible max-sm:wrap-anywhere")}>{name}</h1>
-                        {chips && <span className={twMerge("shrink-0 inline-flex items-center", unclaimedMobile && "max-sm:order-1 max-sm:self-start")}>{chips}</span>}
+                <div className={twMerge("flex flex-col gap-1.5 min-w-0", compactMobile && "max-sm:flex-1")}>
+                    <div className={twMerge("flex items-center gap-1.5 min-w-0", unclaimedMobile && "max-sm:contents", registeredMobile && "max-sm:items-start")}>
+                        <h1 className={twMerge("text-2xl sm:text-3xl font-bold truncate", compactMobile && "max-sm:text-xl max-sm:whitespace-normal max-sm:overflow-visible max-sm:wrap-anywhere")}>{name}</h1>
+                        {chips && <span className={twMerge("shrink-0 inline-flex items-center", unclaimedMobile && "max-sm:order-1 max-sm:self-start", registeredMobile && "max-sm:mt-1")}>{chips}</span>}
                     </div>
                     {licenseNumber && <span className="text-[#828A93] text-xs">(ترخيص رقم {displayDigits(licenseNumber)})</span>}
                 </div>

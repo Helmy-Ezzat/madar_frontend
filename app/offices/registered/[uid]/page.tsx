@@ -64,6 +64,7 @@ export default async function RegisteredOfficePage({ params, searchParams }: Pro
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd) }} />
 
             <OfficeProfileHeader
+                registeredMobile
                 name={office.name}
                 licenseNumber={office.licenseNumber}
                 jobCount={office.jobCount}
