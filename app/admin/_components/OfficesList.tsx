@@ -25,7 +25,7 @@ const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) 
                 </span>
             </th>
             <td className={`${TD_META} text-right overflow-hidden`} dir="ltr"><span className="block whitespace-nowrap" title={office.email}>{office.email}</span></td>
-            <td className={`${TD} break-words`}><bdi dir="ltr">{office.licenseNumber || EMPTY}</bdi></td>
+            <td className={`${TD} break-words`}><bdi dir="ltr" className="whitespace-nowrap">{office.licenseNumber || EMPTY}</bdi></td>
             <td className={`${TD} break-words`}>{office.displayName || EMPTY}</td>
             <td className={`${TD_META} whitespace-nowrap`}>{formatDate(office.createdAt)}</td>
             <td className={TD}>

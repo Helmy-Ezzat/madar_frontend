@@ -613,7 +613,7 @@ export default function AdminPage() {
                                         <th scope="col" className={`${TH} ${SELECT_COLUMN} ${STICKY_HEADER}`}>
                                             <span className="sr-only">تحديد</span>
                                         </th>
-                                        <th scope="col" className={`${TH} ${STICKY_HEADER_OFFSET} sticky-cell-edge`}>الإجراء</th>
+                                        <th scope="col" className={`${TH} min-w-[145px] ${STICKY_HEADER_OFFSET} sticky-cell-edge`}>الإجراء</th>
                                         <th scope="col" className={TH}>السبب</th>
                                         <th scope="col" className={TH}>الإدمن · التاريخ</th>
                                         <th scope="col" className={TH}>حذف</th>
@@ -629,7 +629,7 @@ export default function AdminPage() {
                                                     aria-label={`تحديد: ${AUDIT_LABELS[row.action] ?? row.action}`}
                                                 />
                                             </td>
-                                            <th scope="row" className={`${STICKY_BODY} ${STICKY_CELL_OFFSET} sticky-cell-edge`}>
+                                            <th scope="row" className={`${STICKY_BODY} min-w-[145px] ${STICKY_CELL_OFFSET} sticky-cell-edge`}>
                                                 <StickyLabel>{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}</StickyLabel>
                                             </th>
                                             <td className="px-3 py-2 md:py-3 text-text-body text-xs break-words">{row.reason || "—"}</td>

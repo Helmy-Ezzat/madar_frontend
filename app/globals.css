@@ -91,20 +91,18 @@
     border-top: 1px solid var(--color-border);
 }
 
-/* Frozen name cell on phones, driven by the sideways-scroll state:
-   rest = smaller font, full name (wraps if needed); scrolled = compact
-   one line with ellipsis. */
+/* Keep the pinned label readable and identical while scrolling. */
+.table-scroll-x .sticky-name {
+    overflow-wrap: anywhere;
+}
+
 @media (max-width: 767px) {
     .table-scroll-x .sticky-name {
         font-size: 0.75rem;
         line-height: 1.25rem;
     }
-
-    .table-scroll-x[data-scrolled="true"] .sticky-name {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 140px;
+    .table-scroll-x .sticky-cell-edge .sticky-name {
+        max-inline-size: 140px;
     }
 }
 
