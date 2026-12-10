@@ -1,5 +1,6 @@
 "use client";
 
+import { displayDigits } from "@/lib/display-digits";
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
@@ -554,7 +555,7 @@ export default function AdminPage() {
                                     {filteredAdmins.map((a) => (
                                         <tr key={a._id} className={TABLE_ROW}>
                                             <th scope="row" className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`}>
-                                                <StickyLabel>{a.displayName || "—"}</StickyLabel>
+                                                <StickyLabel>{displayDigits(a.displayName) || "—"}</StickyLabel>
                                                 {a.firebaseUid === currentUid && (
                                                     <span className="ms-2 text-xs text-text-muted font-normal">(انت)</span>
                                                 )}
@@ -630,7 +631,7 @@ export default function AdminPage() {
                                                 />
                                             </td>
                                             <th scope="row" className={`${STICKY_BODY} min-w-[145px] ${STICKY_CELL_OFFSET} sticky-cell-edge`}>
-                                                <StickyLabel>{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}</StickyLabel>
+                                                <StickyLabel>{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${displayDigits(row.targetLabel)}` : ""}</StickyLabel>
                                             </th>
                                             <td className="px-3 py-2 md:py-3 text-text-body text-xs break-words">{row.reason || "—"}</td>
                                             <td className={`${TD_META} whitespace-nowrap text-right`} dir="ltr">

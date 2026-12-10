@@ -1,4 +1,5 @@
 "use client";
+import { displayDigits } from "@/lib/display-digits";
 import { memo, useMemo } from "react";
 import Link from "next/link";
 import { fromNow } from "@/lib/date-utils";
@@ -97,15 +98,15 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
           </div>
           {!compact && job.job_info.summary && (
             <p className="text-sm text-slate-600 line-clamp-3">
-              {typeof job.job_info.summary === 'object'
+              {displayDigits(typeof job.job_info.summary === 'object'
                 ? (job.job_info.summary as unknown as { text: string }).text
-                : job.job_info.summary}
+                : job.job_info.summary)}
             </p>
           )}
           <div className="flex items-center gap-1">
             <Wallet className="w-4 h-4 text-slate-400" />
             <p className="text-sm text-slate-600 font-bold">الراتب: </p>
-            <span className="text-[#828A93] text-xs">{job.job_info.salary}</span>
+            <span className="text-[#828A93] text-xs">{displayDigits(job.job_info.salary)}</span>
           </div>
           <div className="flex items-center gap-1">
             <MapPin className="w-4 h-4 text-slate-400" />

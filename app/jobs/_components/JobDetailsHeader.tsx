@@ -1,5 +1,6 @@
 "use client";
 
+import { displayDigits } from "@/lib/display-digits";
 import { Building2 } from "lucide-react";
 import { Job } from "@/types";
 import { fromNow } from "@/lib/date-utils";
@@ -27,7 +28,7 @@ export default function JobDetailsHeader({ job, onClose }: { job: Job; onClose?:
             <div className="flex justify-between items-start gap-3">
                 {/* Job Title */}
                 <h2 className="text-lg font-bold line-clamp-2 min-w-0">
-                    {primaryTitle || "وظيفة شاغرة"}
+                    {displayDigits(primaryTitle || "وظيفة شاغرة")}
                 </h2>
                 {/* Close Button */}
                 <div className="shrink-0">
@@ -45,7 +46,7 @@ export default function JobDetailsHeader({ job, onClose }: { job: Job; onClose?:
                             key={title}
                             className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary"
                         >
-                            {title}
+                            {displayDigits(title)}
                         </li>
                     ))}
                 </ul>
@@ -61,16 +62,16 @@ export default function JobDetailsHeader({ job, onClose }: { job: Job; onClose?:
                         <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">
                             {job.office ? (
                                 <Link href={`/offices/${job.office.slug}`} className="hover:text-primary hover:underline">
-                                    {job.office.name}
+                                    {displayDigits(job.office.name)}
                                 </Link>
                             ) : (
-                                job.company_name
+                                displayDigits(job.company_name)
                             )}
                         </strong>
                         {job.office_verified && <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
                     </div>
                     {job.license_number && (
-                        <span className="text-[#828A93] text-xs">(ترخيص رقم {job.license_number})</span>
+                        <span className="text-[#828A93] text-xs">(ترخيص رقم {displayDigits(job.license_number)})</span>
                     )}
                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
                         <JobSourceChip postedBy={job.posted_by} />

@@ -1,3 +1,4 @@
+import { displayDigits } from "@/lib/display-digits";
 import VerifiedTick from "@/components/VerifiedTick";
 import Link from "next/link";
 import { getJobs } from "@/services/jobService";
@@ -56,7 +57,7 @@ export default async function LatestJobs() {
                                 {job.job_info?.salary && (
                                     <span className="flex items-center gap-2">
                                         <Wallet className="w-4 h-4 text-text-light shrink-0" />
-                                        <span className="truncate">{job.job_info.salary}</span>
+                                        <span className="truncate">{displayDigits(job.job_info.salary)}</span>
                                     </span>
                                 )}
                             </div>

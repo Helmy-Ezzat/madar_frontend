@@ -1,5 +1,6 @@
 "use client";
 
+import { displayDigits } from "@/lib/display-digits";
 import Button from "@/components/Button";
 import StatusBadge from "@/components/StatusBadge";
 import { useCallback, useEffect, useState } from "react";
@@ -377,7 +378,7 @@ export default function OfficeDashboardPage() {
                                         </p>
                                         <p className="text-text-muted text-xs flex items-center gap-1">
                                             <MapPin className="w-3.5 h-3.5" />
-                                            {job.job_info?.location} · {job.job_info?.salary}
+                                            {job.job_info?.location} · {displayDigits(job.job_info?.salary)}
                                         </p>
                                         {(job.approval_status === "rejected" || job.approval_status === "suspended") && (job as { approval_reason?: string }).approval_reason && (
                                             <p className="text-red-500 text-xs">السبب: {(job as { approval_reason?: string }).approval_reason}</p>
@@ -467,7 +468,7 @@ export default function OfficeDashboardPage() {
                                         ) : (
                                             (applicants[job._id] ?? []).map((a) => (
                                                 <div key={a._id} className="bg-surface rounded-xl p-3.5 text-sm flex flex-col gap-1">
-                                                    <p className="font-bold text-text-main">{a.name} <span className="text-text-muted font-normal" dir="ltr">{a.phone}</span></p>
+                                                    <p className="font-bold text-text-main">{a.name} <span className="text-text-muted font-normal" dir="ltr">{displayDigits(a.phone)}</span></p>
                                                     {a.note && <p className="text-text-body">{a.note}</p>}
                                                     <p className="text-text-muted text-xs" dir="ltr">{a.applicantEmail}</p>
                                                 </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { displayDigits } from "@/lib/display-digits";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -115,7 +116,7 @@ export default function ApplyPage() {
                         <Building2 className="w-5 h-5" />
                     </div>
                     <div className="flex flex-col gap-1">
-                        <p className="font-bold text-text-main">{job.job_info?.job_titles?.[0]}</p>
+                        <p className="font-bold text-text-main">{displayDigits(job.job_info?.job_titles?.[0])}</p>
                         <p className="text-text-body text-sm flex items-center gap-2 flex-wrap">
                             {job.company_name}
                             {job.office_verified && <VerifiedTick />}
@@ -126,7 +127,7 @@ export default function ApplyPage() {
                         </p>
                         <p className="text-text-muted text-xs flex items-center gap-1">
                             <MapPin className="w-3.5 h-3.5" />
-                            {job.job_info?.location} · {job.job_info?.salary}
+                            {job.job_info?.location} · {displayDigits(job.job_info?.salary)}
                         </p>
                     </div>
                 </div>

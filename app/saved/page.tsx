@@ -1,5 +1,6 @@
 "use client";
 
+import { displayDigits } from "@/lib/display-digits";
 import VerifiedTick from "@/components/VerifiedTick";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -134,7 +135,7 @@ export default function SavedJobsPage() {
               <div className="flex items-center gap-1">
                 <Wallet className="w-4 h-4 text-slate-400" />
                 <p className="text-sm text-slate-600 font-bold">الراتب: </p>
-                <span className="text-[#828A93] text-xs">{job.job_info.salary}</span>
+                <span className="text-[#828A93] text-xs">{displayDigits(job.job_info.salary)}</span>
               </div>
               <div className="flex items-center gap-1">
                 <MapPin className="w-4 h-4 text-slate-400" />

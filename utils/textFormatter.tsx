@@ -1,3 +1,4 @@
+import { displayDigits } from "@/lib/display-digits";
 import React from 'react';
 
 /**
@@ -32,7 +33,7 @@ export function formatJobText(text: string) {
                         rel="noopener noreferrer"
                         className="text-blue-600 hover:underline break-all mx-1"
                     >
-                        {cleanWord}
+                        {displayDigits(cleanWord)}
                     </a>
                 );
             }
@@ -61,7 +62,7 @@ export function formatJobText(text: string) {
                             </svg>
 
                         </span>
-                        <span className="dir-ltr">{cleanWord}</span>
+                        <span className="dir-ltr">{displayDigits(cleanWord)}</span>
                     </a>
                 );
             }
@@ -75,7 +76,7 @@ export function formatJobText(text: string) {
                         className="text-purple-600 font-bold hover:underline"
                         title="Send Email"
                     >
-                        {cleanWord}
+                        {displayDigits(cleanWord)}
                     </a>
                 );
             }
@@ -84,13 +85,13 @@ export function formatJobText(text: string) {
             if (cleanWord.startsWith('#')) {
                 return (
                     <span key={wordIndex} className="text-blue-500 font-bold wrap-break-word">
-                        {cleanWord}
+                        {displayDigits(cleanWord)}
                     </span>
                 );
             }
 
             // Default: Return the word as plain text
-            return word + ' ';
+            return displayDigits(word) + ' ';
         });
 
         // Wrap the processed words in a paragraph with consistent line height
