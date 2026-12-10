@@ -78,7 +78,7 @@ const JobRow = memo(function JobRow({ job, selected, expanded, busy, onSelect, o
                 </td>
                 <th scope="row" title={title} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm sticky-name ${STICKY_CELL_OFFSET} sticky-cell-edge ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>{title}</th>
                 <td className="px-3 py-2 md:py-3 text-sm text-text-body">
-                    <span className="inline-flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-2 flex-nowrap md:flex-wrap whitespace-nowrap">
                         {job.company_name}
                         {job.office_verified === true && <VerifiedTick />}
                     </span>
@@ -95,7 +95,7 @@ const JobRow = memo(function JobRow({ job, selected, expanded, busy, onSelect, o
                     </div>
                 </td>
                 <td className="px-3 py-2 md:py-3">
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 flex-nowrap md:flex-wrap">
                         <ActionButtons id={id} subject={title} actions={jobActions(job.approval_status)} busy={busy} onAction={onAction} />
                         <ToggleButton id={id} controls={detailsId} expanded={expanded} subject={title} onToggle={onToggle} />
                     </div>

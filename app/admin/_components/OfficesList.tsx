@@ -35,7 +35,7 @@ const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) 
                 </div>
             </td>
             <td className="px-3 py-2 md:py-3">
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-2 flex-nowrap md:flex-wrap">
                     <ActionButtons id={office._id} subject={name} actions={officeActions(office.officeStatus, office.officeVerified)} busy={busy} onAction={onAction} />
                 </div>
             </td>
