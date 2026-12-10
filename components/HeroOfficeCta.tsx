@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { Building2, Plus } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 // The button's height is reserved from the very first paint so it appearing
 // after the auth check never shifts the content below it (CLS).
 const SLOT = "min-h-[60px] flex items-center justify-center";
+const CTA = "inline-flex max-w-full min-h-11 items-center justify-center gap-2 rounded-2xl border-2 border-border bg-white px-3 py-2 text-center text-base font-bold leading-[18px] text-primary transition-colors hover:border-primary sm:px-8 sm:py-3.5 md:text-lg md:leading-7";
 
 export default function HeroOfficeCta() {
     const { user, dbUser, loading } = useAuth();
@@ -19,8 +21,9 @@ export default function HeroOfficeCta() {
             <div className={SLOT}>
                 <Link
                     href="/register?type=office"
-                    className="bg-white border-2 border-border text-primary px-8 py-3.5 rounded-2xl font-bold text-base md:text-lg hover:border-primary transition-all inline-flex items-center gap-3"
+                    className={CTA}
                 >
+                    <Building2 aria-hidden="true" className="size-4 shrink-0" />
                     <span>للمكاتب: انشر وظايفك مجاناً لفترة محدودة</span>
                 </Link>
             </div>
@@ -33,8 +36,9 @@ export default function HeroOfficeCta() {
             <div className={SLOT}>
                 <Link
                     href="/dashboard"
-                    className="bg-white border-2 border-border text-primary px-8 py-3.5 rounded-2xl font-bold text-base md:text-lg hover:border-primary transition-all inline-flex items-center gap-3"
+                    className={CTA}
                 >
+                    <Plus aria-hidden="true" className="size-4 shrink-0" />
                     <span>انشر وظيفة دلوقتي</span>
                 </Link>
             </div>

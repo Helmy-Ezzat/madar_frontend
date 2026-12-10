@@ -10,7 +10,7 @@ export default function BackLink({ href, label }: { href: string; label: string 
             href={href}
             className="inline-flex w-fit items-center gap-1 text-primary text-sm font-bold hover:underline"
         >
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight aria-hidden="true" className="w-4 h-4 shrink-0" />
             {label}
         </Link>
     );

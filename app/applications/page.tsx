@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Building2, MapPin, FileText } from "lucide-react";
+import { BriefcaseBusiness, Building2, FileText, LogIn, MapPin } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getMyApplications, type MyApplication } from "@/services/applicationsService";
 import { fromNow } from "@/lib/date-utils";
@@ -49,7 +49,8 @@ export default function MyApplicationsPage() {
         <FileText className="w-10 h-10 text-slate-300" />
         <h1 className="text-2xl font-bold">طلباتي</h1>
         <p className="text-slate-500">سجّل دخولك الأول عشان تشوف الوظايف اللي قدّمت عليها.</p>
-        <Link href="/login" className="bg-primary text-white font-bold px-6 py-2.5 rounded-xl hover:bg-primary-deep transition">
+        <Link href="/login" className="inline-flex items-center gap-1.5 bg-primary text-white font-bold px-6 py-2.5 rounded-xl hover:bg-primary-deep transition">
+          <LogIn aria-hidden="true" className="size-4 shrink-0" />
           تسجيل الدخول
         </Link>
       </main>
@@ -64,7 +65,8 @@ export default function MyApplicationsPage() {
         <div className="text-center py-16 flex flex-col items-center gap-3">
           <FileText className="w-10 h-10 text-slate-300" />
           <p className="text-slate-500">لسه مقدّمتش على أي وظيفة.</p>
-          <Link href="/jobs" className="text-primary font-bold hover:underline">
+          <Link href="/jobs" className="inline-flex items-center gap-1.5 text-primary font-bold hover:underline">
+            <BriefcaseBusiness aria-hidden="true" className="size-4 shrink-0" />
             تصفح الوظايف
           </Link>
         </div>

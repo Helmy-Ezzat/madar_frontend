@@ -13,7 +13,7 @@ import BackLink from "@/components/BackLink";
 import JobSourceChip from "@/components/JobSourceChip";
 import { applyToJob, getAppliedState } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
-import { Building2, CheckCircle2, Loader2, MapPin } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, Loader2, LogIn, MapPin, Send } from "lucide-react";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
@@ -73,7 +73,7 @@ export default function ApplyPage() {
         return (
             <main className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
                 <p className="text-text-main font-bold">الوظيفة دي مش موجودة.</p>
-                <Link href="/jobs" className="text-primary font-bold text-sm hover:underline">ارجع للوظائف</Link>
+                <BackLink href="/jobs" label="ارجع للوظائف" />
             </main>
         );
     }
@@ -140,8 +140,9 @@ export default function ApplyPage() {
                         </p>
                         <Link
                             href="/jobs"
-                            className={`mt-2 ${BUTTON_VARIANTS.primary} font-bold text-sm px-6 py-2.5 rounded-lg transition`}
+                            className={`mt-2 inline-flex items-center gap-1.5 ${BUTTON_VARIANTS.primary} font-bold text-sm px-6 py-2.5 rounded-lg transition`}
                         >
+                            <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
                             ارجع للوظائف
                         </Link>
                     </div>
@@ -150,8 +151,9 @@ export default function ApplyPage() {
                         <p className="text-text-main font-bold">سجّل دخولك الأول عشان تقدّم على الوظيفة.</p>
                         <Link
                             href="/login"
-                            className={`${BUTTON_VARIANTS.primary} font-bold text-sm px-6 py-2.5 rounded-lg transition`}
+                            className={`inline-flex items-center gap-1.5 ${BUTTON_VARIANTS.primary} font-bold text-sm px-6 py-2.5 rounded-lg transition`}
                         >
+                            <LogIn aria-hidden="true" className="size-4 shrink-0" />
                             تسجيل الدخول
                         </Link>
                     </div>
@@ -166,6 +168,7 @@ export default function ApplyPage() {
                             disabled={sending}
                             className="py-3 text-sm font-bold"
                         >
+                            {!sending && <Send aria-hidden="true" className="size-4 shrink-0" />}
                             {sending ? "جاري الإرسال..." : "إرسال الطلب"}
                         </Button>
                     </form>

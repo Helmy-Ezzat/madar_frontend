@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import ManagedOffices from "./ManagedOffices";
@@ -45,7 +45,7 @@ export default function AdminTelegramPage() {
             <div className="max-w-6xl mx-auto flex flex-col gap-6">
                 <div className="flex items-center gap-3 flex-wrap">
                     <h1 className="text-2xl font-bold text-text-main me-auto">مكاتب تليجرام</h1>
-                    <Link href="/admin" className="text-primary text-sm font-bold hover:underline">رجوع للإدارة</Link>
+                    <BackLink href="/admin" label="رجوع للإدارة" />
                 </div>
                 <ManagedOffices />
             </div>
