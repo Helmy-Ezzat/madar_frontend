@@ -14,7 +14,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import InfoNote from "@/components/InfoNote";
 import Modal from "@/components/Modal";
 import Pagination from "@/app/jobs/_components/Pagination";
-import {
+import { AdminCounts,
     adminGetCounts,
     adminListOffices,
     adminApproveOffice,
@@ -107,7 +107,7 @@ export default function AdminPage() {
     const [deletingAuditBulk, setDeletingAuditBulk] = useState(false);
     const [confirmAll, setConfirmAll] = useState(false);
     const [approvingAll, setApprovingAll] = useState(false);
-    const [counts, setCounts] = useState<{ pendingOffices: number; pendingJobs: number } | null>(null);
+    const [counts, setCounts] = useState<AdminCounts | null>(null);
     const [admins, setAdmins] = useState<AdminUserEntry[]>([]);
     const [currentUid, setCurrentUid] = useState("");
     const [adminEmail, setAdminEmail] = useState("");
@@ -459,6 +459,11 @@ export default function AdminPage() {
                         الأدمن
                     </button>
                     <Link href="/admin/telegram" className="rounded-full px-4 py-1.5 text-sm font-bold transition bg-white border border-border text-text-body hover:border-primary">
+                        {counts && counts.pendingTelegramOffices > 0 && (
+                            <span className="me-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">
+                                {counts.pendingTelegramOffices}
+                            </span>
+                        )}
                         مكاتب تليجرام
                     </Link>
                 </div>

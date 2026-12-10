@@ -87,7 +87,9 @@ export default function Navbar() {
                 const { adminGetCounts } = await import("@/services/officeDashboardService");
                 const res = await adminGetCounts();
                 const d = res?.data;
-                if (alive && d) setAdminPending((d.pendingOffices ?? 0) + (d.pendingJobs ?? 0) + (d.newApplications ?? 0) + (d.pendingTelegramOffices ?? 0));
+                // Only items the admin can act on inside /admin. newApplications (24h)
+                // belongs to each office's own dashboard, so it must not inflate this badge.
+                if (alive && d) setAdminPending((d.pendingOffices ?? 0) + (d.pendingJobs ?? 0) + (d.pendingTelegramOffices ?? 0));
             } catch {
                 // badge failure should never break the nav
             }
