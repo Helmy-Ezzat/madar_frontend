@@ -32,6 +32,10 @@ import {
     adminCreateJob,
     adminApproveAllJobs,
     adminListAudit,
+    adminListAdmins,
+    adminAddAdmin,
+    adminRemoveAdmin,
+    type AdminUserEntry,
     adminDeleteAudit,
     adminDeleteAuditBulk,
     type AdminOffice,
@@ -64,6 +68,8 @@ const AUDIT_LABELS: Record<string, string> = {
     "telegram_office.unsuspend": "إعادة تفعيل مكتب تليجرام",
     "telegram_office.delete": "حذف مكتب تليجرام نهائيا",
     "job.create_platform": "وظيفة باسم مدار",
+    "admin.add": "إضافة أدمن",
+    "admin.remove": "إزالة أدمن",
 };
 
 const PAGE_SIZE = 30;
@@ -71,7 +77,7 @@ const PAGE_SIZE = 30;
 export default function AdminPage() {
     const { user, dbUser, dbUserError, loading } = useAuth();
     const showToast = useToast();
-    const [section, setSection] = useState<"offices" | "jobs" | "audit">("offices");
+    const [section, setSection] = useState<"offices" | "jobs" | "audit" | "admins">("offices");
     const status = "all";
     const [offices, setOffices] = useState<AdminOffice[]>([]);
     const [jobs, setJobs] = useState<AdminJob[]>([]);
@@ -102,6 +108,12 @@ export default function AdminPage() {
     const [confirmAll, setConfirmAll] = useState(false);
     const [approvingAll, setApprovingAll] = useState(false);
     const [counts, setCounts] = useState<{ pendingOffices: number; pendingJobs: number } | null>(null);
+    const [admins, setAdmins] = useState<AdminUserEntry[]>([]);
+    const [currentUid, setCurrentUid] = useState("");
+    const [adminEmail, setAdminEmail] = useState("");
+    const [addingAdmin, setAddingAdmin] = useState(false);
+    const [confirmRemoveAdmin, setConfirmRemoveAdmin] = useState<AdminUserEntry | null>(null);
+    const [removingAdmin, setRemovingAdmin] = useState(false);
 
     const refreshCounts = useCallback(async () => {
         try {
@@ -139,6 +151,10 @@ export default function AdminPage() {
                 const res = await adminListJobs("pending", debouncedQuery, pageNo);
                 setJobs(() => res.data ?? []);
                 meta = res.meta;
+            } else if (section === "admins") {
+                const res = await adminListAdmins();
+                setAdmins(res.data ?? []);
+                setCurrentUid(res.meta?.currentUid ?? "");
             } else {
                 const res = await adminListAudit(pageNo);
                 setAudit(() => res.data ?? []);
@@ -150,6 +166,7 @@ export default function AdminPage() {
             setOffices([]);
             setJobs([]);
             setAudit([]);
+            setAdmins([]);
             setTotal(0);
             setListError(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
         } finally {
@@ -166,6 +183,37 @@ export default function AdminPage() {
     useEffect(() => {
         if (isAdmin) load();
     }, [isAdmin, load]);
+
+    const submitAddAdmin = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!adminEmail.trim()) return;
+        setAddingAdmin(true);
+        try {
+            await adminAddAdmin(adminEmail.trim());
+            setAdminEmail("");
+            showToast("اتضاف كأدمن");
+            fetchPage(1);
+        } catch (err) {
+            showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
+        } finally {
+            setAddingAdmin(false);
+        }
+    };
+
+    const doRemoveAdmin = async () => {
+        if (!confirmRemoveAdmin) return;
+        setRemovingAdmin(true);
+        try {
+            await adminRemoveAdmin(confirmRemoveAdmin._id);
+            showToast("اتشال من الأدمن");
+            setConfirmRemoveAdmin(null);
+            fetchPage(1);
+        } catch (err) {
+            showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
+        } finally {
+            setRemovingAdmin(false);
+        }
+    };
 
     const approveAll = async () => {
         if (selected.length === 0) return;
@@ -399,12 +447,23 @@ export default function AdminPage() {
                     >
                         السجل
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => setSection("admins")}
+                        className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
+                            section === "admins"
+                                ? "bg-primary-deep text-white"
+                                : "bg-white border border-border text-text-body hover:border-primary"
+                        }`}
+                    >
+                        الأدمن
+                    </button>
                     <Link href="/admin/telegram" className="rounded-full px-4 py-1.5 text-sm font-bold transition bg-white border border-border text-text-body hover:border-primary">
                         مكاتب تليجرام
                     </Link>
                 </div>
 
-                {section !== "audit" && (
+                {(section === "offices" || section === "jobs") && (
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3 bg-white border border-border rounded-2xl px-3 py-2.5">
                     <h2 className="text-sm font-bold text-text-main shrink-0">
                         {section === "offices" ? "المكاتب المسجلة" : "الوظائف"}
@@ -436,6 +495,57 @@ export default function AdminPage() {
                     <AdminListSkeleton />
                 ) : listError ? (
                     <ListError message={listError} onRetry={load} />
+                ) : section === "admins" ? (
+                    <div className="flex flex-col gap-4">
+                        <InfoNote small>الأدمن بيقدر يدير المكاتب والوظايف والسجل من اللوحة دي. الإضافة بإيميل حساب مسجل على مدار، ومينفعش تشيل نفسك أو آخر أدمن.</InfoNote>
+                        <form onSubmit={submitAddAdmin} className="flex flex-wrap items-end gap-2 bg-white border border-border rounded-2xl p-3">
+                            <div className="flex-1 min-w-[220px]">
+                                <FloatingInput id="admin-email" type="email" label="إيميل الأدمن الجديد" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} required />
+                            </div>
+                            <Button type="submit" disabled={addingAdmin} className="py-2.5 px-5 text-sm font-bold">
+                                {addingAdmin ? "جاري الإضافة..." : "إضافة أدمن"}
+                            </Button>
+                        </form>
+                        <TableScroll>
+                            <table className="w-full min-w-[480px] border-collapse">
+                                <caption className="sr-only">قائمة الأدمن الحاليين: الاسم والإيميل والإزالة</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" className={TH}>الاسم</th>
+                                        <th scope="col" className={TH}>الإيميل</th>
+                                        <th scope="col" className={TH}>إزالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {admins.map((a) => (
+                                        <tr key={a._id} className="align-top hover:bg-surface">
+                                            <td className="px-3 py-2 md:py-3 text-text-main text-sm font-bold">
+                                                {a.displayName || "—"}
+                                                {a.firebaseUid === currentUid && (
+                                                    <span className="ms-2 text-xs text-text-muted font-normal">(انت)</span>
+                                                )}
+                                            </td>
+                                            <td className="px-3 py-2 md:py-3 text-xs text-text-muted" dir="ltr">{a.email}</td>
+                                            <td className="px-3 py-2 md:py-3">
+                                                {a.firebaseUid !== currentUid && (
+                                                    <Button
+                                                        variant="danger"
+                                                        disabled={removingAdmin}
+                                                        onClick={() => setConfirmRemoveAdmin(a)}
+                                                        aria-label={`إزالة الأدمن: ${a.email}`}
+                                                        className="shrink-0 font-bold text-xs px-3 py-1"
+                                                    >
+                                                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                                        إزالة
+                                                    </Button>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </TableScroll>
+                    </div>
                 ) : section === "audit" ? (
                     audit.length === 0 ? (
                         <p className="text-text-muted text-sm bg-white border border-border rounded-2xl p-6 text-center">مفيش حاجة في السجل لسه.</p>
@@ -585,6 +695,13 @@ export default function AdminPage() {
                     </div>
                 </div>
             )}
+            <ConfirmDialog
+                open={confirmRemoveAdmin !== null}
+                title={`متأكد إنك عايز تشيل ${confirmRemoveAdmin?.email ?? ""} من الأدمن؟ مش هيقدر يفتح اللوحة دي تاني.`}
+                confirmLabel="إزالة من الأدمن"
+                onConfirm={doRemoveAdmin}
+                onCancel={() => setConfirmRemoveAdmin(null)}
+            />
             <ConfirmDialog
                 open={confirm !== null}
                 title={

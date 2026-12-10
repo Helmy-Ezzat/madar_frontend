@@ -105,6 +105,23 @@ const listQuery = (status: string, q: string, page: number) =>
 export const adminListOffices = (status: string = "pending", q: string = "", page: number = 1) =>
   authedFetch(`/admin/offices?${listQuery(status, q, page)}`);
 
+export interface AdminUserEntry {
+    _id: string;
+    email: string;
+    displayName: string;
+    firebaseUid: string;
+    createdAt: string;
+}
+
+export const adminListAdmins = (): Promise<{ data?: AdminUserEntry[]; meta?: { currentUid: string } }> =>
+  authedFetch("/admin/admins");
+
+export const adminAddAdmin = (email: string) =>
+  authedFetch(`/admin/admins`, { method: "POST", body: JSON.stringify({ email }) });
+
+export const adminRemoveAdmin = (id: string) =>
+  authedFetch(`/admin/admins/${id}`, { method: "DELETE" });
+
 export const adminListAudit = (page: number = 1) =>
   authedFetch(`/admin/audit?page=${page}`);
 
