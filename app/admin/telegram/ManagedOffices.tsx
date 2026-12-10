@@ -129,7 +129,7 @@ export default function ManagedOffices() {
                             <tr>
                                 <th scope="col" className={`${TH} w-[140px] md:w-[24%] sticky start-0 z-20 sticky-cell-edge`}>المكتب</th>
                                 <th scope="col" className={`${TH} w-[80px] md:w-[9%]`}>الترخيص</th>
-                                <th scope="col" className={`${TH} w-[210px] md:w-[28%]`}>القنوات</th>
+                                <th scope="col" className={`${TH} w-[210px] md:w-[28%]`}>قناة التليجرام</th>
                                 <th scope="col" className={`${TH} w-[70px] md:w-[8%]`}>الوظايف</th>
                                 <th scope="col" className={`${TH} w-[110px] md:w-[15%]`}>الحالة</th>
                                 <th scope="col" className={`${TH} w-[90px] md:w-[16%]`}>الإجراءات</th>
