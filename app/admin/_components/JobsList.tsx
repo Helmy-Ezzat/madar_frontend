@@ -76,7 +76,7 @@ const JobRow = memo(function JobRow({ job, selected, expanded, busy, onSelect, o
                         <Checkbox checked={selected} onChange={(e) => onSelect(id, e.target.checked)} aria-label={`تحديد: ${title}`} />
                     )}
                 </td>
-                <th scope="row" className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm break-words max-w-[150px] md:max-w-none ${STICKY_CELL_OFFSET} sticky-cell-edge ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>{title}</th>
+                <th scope="row" title={title} className={`px-3 py-2 md:py-3 text-start font-bold text-text-main text-sm max-md:truncate max-md:max-w-[150px] ${STICKY_CELL_OFFSET} sticky-cell-edge ${expanded ? "bg-[#F6F8FF]" : "bg-white group-hover:bg-surface"}`}>{title}</th>
                 <td className="px-3 py-2 md:py-3 text-sm text-text-body">
                     <span className="inline-flex items-center gap-2 flex-wrap">
                         {job.company_name}

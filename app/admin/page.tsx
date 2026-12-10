@@ -439,7 +439,7 @@ export default function AdminPage() {
                                                     aria-label={`تحديد: ${AUDIT_LABELS[row.action] ?? row.action}`}
                                                 />
                                             </td>
-                                            <td className={`px-3 py-2 md:py-3 text-text-main text-sm font-bold break-words max-w-[160px] md:max-w-none ${STICKY_CELL_OFFSET} sticky-cell-edge bg-white group-hover:bg-surface`}>
+                                            <td className={`px-3 py-2 md:py-3 text-text-main text-sm font-bold max-md:truncate max-md:max-w-[160px] ${STICKY_CELL_OFFSET} sticky-cell-edge bg-white group-hover:bg-surface`}>
                                                 {AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}
                                             </td>
                                             <td className="px-3 py-2 md:py-3 text-text-body text-xs break-words">{row.reason || "—"}</td>
