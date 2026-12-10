@@ -1,13 +1,14 @@
 'use client';
-import { motion, AnimatePresence, useDragControls } from "framer-motion";
+import { motion, AnimatePresence, useDragControls, useReducedMotion } from "framer-motion";
 import { useState, useEffect, useRef, useId } from "react";
-import { ArrowBigLeft, ArrowBigRight, FilterIcon, X } from "lucide-react";
+import { ArrowBigRight, FilterIcon, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import ActiveFilters from "./ActiveFilters";
 
 export default function FilterDrawerSidbar({ children }: { children: React.ReactNode }) {
     const [isOpen, setIsOpen] = useState(false);
     const dragControls = useDragControls();
+    const reduceMotion = useReducedMotion();
     const searchParams = useSearchParams();
     const triggerRef = useRef<HTMLButtonElement>(null);
     const sheetRef = useRef<HTMLElement>(null);
@@ -115,9 +116,7 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
 
             {/* Mobile Drawer */}
             <AnimatePresence>
-                {isOpen && (
-                    <>
-                        {/* Backdrop */}
+                {isOpen && [
                         <motion.div
                             key="backdrop"
                             initial={{ opacity: 0 }}
@@ -125,66 +124,69 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
                             exit={{ opacity: 0 }}
                             onClick={() => setIsOpen(false)}
                             className="fixed inset-0 bg-black/50 z-90 lg:hidden"
-                        />
+                        />,
 
-                        {/* Drawer */}
-                        <motion.aside
+                        // Keep the compositor-friendly entrance separate from the drag transform.
+                        <motion.div
                             key="drawer"
-                            ref={sheetRef}
-                            id={sheetId}
-                            role="dialog"
-                            aria-modal="true"
-                            aria-labelledby={titleId}
-                            drag="y"
-                            dragControls={dragControls}
-                            dragListener={false}
-                            dragConstraints={{ top: 0, bottom: 1000 }}
-                            dragElastic={{ top: 0, bottom: 0.5 }}
-                            dragMomentum={false}
-                            onDragEnd={(_, info) => {
-                                if (info.offset.y >= 72 || (info.offset.y >= 28 && info.velocity.y >= 650)) {
-                                    setIsOpen(false);
-                                }
-                            }}
-                            initial={{ y: "100%" }}
-                            animate={{ y: 0 }}
+                            initial={reduceMotion ? false : { transform: "translateY(100%)" }}
+                            animate={{ transform: "translateY(0%)" }}
                             exit={{
-                                y: "100%",
-                                transition: { type: "tween", duration: 0.2, ease: "easeIn" }
+                                transform: reduceMotion ? "translateY(0%)" : "translateY(100%)",
+                                transition: { type: "tween", duration: reduceMotion ? 0 : 0.18, ease: "easeIn" }
                             }}
-                            transition={{ type: "spring", damping: 40, stiffness: 400, mass: 0.1 }}
-                            className="fixed bottom-0 left-0 right-0 h-[75vh] z-100 rounded-t-2xl bg-white flex flex-col overflow-hidden lg:hidden"
-                            data-modal="filters-drawer"
-                            data-state="open"
+                            transition={{ type: "tween", duration: reduceMotion ? 0 : 0.25, ease: [0.22, 0.61, 0.36, 1] }}
+                            className="fixed bottom-0 left-0 right-0 h-[75vh] z-100 lg:hidden"
                         >
-                            {/* Drag Handle */}
-                            <div
-                                aria-hidden="true"
-                                onPointerDown={(e) => dragControls.start(e)}
-                                className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing touch-none select-none"
+                            <motion.aside
+                                ref={sheetRef}
+                                id={sheetId}
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby={titleId}
+                                drag="y"
+                                dragControls={dragControls}
+                                dragListener={false}
+                                dragConstraints={{ top: 0, bottom: 1000 }}
+                                dragElastic={{ top: 0, bottom: 0.5 }}
+                                dragMomentum={false}
+                                onDragEnd={(_, info) => {
+                                    if (info.offset.y >= 72 || (info.offset.y >= 28 && info.velocity.y >= 650)) {
+                                        setIsOpen(false);
+                                    }
+                                }}
+                                className="h-full rounded-t-2xl bg-white flex flex-col overflow-hidden"
+                                data-modal="filters-drawer"
+                                data-state="open"
                             >
-                                <div className="w-10 h-1 rounded-full bg-gray-300" />
-                            </div>
-
-                            <div className="flex items-center justify-between gap-3 px-5 border-b border-icon-bg">
-                                <h3 id={titleId} className="text-lg font-bold">فلترة الوظائف</h3>
-                                <button
-                                    ref={closeRef}
-                                    type="button"
-                                    aria-label="إغلاق الفلاتر"
-                                    onClick={() => setIsOpen(false)}
-                                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary"
+                                {/* Drag Handle */}
+                                <div
+                                    aria-hidden="true"
+                                    onPointerDown={(e) => dragControls.start(e)}
+                                    className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing touch-none select-none"
                                 >
-                                    <X className="size-5" aria-hidden="true" />
-                                </button>
-                            </div>
+                                    <div className="w-10 h-1 rounded-full bg-gray-300" />
+                                </div>
 
-                            <div className="overflow-y-auto overscroll-contain flex-1">
-                                {children}
-                            </div>
-                        </motion.aside>
-                    </>
-                )}
+                                <div className="flex items-center justify-between gap-3 px-5 border-b border-icon-bg">
+                                    <h3 id={titleId} className="text-lg font-bold">فلترة الوظائف</h3>
+                                    <button
+                                        ref={closeRef}
+                                        type="button"
+                                        aria-label="إغلاق الفلاتر"
+                                        onClick={() => setIsOpen(false)}
+                                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary"
+                                    >
+                                        <X className="size-5" aria-hidden="true" />
+                                    </button>
+                                </div>
+
+                                <div className="overflow-y-auto overscroll-contain flex-1">
+                                    {children}
+                                </div>
+                            </motion.aside>
+                        </motion.div>
+                ]}
             </AnimatePresence>
 
 
