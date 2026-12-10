@@ -11,6 +11,11 @@ export const revalidate = 21600; // regenerate at most every 6h
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Office lists are fetched BEFORE the job-page loop: the backend
+  // rate-limits, and fetching them after ~100 job requests meant they were
+  // always throttled and silently empty.
+  const [officeSlugs, registeredOfficeIds] = await Promise.all([getTelegramOfficeSlugs(), getRegisteredOfficeIds()]);
+
   // First page tells us the total, then fetch the rest (page 1 is reused).
   // The backend rate-limits, so pages are fetched in small sequential batches
   // instead of one big fan-out.
@@ -63,9 +68,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (jobs.length === 0) {
     throw new Error('sitemap: no jobs fetched (backend rate limit or outage)');
   }
-
-  const officeSlugs = await getTelegramOfficeSlugs();
-  const registeredOfficeIds = await getRegisteredOfficeIds();
 
   return [
     { url: `${baseUrl}/`, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
