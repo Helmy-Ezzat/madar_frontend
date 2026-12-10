@@ -90,7 +90,7 @@ const JobRow = memo(function JobRow({ job, selected, busy, onSelect, onOpen, onA
             </td>
             <td className="px-3 py-2 md:py-3">
                 <div className="flex items-center gap-2 flex-nowrap md:flex-wrap">
-                    <ActionButtons id={id} subject={title} actions={jobActions(job.approval_status)} busy={busy} onAction={onAction} />
+                    <ActionButtons id={id} subject={title} actions={jobActions(job.approval_status || "pending")} busy={busy} onAction={onAction} />
                     <DetailsButton id={id} subject={title} onOpen={onOpen} />
                 </div>
             </td>
@@ -113,7 +113,7 @@ interface ListProps {
 }
 
 export default function JobsList({ jobs, emptyMessage, selectedIds, detailsId, actingId, onSelect, onSelectAll, onOpenDetails, onCloseDetails, onAction }: ListProps) {
-    const pendingIds = jobs.filter((j) => j.approval_status === "pending").map((j) => j._id);
+    const pendingIds = jobs.filter((j) => !j.approval_status || j.approval_status === "pending").map((j) => j._id);
     const selectedPending = pendingIds.filter((id) => selectedIds.has(id)).length;
     const allChecked: boolean | "indeterminate" =
         pendingIds.length > 0 && selectedPending === pendingIds.length ? true : selectedPending > 0 ? "indeterminate" : false;
