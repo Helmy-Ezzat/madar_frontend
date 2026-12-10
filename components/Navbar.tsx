@@ -153,7 +153,7 @@ export default function Navbar() {
                     ? "sticky bg-transparent text-primary shadow-none"
                     : "sticky bg-primary-deep text-white shadow-sm"
             }`}>
-                <nav className="px-6 flex items-center justify-between md:justify-around">
+                <nav className="relative px-6 flex items-center justify-between">
                     {/* Logo */}
                     <Link
                         href="/"
@@ -164,7 +164,7 @@ export default function Navbar() {
                     </Link>
 
                     {/* Desktop essentials */}
-                    <ul className="hidden md:flex items-center gap-8">
+                    <ul className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
                         {topNavItems.map((item) => (
                             <li key={item.key}>
                                 <Link
