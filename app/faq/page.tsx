@@ -18,7 +18,7 @@ const faqs = [
         a: "أيوه، تصفح الوظايف والتقديم عليها من خلال مدار مجاني تمامًا للباحثين عن عمل.",
     },
     {
-        q: "إزاي أتقدم على وظيفة؟",
+        q: "إزاي أقدم على وظيفة؟",
         a: "افتح صفحة الوظيفة ودوس زرار التقديم، وسجل بياناتك وارفع الـ CV. طلبك بيوصل للمكتب صاحب الإعلان، وهو اللي بيراجع ويتواصل معاك.",
     },
     {
@@ -64,6 +64,7 @@ export default function FaqPage() {
                     {faqs.map((item) => (
                         <details
                             key={item.q}
+                            name="faq"
                             className="group bg-white border border-border rounded-2xl px-5 py-4 open:shadow-sm transition-shadow"
                         >
                             <summary className="flex items-center justify-between gap-4 cursor-pointer list-none text-text-main font-bold text-base md:text-lg [&::-webkit-details-marker]:hidden">
