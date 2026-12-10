@@ -24,7 +24,11 @@ export const STICKY_CELL_OFFSET = "sticky start-12 z-10";
 export const STICKY_HEADER = "sticky start-0 z-20";
 export const STICKY_HEADER_OFFSET = "sticky start-12 z-20";
 export const SELECT_COLUMN = "w-12 min-w-12 max-w-12";
-export const STICKY_BODY = "px-3 py-2 md:py-3 text-start text-sm font-bold text-text-main bg-white group-hover:bg-surface";
+const CELL_PADDING = "px-3 py-2 md:py-3";
+export const TD = `${CELL_PADDING} text-start text-sm text-text-body`;
+export const TD_META = `${CELL_PADDING} text-sm text-text-muted`;
+export const TABLE_ROW = "group align-top hover:bg-surface focus-within:bg-surface";
+export const STICKY_BODY = `${CELL_PADDING} text-start text-sm font-bold text-text-main bg-white group-hover:bg-surface group-focus-within:bg-surface`;
 
 export function StickyLabel({ children }: { children: React.ReactNode }) {
     return <span className="sticky-name block min-w-0" dir="auto">{children}</span>;
@@ -35,22 +39,31 @@ export function StickyLabel({ children }: { children: React.ReactNode }) {
  * data-scrolled, which globals.css uses to show the frozen column's edge
  * divider/shadow only after the table has been scrolled sideways.
  */
-export function TableScroll({ children }: { children: React.ReactNode }) {
+export function TableScroll({ children, label }: { children: React.ReactNode; label: string }) {
     const ref = useRef<HTMLDivElement>(null);
     const [scrolled, setScrolled] = useState(false);
+    const [overflow, setOverflow] = useState(false);
     useEffect(() => {
         const el = ref.current;
         if (!el) return;
         const onScroll = () => setScrolled(Math.abs(el.scrollLeft) > 1);
-        onScroll();
+        const onResize = () => { setOverflow(el.scrollWidth > el.clientWidth + 1); onScroll(); };
+        const resize = new ResizeObserver(onResize);
+        resize.observe(el);
+        const table = el.querySelector("table");
+        if (table) resize.observe(table);
+        onResize();
         el.addEventListener("scroll", onScroll, { passive: true });
-        return () => el.removeEventListener("scroll", onScroll);
+        return () => { resize.disconnect(); el.removeEventListener("scroll", onScroll); };
     }, []);
     return (
         <div
             ref={ref}
+            role="region"
+            aria-label={label}
+            tabIndex={overflow ? 0 : undefined}
             data-scrolled={scrolled}
-            className="table-scroll-x border border-border rounded-2xl bg-white overflow-x-auto"
+            className="table-scroll-x border border-border rounded-2xl bg-white overflow-x-auto focus-visible:outline-2 focus-visible:outline-primary"
         >
             {children}
         </div>
@@ -135,4 +148,12 @@ export function EmptyState({ children }: { children: React.ReactNode }) {
     return <p className="text-text-muted text-sm bg-white border border-border rounded-2xl p-6 text-center">{children}</p>;
 }
 
-export const formatDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("ar-EG") : "");
+const simpleDate = new Intl.DateTimeFormat("ar-EG", { dateStyle: "short" });
+const dateTime = new Intl.DateTimeFormat("ar-EG", { dateStyle: "short", timeStyle: "short" });
+const formatTableDate = (formatter: Intl.DateTimeFormat, iso?: string) => {
+    const value = iso ? Date.parse(iso) : NaN;
+    return Number.isFinite(value) ? formatter.format(value) : "—";
+};
+export const formatDate = (iso?: string) => formatTableDate(simpleDate, iso);
+export const formatDateTime = (iso?: string) => formatTableDate(dateTime, iso);
+export const formatCount = (count: number) => Number.isFinite(count) ? count.toLocaleString("ar-EG") : "—";

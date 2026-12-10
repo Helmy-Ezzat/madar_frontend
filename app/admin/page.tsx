@@ -5,7 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
 import JobsList from "./_components/JobsList";
 import OfficesList from "./_components/OfficesList";
-import { EmptyState, ListError, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, STICKY_BODY, STICKY_HEADER, StickyLabel, STICKY_HEADER_OFFSET, SELECT_COLUMN, type ActionDef, type AdminAction } from "./_components/adminShared";
+import { EmptyState, formatDateTime, ListError, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_HEADER, StickyLabel, STICKY_HEADER_OFFSET, SELECT_COLUMN, type ActionDef, type AdminAction } from "./_components/adminShared";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
@@ -539,7 +539,8 @@ export default function AdminPage() {
                                 </Button>
                             </form>
                         </Modal>
-                        <TableScroll>
+                        {filteredAdmins.length === 0 ? <EmptyState>مفيش نتايج للبحث ده.</EmptyState> : (
+                        <TableScroll label="قائمة الأدمن">
                             <table className="w-full min-w-[480px]">
                                 <caption className="sr-only">قائمة الأدمن الحاليين: الاسم والإيميل والإزالة</caption>
                                 <thead>
@@ -550,21 +551,16 @@ export default function AdminPage() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {filteredAdmins.length === 0 && (
-                                        <tr>
-                                            <td colSpan={3} className="px-3 py-6 text-center text-text-muted text-sm">مفيش نتايج للبحث ده.</td>
-                                        </tr>
-                                    )}
                                     {filteredAdmins.map((a) => (
-                                        <tr key={a._id} className="group align-top hover:bg-surface">
+                                        <tr key={a._id} className={TABLE_ROW}>
                                             <th scope="row" className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`}>
                                                 <StickyLabel>{a.displayName || "—"}</StickyLabel>
                                                 {a.firebaseUid === currentUid && (
                                                     <span className="ms-2 text-xs text-text-muted font-normal">(انت)</span>
                                                 )}
                                             </th>
-                                            <td className="px-3 py-2 md:py-3 text-xs text-text-muted text-right overflow-hidden" dir="ltr"><span className="block whitespace-nowrap" title={a.email}>{a.email}</span></td>
-                                            <td className="px-3 py-2 md:py-3">
+                                            <td className={`${TD_META} text-right overflow-hidden`} dir="ltr"><span className="block whitespace-nowrap" title={a.email}>{a.email}</span></td>
+                                            <td className={TD}>
                                                 {a.firebaseUid !== currentUid && (
                                                     <Button
                                                         variant="danger"
@@ -583,10 +579,11 @@ export default function AdminPage() {
                                 </tbody>
                             </table>
                         </TableScroll>
+                        )}
                     </div>
                 ) : section === "audit" ? (
                     audit.length === 0 ? (
-                        <p className="text-text-muted text-sm bg-white border border-border rounded-2xl p-6 text-center">مفيش حاجة في السجل لسه.</p>
+                        <EmptyState>مفيش حاجة في السجل لسه.</EmptyState>
                     ) : (
                         <>
                         <div className="flex items-center gap-3">
@@ -608,7 +605,7 @@ export default function AdminPage() {
                                 </Button>
                             )}
                         </div>
-                        <TableScroll>
+                        <TableScroll label="سجل إجراءات الإدارة">
                             <table className="w-full min-w-[640px]">
                                 <caption className="sr-only">سجل إجراءات الإدارة: الإجراء والهدف والسبب والإدمن والتاريخ والحذف</caption>
                                 <thead>
@@ -624,7 +621,7 @@ export default function AdminPage() {
                                 </thead>
                                 <tbody>
                                     {audit.map((row) => (
-                                        <tr key={row._id} className="group align-top hover:bg-surface">
+                                        <tr key={row._id} className={TABLE_ROW}>
                                             <td className={`px-3 py-2 md:py-3 ${SELECT_COLUMN} ${STICKY_CELL} bg-white group-hover:bg-surface`}>
                                                 <Checkbox
                                                     checked={selectedAuditIds.has(row._id)}
@@ -636,10 +633,10 @@ export default function AdminPage() {
                                                 <StickyLabel>{AUDIT_LABELS[row.action] ?? row.action}{row.targetLabel ? ` · ${row.targetLabel}` : ""}</StickyLabel>
                                             </th>
                                             <td className="px-3 py-2 md:py-3 text-text-body text-xs break-words">{row.reason || "—"}</td>
-                                            <td className="px-3 py-2 md:py-3 text-text-muted text-xs whitespace-nowrap text-right" dir="ltr">
-                                                {row.adminEmail} · {new Date(row.createdAt).toLocaleString("ar-EG")}
+                                            <td className={`${TD_META} whitespace-nowrap text-right`} dir="ltr">
+                                                <bdi dir="ltr">{row.adminEmail || "—"}</bdi> · <bdi>{formatDateTime(row.createdAt)}</bdi>
                                             </td>
-                                            <td className="px-3 py-2 md:py-3">
+                                            <td className={TD}>
                                                 <Button
                                                     variant="danger"
                                                     disabled={deletingAuditId === row._id}

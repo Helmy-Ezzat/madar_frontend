@@ -5,7 +5,7 @@ import Modal from "@/components/Modal";
 import VerifiedTick from "@/components/VerifiedTick";
 import Checkbox from "@/components/Checkbox";
 import type { AdminJob } from "@/services/officeDashboardService";
-import { ActionButtons, FOCUS_RING, StatusBadge, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, STICKY_BODY, STICKY_HEADER, StickyLabel, STICKY_HEADER_OFFSET, SELECT_COLUMN, formatDate, jobActions, type ActionDef } from "./adminShared";
+import { ActionButtons, EmptyState, FOCUS_RING, StatusBadge, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_HEADER, StickyLabel, STICKY_HEADER_OFFSET, SELECT_COLUMN, formatDate, jobActions, type ActionDef } from "./adminShared";
 
 interface RowProps {
     job: AdminJob;
@@ -64,31 +64,31 @@ const JobRow = memo(function JobRow({ job, selected, busy, onSelect, onOpen, onA
     const title = jobTitle(job);
     const pending = job.approval_status === "pending";
     return (
-        <tr className="group align-top hover:bg-surface">
+        <tr className={TABLE_ROW}>
             <td className={`px-3 py-2 md:py-3 ${SELECT_COLUMN} ${STICKY_CELL} bg-white group-hover:bg-surface`}>
                 {pending && (
                     <Checkbox checked={selected} onChange={(e) => onSelect(id, e.target.checked)} aria-label={`تحديد: ${title}`} />
                 )}
             </td>
             <th scope="row" title={title} className={`${STICKY_BODY} ${STICKY_CELL_OFFSET} sticky-cell-edge`}><StickyLabel>{title}</StickyLabel></th>
-            <td className="px-3 py-2 md:py-3 text-sm text-text-body">
+            <td className={TD}>
                 <span className="inline-flex items-center gap-2 flex-nowrap md:flex-wrap whitespace-nowrap">
                     {job.company_name}
                     {job.office_verified === true && <VerifiedTick />}
                 </span>
                 {job.license_number && <span className="block text-text-muted text-xs">ترخيص {job.license_number}</span>}
             </td>
-            <td className="px-3 py-2 md:py-3 text-sm text-text-body">{job.job_info?.location}</td>
-            <td className="px-3 py-2 md:py-3 text-sm text-text-body whitespace-nowrap">{job.job_info?.salary}</td>
-            <td className="px-3 py-2 md:py-3 text-xs text-text-muted">{sourceLabel(job)}</td>
-            <td className="px-3 py-2 md:py-3 text-xs text-text-muted whitespace-nowrap">{dateOf(job)}</td>
-            <td className="px-3 py-2 md:py-3">
+            <td className={TD}>{job.job_info?.location || "—"}</td>
+            <td className={`${TD} whitespace-nowrap`}><bdi>{job.job_info?.salary || "—"}</bdi></td>
+            <td className={TD_META}>{sourceLabel(job)}</td>
+            <td className={`${TD_META} whitespace-nowrap`}>{dateOf(job)}</td>
+            <td className={TD}>
                 <div className="flex flex-col gap-1">
                     <StatusBadge status={job.approval_status} job />
                     {showReason(job) && <span className="text-red-500 text-xs">السبب: {job.approval_reason}</span>}
                 </div>
             </td>
-            <td className="px-3 py-2 md:py-3">
+            <td className={TD}>
                 <div className="flex items-center gap-2 flex-nowrap md:flex-wrap">
                     <ActionButtons id={id} subject={title} actions={jobActions(job.approval_status || "pending")} busy={busy} onAction={onAction} />
                     <DetailsButton id={id} subject={title} onOpen={onOpen} />
@@ -126,8 +126,9 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, detailsId, a
         onAction,
     });
     const openJob = jobs.find((j) => j._id === detailsId) ?? null;
+    if (jobs.length === 0) return <EmptyState>{emptyMessage}</EmptyState>;
     return (
-        <TableScroll>
+        <TableScroll label="جدول الوظائف">
                 <table className="w-full min-w-[960px]">
                     <caption className="sr-only">جدول الوظائف: المسمى والشركة والمدينة والراتب والمصدر والتاريخ والحالة والإجراءات</caption>
                     <thead>
@@ -152,11 +153,6 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, detailsId, a
                         </tr>
                     </thead>
                     <tbody>
-                        {jobs.length === 0 && (
-                            <tr>
-                                <td colSpan={9} className="px-3 py-8 text-center text-text-muted text-sm">{emptyMessage}</td>
-                            </tr>
-                        )}
                         {jobs.map((job) => (
                             <JobRow key={job._id} {...rowProps(job)} />
                         ))}
