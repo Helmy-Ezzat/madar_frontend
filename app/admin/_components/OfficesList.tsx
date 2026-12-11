@@ -46,6 +46,7 @@ const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) 
 
 
 interface ListProps {
+    inFrame?: boolean;
     offices: AdminOffice[];
     actingId: string | null;
     onAction: (id: string, def: ActionDef) => void;
@@ -53,9 +54,9 @@ interface ListProps {
 
 const EMPTY = <span className="text-text-muted">—</span>;
 
-export default function OfficesList({ offices, actingId, onAction }: ListProps) {
+export default function OfficesList({ inFrame, offices, actingId, onAction }: ListProps) {
     return (
-        <TableScroll label="المكاتب المسجلة">
+        <TableScroll inFrame={inFrame} label="المكاتب المسجلة">
                 <table className="w-full min-w-[774px] table-fixed md:min-w-[820px]">
                     <caption className="sr-only">جدول المكاتب: الاسم والبريد والترخيص والمسؤول وتاريخ التسجيل والحالة والإجراءات</caption>
                     <thead>

@@ -40,7 +40,7 @@ export function StickyLabel({ children }: { children: React.ReactNode }) {
  * data-scrolled, which globals.css uses to show the frozen column's edge
  * divider/shadow only after the table has been scrolled sideways.
  */
-export function TableScroll({ children, label }: { children: React.ReactNode; label: string }) {
+export function TableScroll({ children, label, inFrame = false }: { children: React.ReactNode; label: string; inFrame?: boolean }) {
     const ref = useRef<HTMLDivElement>(null);
     const [scrolled, setScrolled] = useState(false);
     const [overflow, setOverflow] = useState(false);
@@ -64,7 +64,7 @@ export function TableScroll({ children, label }: { children: React.ReactNode; la
             aria-label={label}
             tabIndex={overflow ? 0 : undefined}
             data-scrolled={scrolled}
-            className="table-scroll-x border border-border rounded-2xl bg-white overflow-x-auto focus-visible:outline-2 focus-visible:outline-primary"
+            className={`table-scroll-x bg-white overflow-x-auto focus-visible:outline-2 focus-visible:outline-primary ${inFrame ? "rounded-b-2xl" : "border border-border rounded-2xl"}`}
         >
             {children}
         </div>

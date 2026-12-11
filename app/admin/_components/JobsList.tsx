@@ -101,6 +101,7 @@ const JobRow = memo(function JobRow({ job, selected, busy, onSelect, onOpen, onA
 
 
 interface ListProps {
+    inFrame?: boolean;
     jobs: AdminJob[];
     emptyMessage: string;
     selectedIds: ReadonlySet<string>;
@@ -113,7 +114,7 @@ interface ListProps {
     onAction: (id: string, def: ActionDef) => void;
 }
 
-export default function JobsList({ jobs, emptyMessage, selectedIds, detailsId, actingId, onSelect, onSelectAll, onOpenDetails, onCloseDetails, onAction }: ListProps) {
+export default function JobsList({ inFrame, jobs, emptyMessage, selectedIds, detailsId, actingId, onSelect, onSelectAll, onOpenDetails, onCloseDetails, onAction }: ListProps) {
     const pendingIds = jobs.filter((j) => !j.approval_status || j.approval_status === "pending").map((j) => j._id);
     const selectedPending = pendingIds.filter((id) => selectedIds.has(id)).length;
     const allChecked: boolean | "indeterminate" =
@@ -129,7 +130,7 @@ export default function JobsList({ jobs, emptyMessage, selectedIds, detailsId, a
     const openJob = jobs.find((j) => j._id === detailsId) ?? null;
     if (jobs.length === 0) return <EmptyState>{emptyMessage}</EmptyState>;
     return (
-        <TableScroll label="جدول الوظائف">
+        <TableScroll inFrame={inFrame} label="جدول الوظائف">
                 <table className="w-full min-w-[960px]">
                     <caption className="sr-only">جدول الوظائف: المسمى والشركة والمدينة والراتب والمصدر والتاريخ والحالة والإجراءات</caption>
                     <thead>
