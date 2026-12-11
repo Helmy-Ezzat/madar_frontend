@@ -16,7 +16,7 @@ async function authedFetch(path: string, options: RequestInit = {}) {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       Authorization: `Bearer ${token}`,
       ...(options.headers ?? {}),
     },
@@ -58,8 +58,27 @@ export const getOfficeJobApplicants = (jobId: string) =>
   authedFetch(`/jobs/mine/${jobId}/applicants`);
 
 // Seeker application
-export const applyToJob = (jobId: string, payload: { name: string; phone: string; whatsappContactDeclared: true; note?: string }) =>
-  authedFetch(`/jobs/${jobId}/apply`, { method: "POST", body: JSON.stringify(payload) });
+export const APPLICATION_CV_MAX_BYTES = 2 * 1024 * 1024;
+
+export const applyToJob = (jobId: string, payload: { name: string; phone: string; whatsappContactDeclared: true; note?: string; cv: File }) => {
+  const form = new FormData();
+  form.set("name", payload.name);
+  form.set("phone", payload.phone);
+  form.set("whatsappContactDeclared", "true");
+  if (payload.note) form.set("note", payload.note);
+  form.set("cv", payload.cv);
+  return authedFetch(`/jobs/${jobId}/apply`, { method: "POST", body: form });
+};
+
+export const downloadOfficeApplicationCv = async (jobId: string, applicationId: string) => {
+  const token = await getIdToken();
+  const res = await fetch(`${API_BASE_URL}/jobs/mine/${encodeURIComponent(jobId)}/applicants/${encodeURIComponent(applicationId)}/cv`, {
+    cache: "no-store",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error("معرفناش ننزّل السيرة الذاتية. حاول تاني.");
+  return res.blob();
+};
 
 export const getAppliedState = (jobId: string) =>
   authedFetch(`/jobs/${jobId}/applied`);
