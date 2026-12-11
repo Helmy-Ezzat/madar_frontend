@@ -234,7 +234,7 @@ export const closeOfficeJob = (id: string, closed: boolean = true) =>
 // In-site notifications (bell)
 export interface UserNotificationItem {
   _id: string;
-  type: "job_approved" | "job_rejected" | "job_suspended" | "admin_granted" | "admin_removed" | "office_approved" | "office_rejected" | "office_suspended" | "office_reactivated";
+  type: "job_approved" | "job_rejected" | "job_suspended" | "admin_granted" | "admin_removed" | "office_approved" | "office_rejected" | "office_suspended" | "office_reactivated" | "new_application";
   jobId: string; // '' for account-level notifications (admin_granted/admin_removed)
   jobTitle: string;
   reason: string;

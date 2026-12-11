@@ -6,10 +6,11 @@ import StatusBadge from "@/components/StatusBadge";
 import DropdownMenu, { type DropdownItem } from "@/components/DropdownMenu";
 import Modal from "@/components/Modal";
 import { TableScroll, TH, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_CELL, STICKY_HEADER, StickyLabel } from "@/components/TableScroll";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import OfficeProfileEditor from "./_components/OfficeProfileEditor";
 import DashboardJobsSkeleton from "./_components/DashboardJobsSkeleton";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
@@ -28,6 +29,22 @@ import {
 } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
 import { Building2, CircleStop, Loader2, LogIn, Pencil, Plus, RotateCcw, Trash2, Users } from "lucide-react";
+
+function ApplicantsFromNotice({ jobs, ready, onOpen }: { jobs: Job[]; ready: boolean; onOpen: (id: string, refresh?: boolean) => void }) {
+    const params = useSearchParams();
+    const id = params.get("applicants");
+    const handled = useRef<string | null>(null);
+    useEffect(() => {
+        if (!id) { handled.current = null; return; }
+        if (!ready || handled.current === id) return;
+        handled.current = id;
+        if (/^[0-9a-f]{24}$/i.test(id) && jobs.some((job) => job._id === id)) onOpen(id, true);
+        const current = new URL(window.location.href);
+        current.searchParams.delete("applicants");
+        window.history.replaceState(window.history.state, "", current);
+    }, [id, jobs, onOpen, ready]);
+    return null;
+}
 
 interface Applicant {
     _id: string;
@@ -316,9 +333,9 @@ export default function OfficeDashboardPage() {
         }
     };
 
-    const openJobApplicants = async (jobId: string) => {
+    const openJobApplicants = async (jobId: string, refresh = false) => {
         setOpenApplicants(jobId);
-        if (applicants[jobId] === undefined || applicants[jobId] === "error") {
+        if (refresh || applicants[jobId] === undefined || applicants[jobId] === "error") {
             setApplicants((prev) => ({ ...prev, [jobId]: "loading" }));
             try {
                 const res = await getOfficeJobApplicants(jobId);
@@ -331,6 +348,7 @@ export default function OfficeDashboardPage() {
 
     return (
         <main className="bg-background min-h-screen py-10 px-4">
+            <Suspense fallback={null}><ApplicantsFromNotice jobs={jobs} ready={jobsLoaded} onOpen={openJobApplicants} /></Suspense>
             <div className="max-w-3xl mx-auto flex flex-col gap-8">
                 <OfficeProfileHeader
                     name={dbUser?.officeName?.trim() || "لوحة المكتب"}
