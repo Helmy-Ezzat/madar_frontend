@@ -102,7 +102,7 @@ export default function AdminPage() {
     const [detailsId, setDetailsId] = useState<string | null>(null);
     const [audit, setAudit] = useState<AdminAuditRow[]>([]);
     const [acting, setActing] = useState<string | null>(null);
-    const [confirm, setConfirm] = useState<{ id: string; action: "reject" | "suspend" | "delete" } | null>(null);
+    const [confirm, setConfirm] = useState<{ id: string; action: "reject" | "suspend" | "delete"; reviewToken?: string } | null>(null);
     const [confirmAuditId, setConfirmAuditId] = useState<string | null>(null);
     const [deletingAuditId, setDeletingAuditId] = useState<string | null>(null);
     const [selectedAudit, setSelectedAudit] = useState<string[]>([]);
@@ -251,7 +251,7 @@ export default function AdminPage() {
         }
     };
 
-    const act = useCallback(async (id: string, action: AdminAction, reason?: string) => {
+    const act = useCallback(async (id: string, action: AdminAction, reason?: string, reviewToken?: string) => {
         setActing(id);
         try {
             if (section === "offices") {
@@ -276,11 +276,11 @@ export default function AdminPage() {
                 }
             } else {
                 if (action === "approve") {
-                    await adminApproveJob(id);
-                    showToast("الوظيفة اتنشرت");
+                    await adminApproveJob(id, reviewToken);
+                    showToast(reviewToken ? "التعديل اتعتمد" : "الوظيفة اتنشرت");
                 } else if (action === "reject") {
-                    await adminRejectJob(id, reason);
-                    showToast("الوظيفة اترفضت");
+                    await adminRejectJob(id, reason, reviewToken);
+                    showToast(reviewToken ? "التعديل اترفض" : "الوظيفة اترفضت");
                 } else if (action === "suspend") {
                     await adminSuspendJob(id, reason);
                     showToast("الوظيفة اتوقفت");
@@ -301,9 +301,9 @@ export default function AdminPage() {
         }
     }, [section, load, refreshCounts, showToast]);
 
-    const handleAction = useCallback((id: string, def: ActionDef) => {
-        if (def.mode === "confirm") setConfirm({ id, action: def.action as "reject" | "suspend" | "delete" });
-        else act(id, def.action);
+    const handleAction = useCallback((id: string, def: ActionDef, reviewToken?: string) => {
+        if (def.mode === "confirm") setConfirm({ id, action: def.action as "reject" | "suspend" | "delete", reviewToken });
+        else act(id, def.action, undefined, reviewToken);
     }, [act]);
 
     const toggleSelect = useCallback((id: string, checked: boolean) => {
@@ -314,7 +314,7 @@ export default function AdminPage() {
     const closeDetails = useCallback(() => setDetailsId(null), []);
 
     const selectAllPending = useCallback((checked: boolean) => {
-        const ids = jobs.filter((j) => j.approval_status === "pending").map((j) => j._id);
+        const ids = jobs.filter((j) => !j.review_revision && (!j.approval_status || j.approval_status === "pending")).map((j) => j._id);
         setSelected((prev) => (checked ? [...new Set([...prev, ...ids])] : prev.filter((x) => !ids.includes(x))));
     }, [jobs]);
 
@@ -758,12 +758,14 @@ export default function AdminPage() {
                           ? section === "offices"
                               ? "متأكد إنك عايز توقف المكتب؟ مش هيقدر ينزل وظايف لحد ما يتفعل تاني."
                               : "متأكد إنك عايز توقف الوظيفة؟ هتختفي من الموقع لحد ما ترجعها."
-                          : "متأكد إنك عايز ترفض؟ مفيش تراجع بعدها."
+                          : confirm?.reviewToken
+                            ? "ترفض التعديل؟ النسخة المنشورة مش هتتغير."
+                            : "متأكد إنك عايز ترفض؟ مفيش تراجع بعدها."
                 }
                 confirmLabel={confirm?.action === "delete" ? "حذف" : confirm?.action === "suspend" ? "إيقاف" : "رفض"}
                 reasonLabel={confirm && (confirm.action === "reject" || confirm.action === "suspend") ? "السبب (اختياري، هيظهر للمكتب)" : undefined}
                 onConfirm={(reason) => {
-                    if (confirm) act(confirm.id, confirm.action, reason);
+                    if (confirm) act(confirm.id, confirm.action, reason, confirm.reviewToken);
                     setConfirm(null);
                 }}
                 onCancel={() => setConfirm(null)}

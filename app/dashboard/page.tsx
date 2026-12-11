@@ -258,8 +258,8 @@ export default function OfficeDashboardPage() {
 
     const closeJob = async (jobId: string) => {
         try {
-            await closeOfficeJob(jobId, true);
-            setJobs((prev) => prev.map((j) => (j._id === jobId ? { ...j, approval_status: "closed" } : j)));
+            const res = await closeOfficeJob(jobId, true);
+            setJobs((prev) => prev.map((j) => j._id === jobId ? res.data : j));
             showToast("اتقفل التقديم على الوظيفة");
         } catch (err) {
             showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
@@ -269,8 +269,8 @@ export default function OfficeDashboardPage() {
     // Reopen and edit both send the posting back through admin review.
     const reopenJob = async (jobId: string) => {
         try {
-            await closeOfficeJob(jobId, false);
-            setJobs((prev) => prev.map((j) => (j._id === jobId ? { ...j, approval_status: "pending" } : j)));
+            const res = await closeOfficeJob(jobId, false);
+            setJobs((prev) => prev.map((j) => j._id === jobId ? res.data : j));
             showToast("الوظيفة رجعت للمراجعة وهتتنشر بعد موافقة الإدارة");
         } catch (err) {
             showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
@@ -280,11 +280,12 @@ export default function OfficeDashboardPage() {
     const startEdit = (job: Job) => {
         setEditErrors({});
         setEditingJobId(job._id);
-        setEditTitle(job.job_info?.job_titles?.[0] ?? "");
-        setEditLocation(job.job_info?.location ?? "");
-        setEditSalary(job.job_info?.salary ?? "");
-        setEditExperience(job.job_info?.experience ?? "");
-        setEditSummary(job.job_info?.summary ?? "");
+        const info = job.office_revision?.info ?? job.job_info;
+        setEditTitle(info?.job_titles?.[0] ?? "");
+        setEditLocation(info?.location ?? "");
+        setEditSalary(info?.salary ?? "");
+        setEditExperience(info?.experience ?? "");
+        setEditSummary(info?.summary ?? "");
     };
 
     const submitEdit = async (e: React.FormEvent) => {
@@ -298,35 +299,16 @@ export default function OfficeDashboardPage() {
         setEditErrors({});
         setSavingEdit(true);
         try {
-            await updateOfficeJob(editingJobId, {
+            const res = await updateOfficeJob(editingJobId, {
                 title: editTitle,
                 location: editLocation,
                 summary: editSummary,
                 salary: editSalary || undefined,
                 experience: editExperience || undefined,
             });
-            setJobs((prev) =>
-                prev.map((j) =>
-                    j._id === editingJobId
-                        ? {
-                              ...j,
-                              approval_status: "pending",
-                              job_info: j.job_info
-                                  ? {
-                                        ...j.job_info,
-                                        job_titles: [editTitle],
-                                        location: editLocation,
-                                        salary: editSalary || j.job_info.salary,
-                                        experience: editExperience || j.job_info.experience,
-                                        summary: editSummary,
-                                    }
-                                  : j.job_info,
-                          }
-                        : j
-                )
-            );
+            setJobs((prev) => prev.map((j) => j._id === editingJobId ? res.data : j));
             setEditingJobId(null);
-            showToast("التعديل اتبعت للمراجعة وهيظهر بعد موافقة الإدارة");
+            showToast(res.data?.office_revision?.state === "draft" ? "التعديل اتحفظ كمسودة" : "التعديل اتبعت للمراجعة وهيظهر بعد موافقة الإدارة");
         } catch (err) {
             showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
         } finally {
@@ -419,6 +401,7 @@ export default function OfficeDashboardPage() {
                                                 </th>
                                                 <td className={TD}>
                                                     <StatusBadge status={status} job />
+                                                    {job.office_revision && <span className="mt-1 block text-[11px] text-text-muted">{job.office_revision.state === "review" ? "تعديل تحت المراجعة" : "مسودة تعديل"}</span>}
                                                 </td>
                                                 <td className={TD}>
                                                     <button type="button" onClick={() => openJobApplicants(job._id)} aria-haspopup="dialog" aria-label={`المتقدمين: ${title}`}
@@ -483,6 +466,7 @@ export default function OfficeDashboardPage() {
                             ))}
                         </dl>
                         {detailsJob.job_info?.summary && <div><h3 className="mb-1 font-bold text-text-main">تفاصيل الوظيفة</h3><p className="whitespace-pre-wrap" dir="auto">{displayDigits(detailsJob.job_info.summary)}</p></div>}
+                        {detailsJob.office_revision_rejection && <p className="text-sm text-red-700">التعديل اترفض. السبب: {detailsJob.office_revision_rejection}</p>}
                         {["rejected", "suspended"].includes(detailsJob.approval_status || "") && (detailsJob as { approval_reason?: string }).approval_reason && (
                             <p className="text-red-700">السبب: {displayDigits((detailsJob as Job & { approval_reason?: string }).approval_reason || "")}</p>
                         )}
@@ -543,7 +527,7 @@ export default function OfficeDashboardPage() {
             </Modal>
             <ConfirmDialog
                 open={confirmCloseJob !== null}
-                title="إنهاء التقديم على الوظيفة دي؟ هتفضل ظاهرة عندك هنا بحالة انتهى التقديم ومحدش هيقدر يقدم عليها تاني."
+                title="إنهاء التقديم على الوظيفة دي؟ هتتشال من الفرص المفتوحة، وتفضل في سجل اللي حفظها أو قدّم عليها."
                 confirmLabel="إنهاء التقديم"
                 onConfirm={() => {
                     if (confirmCloseJob) closeJob(confirmCloseJob);

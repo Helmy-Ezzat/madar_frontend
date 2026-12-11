@@ -108,6 +108,7 @@ export default function SavedJobsPage() {
             </div>
             <Link href={`/jobs/${job._id}`} className="flex flex-col gap-2.5">
               <div className="pe-12">
+                {job.approval_status === "closed" && <span className="mb-2 inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">انتهى التقديم</span>}
                 <JobCardTitle
                   titles={
                     job.job_info.job_titles?.map((title: string | { text: string }) =>
