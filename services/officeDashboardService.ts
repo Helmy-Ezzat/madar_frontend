@@ -114,6 +114,7 @@ export interface AdminSeeker {
     displayName: string;
     email: string;
     createdAt?: string;
+    registrationMethod?: "google" | "password" | "unknown";
 }
 
 export const adminListSeekers = (query: string, page: number, signal: AbortSignal): Promise<{ data: AdminSeeker[]; meta: AdminPageMeta }> => {
