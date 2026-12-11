@@ -365,65 +365,77 @@ export default function OfficeDashboardPage() {
                     ) : (
                         jobs.map((job) => (
                             <article key={job._id} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-3">
-                                <div className="flex items-start justify-between gap-3">
-                                    <div className="flex flex-col gap-1">
-                                        <p className="font-bold text-text-main flex items-center gap-2 flex-wrap">
-                                            {job.job_info?.job_titles?.[0]}
-                                            <StatusBadge
-                                                status={job.approval_status || "pending"}
-                                                plain
-                                                job
-                                                label={job.approval_status === "suspended" ? "موقوفة من الإدارة" : undefined}
-                                            />
-                                        </p>
-                                        <p className="text-text-muted text-xs flex items-center gap-1">
-                                            <MapPin className="w-3.5 h-3.5" />
-                                            {job.job_info?.location} · {displayDigits(job.job_info?.salary)}
-                                        </p>
-                                        {(job.approval_status === "rejected" || job.approval_status === "suspended") && (job as { approval_reason?: string }).approval_reason && (
-                                            <p className="text-red-500 text-xs">السبب: {(job as { approval_reason?: string }).approval_reason}</p>
+                                <div className="min-w-0 space-y-2">
+                                    <h3 className="text-start font-bold text-text-main [overflow-wrap:anywhere]"><bdi>{job.job_info?.job_titles?.[0]}</bdi></h3>
+                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-text-muted">
+                                        <StatusBadge
+                                            status={job.approval_status || "pending"}
+                                            plain
+                                            job
+                                            label={job.approval_status === "suspended" ? "موقوفة من الإدارة" : undefined}
+                                        />
+                                        {job.job_info?.location && (
+                                            <span className="inline-flex min-w-0 items-center gap-1 [overflow-wrap:anywhere]">
+                                                <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
+                                                <bdi>{job.job_info.location}</bdi>
+                                            </span>
                                         )}
+                                        {job.job_info?.salary && <span className="min-w-0 [overflow-wrap:anywhere]"><bdi>{displayDigits(job.job_info.salary)}</bdi></span>}
                                     </div>
-                                    <div className="flex flex-wrap items-center gap-1">
-                                        {["approved", "closed", "pending", null, undefined, ""].includes(job.approval_status ?? null) && (
-                                            <button
-                                                type="button"
-                                                onClick={() => (editingJobId === job._id ? setEditingJobId(null) : startEdit(job))}
-                                                className="inline-flex items-center gap-1.5 text-primary hover:bg-primary/5 text-xs font-bold px-3 py-2 rounded-lg transition"
-                                            >
-                                                {editingJobId !== job._id && <Pencil aria-hidden="true" className="size-4 shrink-0" />}
-                                                {editingJobId === job._id ? "إلغاء" : "تعديل"}
-                                            </button>
-                                        )}
-                                        {job.approval_status === "approved" && (
-                                            <button
-                                                type="button"
-                                                onClick={() => setConfirmCloseJob(job._id)}
-                                                className="inline-flex items-center gap-1.5 text-amber-600 hover:bg-amber-50 text-xs font-bold px-3 py-2 rounded-lg transition"
-                                            >
-                                                <CircleStop aria-hidden="true" className="size-4 shrink-0" />
-                                                إنهاء التقديم
-                                            </button>
-                                        )}
-                                        {job.approval_status === "closed" && (
-                                            <button
-                                                type="button"
-                                                onClick={() => setConfirmReopenJob(job._id)}
-                                                className="inline-flex items-center gap-1.5 text-green-600 hover:bg-green-50 text-xs font-bold px-3 py-2 rounded-lg transition"
-                                            >
-                                                <RotateCcw aria-hidden="true" className="size-4 shrink-0" />
-                                                إعادة فتح التقديم
-                                            </button>
-                                        )}
+                                    {(job.approval_status === "rejected" || job.approval_status === "suspended") && (job as { approval_reason?: string }).approval_reason && (
+                                        <p className="text-xs text-red-700 [overflow-wrap:anywhere]">السبب: {(job as { approval_reason?: string }).approval_reason}</p>
+                                    )}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-border-light pt-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleApplicants(job._id)}
+                                        aria-expanded={openApplicants === job._id}
+                                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-primary hover:bg-primary/5 transition focus-visible:outline-2 focus-visible:outline-offset-2"
+                                    >
+                                        <Users aria-hidden="true" className="size-4 shrink-0" />
+                                        المتقدمين
+                                        <ChevronDown aria-hidden="true" className={`size-3.5 shrink-0 transition-transform ${openApplicants === job._id ? "rotate-180" : ""}`} />
+                                    </button>
+                                    {["approved", "closed", "pending", null, undefined, ""].includes(job.approval_status ?? null) && (
                                         <button
                                             type="button"
-                                            onClick={() => setConfirmDeleteJob(job._id)}
-                                            className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition"
-                                            aria-label="مسح الوظيفة"
+                                            onClick={() => (editingJobId === job._id ? setEditingJobId(null) : startEdit(job))}
+                                            className="inline-flex items-center gap-1.5 text-primary hover:bg-primary/5 min-h-11 text-xs font-bold px-2.5 rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2"
                                         >
-                                            <Trash2 className="w-4 h-4" />
+                                            {editingJobId !== job._id && <Pencil aria-hidden="true" className="size-4 shrink-0" />}
+                                            {editingJobId === job._id ? "إلغاء" : "تعديل"}
                                         </button>
-                                    </div>
+                                    )}
+                                    {job.approval_status === "approved" && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setConfirmCloseJob(job._id)}
+                                            className="inline-flex items-center gap-1.5 text-amber-800 hover:bg-amber-50 min-h-11 text-xs font-bold px-2.5 rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2"
+                                        >
+                                            <CircleStop aria-hidden="true" className="size-4 shrink-0" />
+                                            إنهاء التقديم
+                                        </button>
+                                    )}
+                                    {job.approval_status === "closed" && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setConfirmReopenJob(job._id)}
+                                            className="inline-flex items-center gap-1.5 text-green-700 hover:bg-green-50 min-h-11 text-xs font-bold px-2.5 rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2"
+                                        >
+                                            <RotateCcw aria-hidden="true" className="size-4 shrink-0" />
+                                            إعادة فتح التقديم
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteJob(job._id)}
+                                        className="ms-auto inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-red-700 hover:bg-red-50 transition focus-visible:outline-2 focus-visible:outline-offset-2"
+                                        aria-label="حذف الوظيفة"
+                                    >
+                                        <Trash2 aria-hidden="true" className="size-4 shrink-0" />
+                                        حذف
+                                    </button>
                                 </div>
                                 {editingJobId === job._id && (
                                     <form noValidate onSubmit={submitEdit} className="border-t border-border-light pt-3 flex flex-col gap-3">
@@ -452,15 +464,6 @@ export default function OfficeDashboardPage() {
                                         </Button>
                                     </form>
                                 )}
-                                <button
-                                    type="button"
-                                    onClick={() => toggleApplicants(job._id)}
-                                    className="flex items-center gap-2 text-primary text-sm font-bold w-fit"
-                                >
-                                    <Users className="w-4 h-4" />
-                                    المتقدمين
-                                    <ChevronDown className={`w-4 h-4 transition-transform ${openApplicants === job._id ? "rotate-180" : ""}`} />
-                                </button>
                                 {openApplicants === job._id && (
                                     <div className="border-t border-border-light pt-3 flex flex-col gap-2">
                                         {(applicants[job._id] ?? []).length === 0 ? (
