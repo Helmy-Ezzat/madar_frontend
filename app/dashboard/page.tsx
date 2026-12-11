@@ -3,8 +3,9 @@
 import { displayDigits } from "@/lib/display-digits";
 import Button from "@/components/Button";
 import StatusBadge from "@/components/StatusBadge";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import DashboardJobsSkeleton from "./_components/DashboardJobsSkeleton";
+import { TableScroll } from "../admin/_components/adminShared";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
@@ -22,7 +23,7 @@ import {
     upgradeToOffice,
 } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
-import { Building2, ChevronDown, CircleStop, Loader2, LogIn, MapPin, Pencil, Plus, RotateCcw, Trash2, Users } from "lucide-react";
+import { Building2, ChevronDown, CircleStop, Loader2, LogIn, Pencil, Plus, RotateCcw, Trash2, Users } from "lucide-react";
 
 interface Applicant {
     _id: string;
@@ -45,6 +46,7 @@ export default function OfficeDashboardPage() {
     const [salary, setSalary] = useState("");
     const [experience, setExperience] = useState("");
     const [summary, setSummary] = useState("");
+    const [expandedJobId, setExpandedJobId] = useState<string | null>(null);
     const [openApplicants, setOpenApplicants] = useState<string | null>(null);
     const [upOfficeName, setUpOfficeName] = useState("");
     const [upLicense, setUpLicense] = useState("");
@@ -307,6 +309,129 @@ export default function OfficeDashboardPage() {
         }
     };
 
+    const statusFor = (job: Job) => (
+        <StatusBadge status={job.approval_status || "pending"} plain job label={job.approval_status === "suspended" ? "موقوفة من الإدارة" : undefined} />
+    );
+    const locationFor = (job: Job) => job.job_info?.location || "غير محدد";
+    const payFor = (job: Job) => displayDigits(job.job_info?.salary) || "غير محدد";
+    const toggleRow = (jobId: string) => {
+        if (expandedJobId === jobId) {
+            setExpandedJobId(null);
+            if (openApplicants === jobId) setOpenApplicants(null);
+        } else {
+            setExpandedJobId(jobId);
+        }
+    };
+    const applicantButton = (job: Job, layout: "mobile" | "desktop") => (
+        <button
+            type="button"
+            aria-expanded={openApplicants === job._id}
+            onClick={() => {
+                if (layout === "mobile") setExpandedJobId(job._id);
+                void toggleApplicants(job._id);
+            }}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+            <Users aria-hidden="true" className="size-4 shrink-0" />
+            المتقدمين
+        </button>
+    );
+    const management = (job: Job) => (
+        <div className="grid grid-cols-2 gap-1.5">
+            {["approved", "closed", "pending", null, undefined, ""].includes(job.approval_status ?? null) && (
+                <button
+                    type="button"
+                    onClick={() => (editingJobId === job._id ? setEditingJobId(null) : startEdit(job))}
+                    className="col-start-1 row-start-1 flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-border px-2 py-1.5 text-center text-xs font-bold text-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                    {editingJobId !== job._id && <Pencil aria-hidden="true" className="size-4 shrink-0" />}
+                    {editingJobId === job._id ? "إلغاء" : "تعديل"}
+                </button>
+            )}
+            <button
+                type="button"
+                onClick={() => setConfirmDeleteJob(job._id)}
+                className="col-start-2 row-start-1 flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-red-200 px-2 py-1.5 text-center text-xs font-bold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2"
+                aria-label="حذف الوظيفة"
+            >
+                <Trash2 aria-hidden="true" className="size-4 shrink-0" />
+                حذف
+            </button>
+            {job.approval_status === "approved" && (
+                <button
+                    type="button"
+                    onClick={() => setConfirmCloseJob(job._id)}
+                    className="col-span-2 flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-center text-xs font-bold text-amber-800 hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                    <CircleStop aria-hidden="true" className="size-4 shrink-0" />
+                    إنهاء التقديم
+                </button>
+            )}
+            {job.approval_status === "closed" && (
+                <button
+                    type="button"
+                    onClick={() => setConfirmReopenJob(job._id)}
+                    className="col-span-2 flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-center text-xs font-bold text-green-700 hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                    <RotateCcw aria-hidden="true" className="size-4 shrink-0" />
+                    إعادة فتح التقديم
+                </button>
+            )}
+        </div>
+    );
+    const reasonFor = (job: Job) => {
+        const reason = (job as { approval_reason?: string }).approval_reason;
+        return (job.approval_status === "rejected" || job.approval_status === "suspended") && reason
+            ? <p className="text-xs text-red-700 [overflow-wrap:anywhere]">السبب: {reason}</p> : null;
+    };
+    const renderDetails = (job: Job, layout: "mobile" | "desktop") => (
+        <>
+            {editingJobId === job._id && (
+                <form noValidate onSubmit={submitEdit} className="border-t border-border-light pt-3 flex flex-col gap-3">
+                    <p className="text-xs text-text-muted">أي تعديل بيرجع الوظيفة للمراجعة قبل ما تظهر تاني.</p>
+                    <FloatingInput id={`${layout}-edit-title-${job._id}`} type="text" label="المسمى الوظيفي" value={editTitle} onChange={(e) => { setEditTitle(e.target.value); if (editErrors.title) setEditErrors((p) => ({ ...p, title: "" })); }} error={editErrors.title} required />
+                    <FloatingInput id={`${layout}-edit-location-${job._id}`} type="text" label="المدينة / الدولة" value={editLocation} onChange={(e) => { setEditLocation(e.target.value); if (editErrors.location) setEditErrors((p) => ({ ...p, location: "" })); }} error={editErrors.location} required />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <FloatingInput id={`${layout}-edit-salary-${job._id}`} type="text" label="الراتب (اختياري)" value={editSalary} onChange={(e) => { setEditSalary(e.target.value); if (editErrors.salary) setEditErrors((p) => ({ ...p, salary: "" })); }} error={editErrors.salary} />
+                        <FloatingInput id={`${layout}-edit-experience-${job._id}`} type="text" label="الخبرة المطلوبة (اختياري)" value={editExperience} onChange={(e) => { setEditExperience(e.target.value); if (editErrors.experience) setEditErrors((p) => ({ ...p, experience: "" })); }} error={editErrors.experience} />
+                    </div>
+                    <textarea
+                        value={editSummary}
+                        onChange={(e) => { setEditSummary(e.target.value); if (editErrors.summary) setEditErrors((p) => ({ ...p, summary: "" })); }}
+                        aria-invalid={!!editErrors.summary}
+                        required
+                        rows={4}
+                        className={`w-full rounded-lg border px-3 py-2.5 text-sm focus:outline-none resize-y ${editErrors.summary ? "border-red-500 focus:border-red-500" : "border-border focus:border-primary"}`}
+                    />
+                    {editErrors.summary && <p className="text-red-500 text-sm" role="alert">{editErrors.summary}</p>}
+                    <Button
+                        type="submit"
+                        disabled={savingEdit}
+                        className="font-bold py-2.5 text-sm"
+                    >
+                        {savingEdit ? "جاري الحفظ..." : "احفظ التعديل"}
+                    </Button>
+                </form>
+            )}
+            {openApplicants === job._id && (
+                <div className="border-t border-border-light pt-3 flex flex-col gap-2">
+                    {(applicants[job._id] ?? []).length === 0 ? (
+                        <p className="text-text-muted text-sm">لسه مفيش متقدمين على الوظيفة دي.</p>
+                    ) : (
+                        (applicants[job._id] ?? []).map((a) => (
+                            <div key={a._id} className="min-w-0 bg-surface rounded-xl p-3.5 text-sm flex flex-col gap-1 [overflow-wrap:anywhere]">
+                                <p className="font-bold text-text-main"><bdi>{a.name}</bdi></p>
+                                <p className="text-text-muted"><bdi dir="ltr">{displayDigits(a.phone)}</bdi></p>
+                                {a.note && <p className="text-text-body">{a.note}</p>}
+                                <p className="text-text-muted text-xs"><bdi dir="ltr">{a.applicantEmail}</bdi></p>
+                            </div>
+                        ))
+                    )}
+                </div>
+            )}
+        </>
+    );
+
     return (
         <main className="bg-background min-h-screen py-10 px-4">
             <div className="max-w-3xl mx-auto flex flex-col gap-8">
@@ -363,124 +488,70 @@ export default function OfficeDashboardPage() {
                     ) : jobs.length === 0 ? (
                         <p className="text-text-muted text-sm bg-white border border-border rounded-2xl p-6 text-center">لسه منزلتش وظائف. نزّل أول وظيفة من الفورم اللي فوق.</p>
                     ) : (
-                        jobs.map((job) => (
-                            <article key={job._id} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-3">
-                                <div className="min-w-0 space-y-2">
-                                    <h3 className="text-start font-bold text-text-main [overflow-wrap:anywhere]"><bdi>{job.job_info?.job_titles?.[0]}</bdi></h3>
-                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-text-muted">
-                                        <StatusBadge
-                                            status={job.approval_status || "pending"}
-                                            plain
-                                            job
-                                            label={job.approval_status === "suspended" ? "موقوفة من الإدارة" : undefined}
-                                        />
-                                        {job.job_info?.location && (
-                                            <span className="inline-flex min-w-0 items-center gap-1 [overflow-wrap:anywhere]">
-                                                <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
-                                                <bdi>{job.job_info.location}</bdi>
-                                            </span>
-                                        )}
-                                        {job.job_info?.salary && <span className="min-w-0 [overflow-wrap:anywhere]"><bdi>{displayDigits(job.job_info.salary)}</bdi></span>}
-                                    </div>
-                                    {(job.approval_status === "rejected" || job.approval_status === "suspended") && (job as { approval_reason?: string }).approval_reason && (
-                                        <p className="text-xs text-red-700 [overflow-wrap:anywhere]">السبب: {(job as { approval_reason?: string }).approval_reason}</p>
-                                    )}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-border-light pt-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleApplicants(job._id)}
-                                        aria-expanded={openApplicants === job._id}
-                                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-primary hover:bg-primary/5 transition focus-visible:outline-2 focus-visible:outline-offset-2"
-                                    >
-                                        <Users aria-hidden="true" className="size-4 shrink-0" />
-                                        المتقدمين
-                                        <ChevronDown aria-hidden="true" className={`size-3.5 shrink-0 transition-transform ${openApplicants === job._id ? "rotate-180" : ""}`} />
-                                    </button>
-                                    {["approved", "closed", "pending", null, undefined, ""].includes(job.approval_status ?? null) && (
-                                        <button
-                                            type="button"
-                                            onClick={() => (editingJobId === job._id ? setEditingJobId(null) : startEdit(job))}
-                                            className="inline-flex items-center gap-1.5 text-primary hover:bg-primary/5 min-h-11 text-xs font-bold px-2.5 rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2"
-                                        >
-                                            {editingJobId !== job._id && <Pencil aria-hidden="true" className="size-4 shrink-0" />}
-                                            {editingJobId === job._id ? "إلغاء" : "تعديل"}
-                                        </button>
-                                    )}
-                                    {job.approval_status === "approved" && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setConfirmCloseJob(job._id)}
-                                            className="inline-flex items-center gap-1.5 text-amber-800 hover:bg-amber-50 min-h-11 text-xs font-bold px-2.5 rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2"
-                                        >
-                                            <CircleStop aria-hidden="true" className="size-4 shrink-0" />
-                                            إنهاء التقديم
-                                        </button>
-                                    )}
-                                    {job.approval_status === "closed" && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setConfirmReopenJob(job._id)}
-                                            className="inline-flex items-center gap-1.5 text-green-700 hover:bg-green-50 min-h-11 text-xs font-bold px-2.5 rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2"
-                                        >
-                                            <RotateCcw aria-hidden="true" className="size-4 shrink-0" />
-                                            إعادة فتح التقديم
-                                        </button>
-                                    )}
-                                    <button
-                                        type="button"
-                                        onClick={() => setConfirmDeleteJob(job._id)}
-                                        className="ms-auto inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-red-700 hover:bg-red-50 transition focus-visible:outline-2 focus-visible:outline-offset-2"
-                                        aria-label="حذف الوظيفة"
-                                    >
-                                        <Trash2 aria-hidden="true" className="size-4 shrink-0" />
-                                        حذف
-                                    </button>
-                                </div>
-                                {editingJobId === job._id && (
-                                    <form noValidate onSubmit={submitEdit} className="border-t border-border-light pt-3 flex flex-col gap-3">
-                                        <p className="text-xs text-text-muted">أي تعديل بيرجع الوظيفة للمراجعة قبل ما تظهر تاني.</p>
-                                        <FloatingInput id={`edit-title-${job._id}`} type="text" label="المسمى الوظيفي" value={editTitle} onChange={(e) => { setEditTitle(e.target.value); if (editErrors.title) setEditErrors((p) => ({ ...p, title: "" })); }} error={editErrors.title} required />
-                                        <FloatingInput id={`edit-location-${job._id}`} type="text" label="المدينة / الدولة" value={editLocation} onChange={(e) => { setEditLocation(e.target.value); if (editErrors.location) setEditErrors((p) => ({ ...p, location: "" })); }} error={editErrors.location} required />
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            <FloatingInput id={`edit-salary-${job._id}`} type="text" label="الراتب (اختياري)" value={editSalary} onChange={(e) => { setEditSalary(e.target.value); if (editErrors.salary) setEditErrors((p) => ({ ...p, salary: "" })); }} error={editErrors.salary} />
-                                            <FloatingInput id={`edit-experience-${job._id}`} type="text" label="الخبرة المطلوبة (اختياري)" value={editExperience} onChange={(e) => { setEditExperience(e.target.value); if (editErrors.experience) setEditErrors((p) => ({ ...p, experience: "" })); }} error={editErrors.experience} />
-                                        </div>
-                                        <textarea
-                                            value={editSummary}
-                                            onChange={(e) => { setEditSummary(e.target.value); if (editErrors.summary) setEditErrors((p) => ({ ...p, summary: "" })); }}
-                                            aria-invalid={!!editErrors.summary}
-                                            required
-                                            rows={4}
-                                            className={`w-full rounded-lg border px-3 py-2.5 text-sm focus:outline-none resize-y ${editErrors.summary ? "border-red-500 focus:border-red-500" : "border-border focus:border-primary"}`}
-                                        />
-                                        {editErrors.summary && <p className="text-red-500 text-sm" role="alert">{editErrors.summary}</p>}
-                                        <Button
-                                            type="submit"
-                                            disabled={savingEdit}
-                                            className="font-bold py-2.5 text-sm"
-                                        >
-                                            {savingEdit ? "جاري الحفظ..." : "احفظ التعديل"}
-                                        </Button>
-                                    </form>
-                                )}
-                                {openApplicants === job._id && (
-                                    <div className="border-t border-border-light pt-3 flex flex-col gap-2">
-                                        {(applicants[job._id] ?? []).length === 0 ? (
-                                            <p className="text-text-muted text-sm">لسه مفيش متقدمين على الوظيفة دي.</p>
-                                        ) : (
-                                            (applicants[job._id] ?? []).map((a) => (
-                                                <div key={a._id} className="bg-surface rounded-xl p-3.5 text-sm flex flex-col gap-1">
-                                                    <p className="font-bold text-text-main">{a.name} <span className="text-text-muted font-normal" dir="ltr">{displayDigits(a.phone)}</span></p>
-                                                    {a.note && <p className="text-text-body">{a.note}</p>}
-                                                    <p className="text-text-muted text-xs" dir="ltr">{a.applicantEmail}</p>
-                                                </div>
-                                            ))
-                                        )}
-                                    </div>
-                                )}
-                            </article>
-                        ))
+                        <div className="overflow-hidden rounded-2xl border border-border bg-white lg:hidden">
+                            <ul aria-label="وظائفي" className="divide-y divide-border">
+                                {jobs.map(job => {
+                                    const open = expandedJobId === job._id;
+                                    const title = job.job_info?.job_titles?.[0];
+                                    return (
+                                        <li key={job._id} className="min-w-0">
+                                            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-3.5 py-2">
+                                                <button type="button" aria-expanded={open} aria-controls={`mobile-job-${job._id}`} onClick={() => toggleRow(job._id)} className="col-span-2 flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg text-start font-bold text-text-main focus-visible:outline-2 focus-visible:outline-offset-2">
+                                                    <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+                                                    <bdi className="min-w-0 [overflow-wrap:anywhere]">{title}</bdi>
+                                                </button>
+                                                <div className="ps-5.5">{statusFor(job)}</div>
+                                                {applicantButton(job, "mobile")}
+                                            </div>
+                                            <div id={`mobile-job-${job._id}`} hidden={!open}>
+                                                {open && <div className="min-w-0 space-y-3 border-t border-border-light bg-surface/40 px-4 py-3">
+                                                    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm [overflow-wrap:anywhere]">
+                                                        <dt className="font-semibold text-text-main">المدينة</dt><dd className="text-text-muted"><bdi>{locationFor(job)}</bdi></dd>
+                                                        <dt className="font-semibold text-text-main">الراتب</dt><dd className="text-text-muted"><bdi>{payFor(job)}</bdi></dd>
+                                                    </dl>
+                                                    {reasonFor(job)}
+                                                    {management(job)}
+                                                    {renderDetails(job, "mobile")}
+                                                </div>}
+                                            </div>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </div>
+                    )}
+                    {!loadingJobs && jobs.length > 0 && (
+                        <div className="hidden lg:block">
+                            <TableScroll label="وظائفي">
+                                <table aria-label="وظائفي" className="w-full table-fixed text-start text-sm">
+                                    <thead className="bg-surface text-text-muted">
+                                        <tr>
+                                            <th scope="col" className="w-[25%] px-3 py-3 text-start">الوظيفة</th>
+                                            <th scope="col" className="w-[16%] px-3 py-3 text-start">الحالة</th>
+                                            <th scope="col" className="w-[17%] px-3 py-3 text-start">المدينة</th>
+                                            <th scope="col" className="w-[16%] px-3 py-3 text-start">الراتب</th>
+                                            <th scope="col" className="px-3 py-3 text-start">الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border">
+                                        {jobs.map(job => (
+                                            <Fragment key={job._id}>
+                                                <tr className="align-top [overflow-wrap:anywhere]">
+                                                    <th scope="row" className="px-3 py-3 text-start font-bold text-text-main"><bdi>{job.job_info?.job_titles?.[0]}</bdi></th>
+                                                    <td className="space-y-2 px-3 py-3">{statusFor(job)}{reasonFor(job)}</td>
+                                                    <td className="px-3 py-3 text-text-muted"><bdi>{locationFor(job)}</bdi></td>
+                                                    <td className="px-3 py-3 text-text-muted"><bdi>{payFor(job)}</bdi></td>
+                                                    <td className="px-2 py-1">{applicantButton(job, "desktop")}{management(job)}</td>
+                                                </tr>
+                                                {(editingJobId === job._id || openApplicants === job._id) && (
+                                                    <tr className="bg-surface/40"><td colSpan={5} className="space-y-3 px-4 pb-4">{renderDetails(job, "desktop")}</td></tr>
+                                                )}
+                                            </Fragment>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </TableScroll>
+                        </div>
                     )}
                 </section>
             </div>
