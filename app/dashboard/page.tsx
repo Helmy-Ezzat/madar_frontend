@@ -28,7 +28,7 @@ import {
     upgradeToOffice,
 } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
-import { Building2, CircleStop, Loader2, LogIn, Pencil, Plus, RotateCcw, Trash2, Users } from "lucide-react";
+import { Building2, CircleStop, Loader2, LogIn, Pencil, Plus, RotateCcw, Trash2, UserRound, Users } from "lucide-react";
 
 function ApplicantsFromNotice({ jobs, ready, onOpen }: { jobs: Job[]; ready: boolean; onOpen: (id: string, refresh?: boolean) => void }) {
     const params = useSearchParams();
@@ -502,12 +502,27 @@ export default function OfficeDashboardPage() {
                 ) : applicantList.length === 0 ? (
                     <p className="text-text-muted text-sm">لسه مفيش متقدمين على الوظيفة دي.</p>
                 ) : (
-                    <ul className="flex flex-col gap-2">
+                    <ul className="flex flex-col gap-3">
                         {applicantList.map((a) => (
-                            <li key={a._id} className="bg-surface rounded-xl p-3.5 text-sm flex flex-col gap-1 [overflow-wrap:anywhere]">
-                                <p className="font-bold text-text-main">{a.name} <bdi className="text-text-muted font-normal" dir="ltr">{displayDigits(a.phone)}</bdi></p>
-                                {a.note && <p className="text-text-body">{a.note}</p>}
-                                <p className="text-text-muted text-xs" dir="ltr">{a.applicantEmail}</p>
+                            <li key={a._id} className="rounded-xl border border-border bg-surface p-3.5 text-start text-sm [overflow-wrap:anywhere] sm:p-4">
+                                <div className="flex items-center gap-3">
+                                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
+                                        <UserRound size={20} />
+                                    </span>
+                                    <p className="min-w-0 font-bold leading-snug text-text-main" dir="auto">{a.name}</p>
+                                </div>
+                                <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5">
+                                    <dt className="text-xs text-text-muted">الموبايل</dt>
+                                    <dd className="min-w-0 text-text-body"><bdi dir="ltr">{displayDigits(a.phone)}</bdi></dd>
+                                    <dt className="text-xs text-text-muted">الإيميل</dt>
+                                    <dd className="min-w-0 text-text-body"><bdi dir="ltr">{a.applicantEmail}</bdi></dd>
+                                </dl>
+                                {a.note && (
+                                    <div className="mt-3 border-t border-border pt-3">
+                                        <p className="text-xs font-medium text-text-muted">ملاحظة</p>
+                                        <p className="mt-1 whitespace-pre-wrap leading-relaxed text-text-body" dir="auto">{a.note}</p>
+                                    </div>
+                                )}
                             </li>
                         ))}
                     </ul>
