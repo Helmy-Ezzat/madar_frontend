@@ -14,6 +14,10 @@ const TITLES: Record<UserNotificationItem["type"], string> = {
     job_suspended: "تم إيقاف الوظيفة",
     admin_granted: "اتعينت أدمن على مدار",
     admin_removed: "اتشالت صلاحية الأدمن من حسابك",
+    office_approved: "تم اعتماد مكتبك",
+    office_rejected: "تم رفض طلب اعتماد مكتبك",
+    office_suspended: "تم إيقاف حساب مكتبك",
+    office_reactivated: "تم إعادة تفعيل حساب مكتبك",
 };
 
 /** In-site notifications for offices: list, then a detail view, then the job itself. */
@@ -68,10 +72,13 @@ export default function NotificationBell({
                                     <ChevronRight className="w-4 h-4" />
                                     رجوع
                                 </button>
-                                <p className="font-bold text-sm">{TITLES[active.type]}</p>
+                                <p className="font-bold text-sm">{TITLES[active.type] ?? "إشعار من مدار"}</p>
                                 {active.jobTitle && <p className="text-sm text-text-body">{active.jobTitle}</p>}
                                 {active.reason && <p className="text-red-500 text-xs">السبب: {active.reason}</p>}
                                 <p className="text-text-muted text-xs">{fromNow(active.createdAt)}</p>
+                                {active.type === "office_rejected" && (
+                                    <p className="text-sm text-text-body">راجع السبب في لوحة التحكم. لو محتاج توضيح، تواصل مع دعم مدار.</p>
+                                )}
                                 {active.type === "admin_granted" && (
                                     <p className="text-sm text-text-body">تقدر تفتح لوحة الإدارة دلوقتي.</p>
                                 )}
@@ -108,7 +115,7 @@ export default function NotificationBell({
                                                 >
                                                     <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${n.read ? "bg-transparent" : "bg-primary"}`} />
                                                     <span className="flex flex-col gap-0.5 min-w-0">
-                                                        <span className={`text-sm ${n.read ? "" : "font-bold"}`}>{TITLES[n.type]}</span>
+                                                        <span className={`text-sm ${n.read ? "" : "font-bold"}`}>{TITLES[n.type] ?? "إشعار من مدار"}</span>
                                                         {n.jobTitle && <span className="text-xs text-text-body truncate">{n.jobTitle}</span>}
                                                         <span className="text-xs text-text-muted">{fromNow(n.createdAt)}</span>
                                                     </span>
