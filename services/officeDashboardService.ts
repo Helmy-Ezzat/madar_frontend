@@ -58,7 +58,7 @@ export const getOfficeJobApplicants = (jobId: string) =>
   authedFetch(`/jobs/mine/${jobId}/applicants`);
 
 // Seeker application
-export const applyToJob = (jobId: string, payload: { name: string; phone: string; note?: string }) =>
+export const applyToJob = (jobId: string, payload: { name: string; phone: string; whatsappContactDeclared: true; note?: string }) =>
   authedFetch(`/jobs/${jobId}/apply`, { method: "POST", body: JSON.stringify(payload) });
 
 export const getAppliedState = (jobId: string) =>

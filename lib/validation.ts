@@ -71,7 +71,7 @@ export const officeRequestSchema = z.object({
 
 export const applySchema = z.object({
     name: displayNameField,
-    phone: z.string().regex(/^\+[1-9]\d{5,14}$/, "اكتب رقم جوال صحيح للدولة اللي اخترتها"),
+    phone: z.string().regex(/^\+[1-9]\d{5,14}$/, "اكتب رقم واتساب صحيح للدولة اللي اخترتها"),
     note: z.string().trim().max(500, "الملاحظة طويلة أوي (500 حرف كحد أقصى)").optional(),
 });
 

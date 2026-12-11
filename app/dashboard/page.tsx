@@ -28,7 +28,7 @@ import {
     upgradeToOffice,
 } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
-import { Building2, CircleStop, Loader2, LogIn, Pencil, Plus, RotateCcw, Trash2, UserRound, Users } from "lucide-react";
+import { Building2, CircleStop, Loader2, LogIn, MessageCircle, Pencil, Plus, RotateCcw, Trash2, UserRound, Users } from "lucide-react";
 
 function ApplicantsFromNotice({ jobs, ready, onOpen }: { jobs: Job[]; ready: boolean; onOpen: (id: string, refresh?: boolean) => void }) {
     const params = useSearchParams();
@@ -50,6 +50,7 @@ interface Applicant {
     _id: string;
     name: string;
     phone: string;
+    whatsappContactDeclared?: boolean;
     note: string;
     applicantEmail: string;
     createdAt: string;
@@ -503,28 +504,38 @@ export default function OfficeDashboardPage() {
                     <p className="text-text-muted text-sm">لسه مفيش متقدمين على الوظيفة دي.</p>
                 ) : (
                     <ul className="flex flex-col gap-3">
-                        {applicantList.map((a) => (
-                            <li key={a._id} className="rounded-xl border border-border bg-surface p-3.5 text-start text-sm [overflow-wrap:anywhere] sm:p-4">
-                                <div className="flex items-center gap-3">
-                                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
-                                        <UserRound size={20} />
-                                    </span>
-                                    <p className="min-w-0 font-bold leading-snug text-text-main" dir="auto">{a.name}</p>
-                                </div>
-                                <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5">
-                                    <dt className="text-xs text-text-muted">الموبايل</dt>
-                                    <dd className="min-w-0 text-text-body"><bdi dir="ltr">{displayDigits(a.phone)}</bdi></dd>
-                                    <dt className="text-xs text-text-muted">الإيميل</dt>
-                                    <dd className="min-w-0 text-text-body"><bdi dir="ltr">{a.applicantEmail}</bdi></dd>
-                                </dl>
-                                {a.note && (
-                                    <div className="mt-3 border-t border-border pt-3">
-                                        <p className="text-xs font-medium text-text-muted">ملاحظة</p>
-                                        <p className="mt-1 whitespace-pre-wrap leading-relaxed text-text-body" dir="auto">{a.note}</p>
+                        {applicantList.map((a) => {
+                            const whatsappHref = a.whatsappContactDeclared === true && /^\+[1-9]\d{5,14}$/.test(a.phone)
+                                ? `https://wa.me/${a.phone.slice(1)}` : null;
+                            return (
+                                <li key={a._id} className="rounded-xl border border-border bg-surface p-3.5 text-start text-sm [overflow-wrap:anywhere] sm:p-4">
+                                    <div className="flex items-center gap-3">
+                                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
+                                            <UserRound size={20} />
+                                        </span>
+                                        <p className="min-w-0 font-bold leading-snug text-text-main" dir="auto">{a.name}</p>
                                     </div>
-                                )}
-                            </li>
-                        ))}
+                                    <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5">
+                                        <dt className="text-xs text-text-muted">{whatsappHref ? "واتساب" : "الموبايل"}</dt>
+                                        <dd className="min-w-0 text-text-body"><bdi dir="ltr">{displayDigits(a.phone)}</bdi></dd>
+                                        <dt className="text-xs text-text-muted">الإيميل</dt>
+                                        <dd className="min-w-0 text-text-body"><bdi dir="ltr">{a.applicantEmail}</bdi></dd>
+                                    </dl>
+                                    {a.note && (
+                                        <div className="mt-3 border-t border-border pt-3">
+                                            <p className="text-xs font-medium text-text-muted">ملاحظة</p>
+                                            <p className="mt-1 whitespace-pre-wrap leading-relaxed text-text-body" dir="auto">{a.note}</p>
+                                        </div>
+                                    )}
+                                    {whatsappHref && (
+                                        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 font-medium text-emerald-700 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-700">
+                                            <MessageCircle size={17} aria-hidden="true" />
+                                            تواصل على واتساب
+                                        </a>
+                                    )}
+                                </li>
+                            );
+                        })}
                     </ul>
                 ))}
             </Modal>
