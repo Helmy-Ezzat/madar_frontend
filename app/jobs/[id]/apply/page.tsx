@@ -33,6 +33,7 @@ export default function ApplyPage() {
     const [done, setDone] = useState(false);
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
+    const [whatsappDeclared, setWhatsappDeclared] = useState(false);
     const [country, setCountry] = useState<ApplicantCountry>("EG");
     const [note, setNote] = useState("");
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -57,14 +58,14 @@ export default function ApplyPage() {
         e.preventDefault();
         const normalizedPhone = normalizeApplicantPhone(phone, country);
         const v = validateFields(applySchema, { name, phone: normalizedPhone ?? "", note: note.trim() || undefined });
-        if (!v.ok) {
-            setFieldErrors({ ...v.errors, ...(phone.trim() ? {} : { phone: "اكتب رقم الجوال" }) });
+        if (!v.ok || !whatsappDeclared) {
+            setFieldErrors({ ...(!v.ok ? v.errors : {}), ...(phone.trim() ? {} : { phone: "اكتب رقم واتساب" }), ...(!whatsappDeclared ? { whatsappContactDeclared: "أكد إن الرقم عليه واتساب" } : {}) });
             return;
         }
         setFieldErrors({});
         setSending(true);
         try {
-            await applyToJob(jobId, { name: name.trim(), phone: v.data.phone, note: note.trim() || undefined });
+            await applyToJob(jobId, { name: name.trim(), phone: v.data.phone, whatsappContactDeclared: true, note: note.trim() || undefined });
             setDone(true);
             setApplied(true);
         } catch (err) {
@@ -167,8 +168,23 @@ export default function ApplyPage() {
                         <h1 className="text-lg font-bold text-text-main">قدّم على الوظيفة</h1>
                         <FloatingInput id="apply-name" type="text" label="الاسم بالكامل" value={name} onChange={(e) => { setName(e.target.value); if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: "" })); }} error={fieldErrors.name} required />
                         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2">
-                            <ApplicantCountryPicker value={country} onChange={(value) => { setCountry(value); setFieldErrors((p) => ({ ...p, phone: "" })); }} />
-                            <FloatingInput id="apply-phone" type="tel" autoComplete="tel-national" inputMode="tel" label="رقم الجوال" dir="ltr" value={phone} onChange={(e) => { setPhone(e.target.value); if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: "" })); }} error={fieldErrors.phone} required />
+                            <ApplicantCountryPicker value={country} onChange={(value) => { setCountry(value); setWhatsappDeclared(false); setFieldErrors((p) => ({ ...p, phone: "" })); }} />
+                            <FloatingInput id="apply-phone" type="tel" autoComplete="tel-national" inputMode="tel" label="رقم واتساب" aria-describedby="apply-whatsapp-notice" dir="ltr" value={phone} onChange={(e) => { setPhone(e.target.value); setWhatsappDeclared(false); if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: "" })); }} error={fieldErrors.phone} required />
+                        </div>
+                        <p id="apply-whatsapp-notice" className="text-sm text-text-body">
+                            {job.posted_by === "madar"
+                                ? "رقم واتساب مطلوب وبيتحفظ مع طلبك. الوظيفة دي منشورة من مدار، فمش هيتعرض الرقم على مكتب توظيف."
+                                : "رقم واتساب مطلوب للتقديم. المكتب صاحب الوظيفة هيشوفه وممكن يكلمك عليه بخصوص الطلب."}
+                        </p>
+                        <div>
+                            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-text-main">
+                                <input type="checkbox" className="size-4 shrink-0 accent-primary" required checked={whatsappDeclared}
+                                    aria-invalid={!!fieldErrors.whatsappContactDeclared}
+                                    aria-describedby={fieldErrors.whatsappContactDeclared ? "apply-whatsapp-error" : undefined}
+                                    onChange={(e) => { setWhatsappDeclared(e.target.checked); setFieldErrors((p) => ({ ...p, whatsappContactDeclared: "" })); }} />
+                                الرقم ده عليه واتساب
+                            </label>
+                            {fieldErrors.whatsappContactDeclared && <p id="apply-whatsapp-error" className="text-sm text-red-500" role="alert">{fieldErrors.whatsappContactDeclared}</p>}
                         </div>
                         <FloatingInput id="apply-note" type="text" label="ملاحظة للمكتب (اختياري)" value={note} onChange={(e) => { setNote(e.target.value); if (fieldErrors.note) setFieldErrors((p) => ({ ...p, note: "" })); }} error={fieldErrors.note} />
                         <Button
