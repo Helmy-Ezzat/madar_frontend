@@ -8,6 +8,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
 import Button, { BUTTON_VARIANTS } from "@/components/Button";
 import FloatingInput from "@/components/FloatingInput";
+import ApplicantCountryPicker from "@/components/ApplicantCountryPicker";
+import { normalizeApplicantPhone, type ApplicantCountry } from "@/lib/applicant-phone";
 import { applySchema, validateFields, type FieldErrors } from "@/lib/validation";
 import VerifiedTick from "@/components/VerifiedTick";
 import BackLink from "@/components/BackLink";
@@ -31,6 +33,7 @@ export default function ApplyPage() {
     const [done, setDone] = useState(false);
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
+    const [country, setCountry] = useState<ApplicantCountry>("EG");
     const [note, setNote] = useState("");
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
@@ -52,15 +55,16 @@ export default function ApplyPage() {
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const v = validateFields(applySchema, { name, phone, note: note.trim() || undefined });
+        const normalizedPhone = normalizeApplicantPhone(phone, country);
+        const v = validateFields(applySchema, { name, phone: normalizedPhone ?? "", note: note.trim() || undefined });
         if (!v.ok) {
-            setFieldErrors(v.errors);
+            setFieldErrors({ ...v.errors, ...(phone.trim() ? {} : { phone: "اكتب رقم الجوال" }) });
             return;
         }
         setFieldErrors({});
         setSending(true);
         try {
-            await applyToJob(jobId, { name: name.trim(), phone: phone.trim(), note: note.trim() || undefined });
+            await applyToJob(jobId, { name: name.trim(), phone: v.data.phone, note: note.trim() || undefined });
             setDone(true);
             setApplied(true);
         } catch (err) {
@@ -117,14 +121,14 @@ export default function ApplyPage() {
                     </div>
                     <div className="flex flex-col gap-1">
                         <p className="font-bold text-text-main">{displayDigits(job.job_info?.job_titles?.[0])}</p>
-                        <p className="text-text-body text-sm flex items-center gap-2 flex-wrap">
+                        <div className="text-text-body text-sm flex items-center gap-2 flex-wrap">
                             {job.company_name}
                             {job.office_verified && <VerifiedTick />}
                             <div className="flex flex-wrap items-center gap-1.5 mt-1">
                                 
                                 <JobSourceChip postedBy={job.posted_by} />
                             </div>
-                        </p>
+                        </div>
                         <p className="text-text-muted text-xs flex items-center gap-1">
                             <MapPin className="w-3.5 h-3.5" />
                             {job.job_info?.location} · {displayDigits(job.job_info?.salary)}
@@ -162,7 +166,10 @@ export default function ApplyPage() {
                     <form noValidate onSubmit={submit} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4">
                         <h1 className="text-lg font-bold text-text-main">قدّم على الوظيفة</h1>
                         <FloatingInput id="apply-name" type="text" label="الاسم بالكامل" value={name} onChange={(e) => { setName(e.target.value); if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: "" })); }} error={fieldErrors.name} required />
-                        <FloatingInput id="apply-phone" type="tel" label="رقم الجوال" dir="ltr" value={phone} onChange={(e) => { setPhone(e.target.value); if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: "" })); }} error={fieldErrors.phone} required />
+                        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2">
+                            <ApplicantCountryPicker value={country} onChange={(value) => { setCountry(value); setFieldErrors((p) => ({ ...p, phone: "" })); }} />
+                            <FloatingInput id="apply-phone" type="tel" autoComplete="tel-national" inputMode="tel" label="رقم الجوال" dir="ltr" value={phone} onChange={(e) => { setPhone(e.target.value); if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: "" })); }} error={fieldErrors.phone} required />
+                        </div>
                         <FloatingInput id="apply-note" type="text" label="ملاحظة للمكتب (اختياري)" value={note} onChange={(e) => { setNote(e.target.value); if (fieldErrors.note) setFieldErrors((p) => ({ ...p, note: "" })); }} error={fieldErrors.note} />
                         <Button
                             type="submit"
