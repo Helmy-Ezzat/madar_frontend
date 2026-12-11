@@ -3,6 +3,7 @@
 import { displayDigits } from "@/lib/display-digits";
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import AdminTableFrame from "./_components/AdminTableFrame";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
 import JobsList from "./_components/JobsList";
 import OfficesList from "./_components/OfficesList";
@@ -45,7 +46,7 @@ import { AdminCounts,
     type AdminAuditRow,
     type AdminPageMeta,
 } from "@/services/officeDashboardService";
-import { Loader2, Plus, Search, Trash2 } from "lucide-react";
+import { Loader2, Plus, Trash2 } from "lucide-react";
 import Button from "@/components/Button";
 
 const AUDIT_LABELS: Record<string, string> = {
@@ -486,22 +487,16 @@ export default function AdminPage() {
                     </Link>
                 </div>
 
-                {(section === "offices" || section === "jobs" || section === "admins") && (
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3 bg-white border border-border rounded-2xl px-3 py-2.5">
-                    <h2 className="text-sm font-bold text-text-main shrink-0">
-                        {section === "offices" ? "المكاتب المسجلة" : section === "admins" ? "الأدمن" : "الوظائف"}
-                    </h2>
-                    <div className="relative flex-1 min-w-[180px]">
-                        <Search className="w-4 h-4 text-text-muted absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
-                        <input
-                            type="search"
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            placeholder={section === "offices" ? "ابحث باسم المكتب أو الإيميل أو الترخيص" : section === "admins" ? "ابحث بالاسم أو الإيميل" : "ابحث بالمسمى أو الشركة أو الترخيص"}
-                            className="w-full bg-surface border border-border rounded-lg py-2 ps-9 pe-3 text-sm text-text-main focus:outline-none focus:border-primary"
-                        />
-                    </div>
-                    {section === "jobs" && (
+                {section === "admins" && (
+                    <InfoNote small>الأدمن بيقدر يدير المكاتب والوظايف والسجل من اللوحة دي. الإضافة بإيميل حساب مسجل على مدار، ومينفعش تشيل نفسك أو آخر أدمن.</InfoNote>
+                )}
+                <AdminTableFrame
+                        standalone={section === "audit"}
+                        title={section === "offices" ? "المكاتب المسجلة" : section === "admins" ? "الأدمن" : "الوظائف"}
+                        placeholder={section === "offices" ? "ابحث باسم المكتب أو الإيميل أو الترخيص" : section === "admins" ? "ابحث بالاسم أو الإيميل" : "ابحث بالمسمى أو الشركة أو الترخيص"}
+                        query={query}
+                        onQueryChange={setQuery}
+                        action={section === "jobs" ? (
                         <button
                             type="button"
                             onClick={openPostForm}
@@ -510,8 +505,7 @@ export default function AdminPage() {
                             <Plus className="w-4 h-4" />
                             نزّل وظيفة باسم مدار
                         </button>
-                    )}
-                    {section === "admins" && (
+                        ) : section === "admins" ? (
                         <button
                             type="button"
                             onClick={() => { setAdminEmailError(""); setShowAddAdmin(true); }}
@@ -520,17 +514,14 @@ export default function AdminPage() {
                             <Plus className="w-4 h-4" />
                             إضافة أدمن
                         </button>
-                    )}
-                </div>
-                )}
-
+                        ) : undefined}
+                    >
                 {loadingList ? (
                     <AdminListSkeleton />
                 ) : listError ? (
                     <ListError message={listError} onRetry={load} />
                 ) : section === "admins" ? (
                     <div className="flex flex-col gap-4">
-                        <InfoNote small>الأدمن بيقدر يدير المكاتب والوظايف والسجل من اللوحة دي. الإضافة بإيميل حساب مسجل على مدار، ومينفعش تشيل نفسك أو آخر أدمن.</InfoNote>
                         <Modal open={showAddAdmin} title="إضافة أدمن" onClose={() => setShowAddAdmin(false)}>
                             <form noValidate onSubmit={submitAddAdmin} className="flex flex-col gap-4">
                                 <InfoNote small>الشخص لازم يكون مسجل حساب على مدار بنفس الإيميل، وهيوصله إشعار إنه اتعيّن أدمن.</InfoNote>
@@ -541,7 +532,7 @@ export default function AdminPage() {
                             </form>
                         </Modal>
                         {filteredAdmins.length === 0 ? <EmptyState>مفيش نتايج للبحث ده.</EmptyState> : (
-                        <TableScroll label="قائمة الأدمن">
+                        <TableScroll inFrame label="قائمة الأدمن">
                             <table className="w-full min-w-[480px]">
                                 <caption className="sr-only">قائمة الأدمن الحاليين: الاسم والإيميل والإزالة</caption>
                                 <thead>
@@ -679,6 +670,7 @@ export default function AdminPage() {
                         <ListError message={listError} onRetry={load} />
                     ) : (
                         <JobsList
+                            inFrame
                             jobs={jobs}
                             emptyMessage="مفيش وظايف مستنية مراجعة دلوقتي."
                             selectedIds={selectedIds}
@@ -697,8 +689,9 @@ export default function AdminPage() {
                 ) : offices.length === 0 ? (
                     <EmptyState>مفيش مكاتب في القائمة دي دلوقتي.</EmptyState>
                 ) : (
-                    <OfficesList offices={offices} actingId={acting} onAction={handleAction} />
+                    <OfficesList inFrame offices={offices} actingId={acting} onAction={handleAction} />
                 )}
+                    </AdminTableFrame>
                 {!loadingList && !listError && total > PAGE_SIZE && (
                     <Suspense fallback={null}>
                         <Pagination
