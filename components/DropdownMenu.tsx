@@ -9,10 +9,10 @@ const FOCUS_RING =
 export type DropdownTone = "primary" | "danger" | "warn" | "info";
 
 const MENU_TONE: Record<DropdownTone, string> = {
-    primary: "text-text-main hover:bg-surface-hover font-bold",
-    danger: "text-red-500 hover:bg-red-50 font-bold",
-    warn: "text-amber-600 hover:bg-amber-50 font-bold",
-    info: "text-blue-600 hover:bg-blue-50 font-medium",
+    primary: "border-border text-text-main hover:bg-surface-hover active:bg-surface-hover font-bold",
+    danger: "border-red-200 text-red-700 hover:bg-red-50 active:bg-red-100 font-bold",
+    warn: "border-border text-amber-800 hover:bg-amber-50 active:bg-amber-100 font-bold",
+    info: "border-border text-blue-700 hover:bg-blue-50 active:bg-blue-100 font-medium",
 };
 
 export interface DropdownItem {
@@ -77,7 +77,7 @@ export default function DropdownMenu({
                     <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
                     <div
                         role="menu"
-                        className="fixed z-50 w-44 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden"
+                        className="fixed z-50 w-44 bg-white rounded-xl shadow-xl border border-slate-100 grid gap-2 p-2"
                         style={{ top: pos.top, left: pos.left }}
                     >
                         {items.map((item) => (
@@ -90,7 +90,7 @@ export default function DropdownMenu({
                                     setOpen(false);
                                     item.onSelect();
                                 }}
-                                className={`w-full flex items-center gap-2.5 py-2.5 px-4 text-sm transition cursor-pointer text-start disabled:opacity-60 ${MENU_TONE[item.tone ?? "primary"]} ${FOCUS_RING}`}
+                                className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg border bg-white px-3 py-2 text-start text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${MENU_TONE[item.tone ?? "primary"]} ${FOCUS_RING}`}
                             >
                                 {item.icon}
                                 {item.label}
