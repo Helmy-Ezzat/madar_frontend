@@ -10,6 +10,7 @@ export default function OfficeProfileHeader({
     licenseNumber,
     jobCount,
     lastPublishedAt,
+    ownerView = false,
     description,
     chips,
     children,
@@ -18,7 +19,8 @@ export default function OfficeProfileHeader({
 }: {
     name: string;
     licenseNumber: string;
-    jobCount: number;
+    jobCount: number | null;
+    ownerView?: boolean;
     lastPublishedAt?: string;
     description?: string;
     chips?: ReactNode;
@@ -42,8 +44,10 @@ export default function OfficeProfileHeader({
                 </div>
             </div>
             <div className={twMerge("flex flex-wrap items-center gap-x-6 gap-y-2 text-sm border-t border-slate-100 pt-4", unclaimedMobile && "max-sm:items-baseline max-sm:gap-x-4 max-sm:pt-3")}>
-                <span className={twMerge("text-slate-600 font-bold", unclaimedMobile && "max-sm:hidden")}>{jobCount} وظيفة منشورة</span>
-                {unclaimedMobile && (
+                <span className={twMerge("text-slate-600 font-bold", unclaimedMobile && "max-sm:hidden")}>
+                    {ownerView ? (jobCount === null ? "الوظائف المنشورة حاليًا" : `الوظائف المنشورة حاليًا: ${jobCount}`) : `${jobCount} وظيفة منشورة`}
+                </span>
+                {unclaimedMobile && jobCount !== null && (
                     <span className="sm:hidden text-slate-600">
                         {new Intl.NumberFormat("en-US").format(jobCount)} إعلان منشور <span className="text-xs">(يشمل الإعلانات المقفولة)</span>
                     </span>

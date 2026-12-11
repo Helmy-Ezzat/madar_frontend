@@ -14,6 +14,7 @@ import { useToast } from "@/components/Toast";
 import FloatingInput from "@/components/FloatingInput";
 import { jobFormSchema, officeRequestSchema, validateFields, type FieldErrors } from "@/lib/validation";
 import VerifiedTick from "@/components/VerifiedTick";
+import OfficeProfileHeader from "../offices/_components/OfficeProfileHeader";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import {
     createOfficeJob,
@@ -42,6 +43,7 @@ export default function OfficeDashboardPage() {
 
     const [jobs, setJobs] = useState<Job[]>([]);
     const [loadingJobs, setLoadingJobs] = useState(false);
+    const [jobsLoaded, setJobsLoaded] = useState(false);
     const [posting, setPosting] = useState(false);
     const [postOpen, setPostOpen] = useState(false);
     const [postFailure, setPostFailure] = useState("");
@@ -92,15 +94,17 @@ export default function OfficeDashboardPage() {
     const jobTitle = (job: Job) => displayDigits(job.job_info?.job_titles?.[0] || "وظيفة بدون عنوان");
 
     const isOffice = dbUser?.role === "office";
-    const approved = isOffice && dbUser?.officeStatus === "approved";
+    const approved = !!user && isOffice && dbUser?.officeStatus === "approved";
 
     const loadJobs = useCallback(async () => {
         setLoadingJobs(true);
         try {
             const res = await getMyOfficeJobs();
             setJobs(res.data ?? []);
+            setJobsLoaded(true);
         } catch {
             setJobs([]);
+            setJobsLoaded(false);
         } finally {
             setLoadingJobs(false);
         }
@@ -205,6 +209,14 @@ export default function OfficeDashboardPage() {
                     )}
                     <p className="text-text-body text-sm">للاستفسار كلمنا على <a href="mailto:hellmyezzat@gmail.com" className="text-primary hover:underline">hellmyezzat@gmail.com</a>.</p>
                 </div>
+            </main>
+        );
+    }
+
+    if (!approved) {
+        return (
+            <main className="min-h-[60vh] flex items-center justify-center px-4 text-center">
+                <p className="text-text-main font-bold">لوحة المكتب مش متاحة قبل تفعيل الحساب.</p>
             </main>
         );
     }
@@ -337,16 +349,14 @@ export default function OfficeDashboardPage() {
     return (
         <main className="bg-background min-h-screen py-10 px-4">
             <div className="max-w-3xl mx-auto flex flex-col gap-8">
-                {/* Header */}
-                <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-3 flex-wrap">
-                        <h1 className="text-2xl font-bold text-text-main">{dbUser?.officeName || "لوحة المكتب"}</h1>
-                        {dbUser?.officeVerified === true && <VerifiedTick className="w-6 h-6" />}
-                    </div>
-                    {dbUser?.licenseNumber && (
-                        <p className="text-text-muted text-xs">ترخيص رقم {dbUser.licenseNumber}</p>
-                    )}
-                </div>
+                <OfficeProfileHeader
+                    name={dbUser?.officeName?.trim() || "لوحة المكتب"}
+                    licenseNumber={dbUser?.licenseNumber ?? ""}
+                    jobCount={jobsLoaded ? jobs.filter((job) => job.approval_status === "approved").length : null}
+                    chips={dbUser?.officeVerified === true ? <VerifiedTick className="w-6 h-6" /> : undefined}
+                    ownerView
+                    registeredMobile
+                />
 
                 <Button id="office-new-job-trigger" type="button" onClick={() => setPostOpen(true)} aria-haspopup="dialog"
                     className="min-h-11 self-stretch px-5 py-3 text-sm font-bold sm:self-start">
