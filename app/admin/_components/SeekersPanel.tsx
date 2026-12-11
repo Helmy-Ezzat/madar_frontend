@@ -49,28 +49,28 @@ export default function SeekersPanel() {
             ) : current.rows.length === 0 ? (
                 <EmptyState>{term ? "مفيش حسابات مطابقة للبحث ده." : "مفيش حسابات باحثين عن عمل مسجّلة لسه."}</EmptyState>
             ) : (
+                <>
+                <p className="border-b border-border px-3 py-2 text-xs text-text-muted md:hidden">حرّك الجدول يمين وشمال عشان تشوف كل الأعمدة.</p>
                 <TableScroll inFrame label="جدول الباحثين عن عمل">
-                    <table className="w-full min-w-[288px] table-fixed">
+                    <table className="w-full min-w-[590px] md:min-w-0 table-fixed">
                         <caption className="sr-only">حسابات الباحثين عن عمل: الاسم والإيميل وتاريخ التسجيل وطريقة التسجيل في مدار</caption>
                         <thead><tr>
-                            <th scope="col" className={`${TH} ${STICKY_HEADER} sticky-cell-edge w-[32%] md:w-[25%]`}>الاسم</th>
+                            <th scope="col" className={`${TH} ${STICKY_HEADER} sticky-cell-edge w-[125px] md:w-[25%]`}>الاسم</th>
                             <th scope="col" className={`${TH} max-md:px-1.5`}>الإيميل</th>
-                            <th scope="col" className={`${TH} w-[26%] max-md:px-1.5 md:w-[18%]`}>تاريخ التسجيل</th>
-                            <th scope="col" className={`${TH} hidden md:table-cell md:w-[22%]`}>طريقة التسجيل في مدار</th>
+                            <th scope="col" className={`${TH} w-[95px] md:w-[18%]`}>تاريخ التسجيل</th>
+                            <th scope="col" className={`${TH} w-[145px] md:w-[22%]`}>طريقة التسجيل في مدار</th>
                         </tr></thead>
                         <tbody>{current.rows.map((seeker) => <tr className={TABLE_ROW} key={seeker._id}>
                             <th scope="row" className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`} title={seeker.displayName}>
                                 <StickyLabel>{displayDigits(seeker.displayName ?? "") || "بدون اسم"}</StickyLabel>
-                                <span className="mt-1 block text-[11px] font-normal text-text-muted md:hidden">
-                                    <span className="sr-only">طريقة التسجيل في مدار: </span><RegistrationMethod method={seeker.registrationMethod} />
-                                </span>
                             </th>
-                            <td className={`${TD_META} text-right wrap-anywhere max-md:px-1.5 max-md:text-xs`} dir="ltr">{seeker.email || "غير مسجّل"}</td>
-                            <td className={`${TD_META} whitespace-nowrap max-md:px-1.5 max-md:text-[11px]`}>{formatDate(seeker.createdAt)}</td>
-                            <td className={`${TD_META} hidden md:table-cell`}><RegistrationMethod method={seeker.registrationMethod} /></td>
+                            <td className={`${TD_META} text-right wrap-anywhere`} dir="ltr">{seeker.email || "غير مسجّل"}</td>
+                            <td className={`${TD_META} whitespace-nowrap`}>{formatDate(seeker.createdAt)}</td>
+                            <td className={`${TD_META} whitespace-nowrap`}><RegistrationMethod method={seeker.registrationMethod} /></td>
                         </tr>)}</tbody>
                     </table>
                 </TableScroll>
+                </>
             )}
             {complete && <p role="status" className="border-t border-border px-3 py-2 text-xs text-text-muted">عدد النتائج: {formatCount(complete.meta.total)}</p>}
         </AdminTableFrame>
