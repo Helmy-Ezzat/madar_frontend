@@ -14,9 +14,10 @@ interface PaginationProps {
   // Optional: lets other pages (e.g. /admin) reuse this component without URL navigation.
   onPageChange?: (page: number) => void;
   itemLabel?: string;
+  ariaLabel?: string;
 }
 
-export default function Pagination({ metadata, onPageChange, itemLabel = "وظيفة" }: PaginationProps) {
+export default function Pagination({ metadata, onPageChange, itemLabel = "وظيفة", ariaLabel = "التنقل بين صفحات الوظائف" }: PaginationProps) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -56,7 +57,7 @@ export default function Pagination({ metadata, onPageChange, itemLabel = "وظي
       data-pending={isPending ? "" : undefined}
       // if there is a loading (Pending), reduce the opacity to make the user feel that there is an action happening
       className={`flex flex-col items-center gap-3 py-6 px-1 lg:px-4 transition-opacity duration-300 data-[pending=true]:opacity-50 data-[pending=true]:pointer-events-none data-[pending=false]:opacity-100`}
-      aria-label="التنقل بين صفحات الوظائف"
+      aria-label={ariaLabel}
     >
       {/* Page Info (Mobile) */}
       <p className="text-xs text-gray-600 font-medium lg:hidden">

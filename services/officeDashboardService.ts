@@ -104,6 +104,18 @@ const listQuery = (status: string, q: string, page: number) =>
 export const adminListOffices = (status: string = "pending", q: string = "", page: number = 1) =>
   authedFetch(`/admin/offices?${listQuery(status, q, page)}`);
 
+export interface AdminSeeker {
+    _id: string;
+    displayName: string;
+    email: string;
+    createdAt?: string;
+}
+
+export const adminListSeekers = (query: string, page: number, signal: AbortSignal): Promise<{ data: AdminSeeker[]; meta: AdminPageMeta }> => {
+    const params = new URLSearchParams({ q: query, page: String(page) });
+    return authedFetch(`/admin/seekers?${params}`, { signal, cache: "no-store" });
+};
+
 export interface AdminUserEntry {
     _id: string;
     email: string;
