@@ -18,6 +18,7 @@ const TITLES: Record<UserNotificationItem["type"], string> = {
     office_rejected: "تم رفض طلب اعتماد مكتبك",
     office_suspended: "تم إيقاف حساب مكتبك",
     office_reactivated: "تم إعادة تفعيل حساب مكتبك",
+    new_application: "تقديم جديد على وظيفة",
 };
 
 /** In-site notifications for offices: list, then a detail view, then the job itself. */
@@ -45,6 +46,9 @@ export default function NotificationBell({
         markRead(item);
     };
     const readAll = markAllRead;
+
+    const applicantLink = active?.type === "new_application" && /^[0-9a-f]{24}$/i.test(active.jobId)
+        ? `/dashboard?applicants=${encodeURIComponent(active.jobId)}` : null;
 
     return (
         <div className="relative">
@@ -84,11 +88,11 @@ export default function NotificationBell({
                                 )}
                                 {active.type !== "admin_removed" && (
                                     <Link
-                                        href={active.type === "job_approved" ? `/jobs/${active.jobId}` : active.type === "admin_granted" ? "/admin" : "/dashboard"}
+                                        href={applicantLink ?? (active.type === "job_approved" ? `/jobs/${active.jobId}` : active.type === "admin_granted" ? "/admin" : "/dashboard")}
                                         onClick={close}
                                         className={`${BUTTON_VARIANTS.primary} text-sm font-bold text-center rounded-lg py-2 transition`}
                                     >
-                                        {active.type === "job_approved" ? "افتح الوظيفة" : active.type === "admin_granted" ? "افتح لوحة الإدارة" : "افتح لوحة التحكم"}
+                                        {applicantLink ? "افتح قائمة المتقدمين" : active.type === "job_approved" ? "افتح الوظيفة" : active.type === "admin_granted" ? "افتح لوحة الإدارة" : "افتح لوحة التحكم"}
                                     </Link>
                                 )}
                             </div>
