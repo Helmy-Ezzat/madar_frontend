@@ -17,7 +17,11 @@ import ApplyButton from "./ApplyButton";
  * server-rendered JobDetails and the instant JobDetailsOptimistic so
  * the swap between them is visually seamless.
  */
-export default function JobDetailsHeader({ job, onClose }: { job: Job; onClose?: () => void }) {
+export default function JobDetailsHeader({ job, onClose, statusCheck = "current" }: {
+    job: Job;
+    onClose?: () => void;
+    statusCheck?: "current" | "checking" | "unavailable";
+}) {
     // Many source posts bundle several roles in one ad; the primary role
     // leads (wrapped, never under the close button) and the rest read as
     // chips instead of one chopped line.
@@ -87,12 +91,16 @@ export default function JobDetailsHeader({ job, onClose }: { job: Job; onClose?:
                     {fromNow(job.published_at)}
                 </time>
                 <div className="flex items-center gap-2 flex-wrap">
-                    {job.posted_by && (job.approval_status && job.approval_status !== "approved" ? (
-                        <span className="inline-flex items-center gap-2 py-2 px-3.5 bg-slate-100 text-slate-500 rounded-lg text-xs font-bold">
-                            انتهى التقديم على الوظيفة دي
-                        </span>
-                    ) : (
+                    {job.posted_by && (statusCheck === "current" && job.approval_status === "approved" ? (
                         <ApplyButton jobId={job._id} />
+                    ) : (
+                        <span className="inline-flex items-center gap-2 py-2 px-3.5 bg-slate-100 text-slate-500 rounded-lg text-xs font-bold">
+                            {statusCheck === "checking"
+                                ? "جاري التحقق من حالة التقديم…"
+                                : statusCheck === "current" && job.approval_status === "closed"
+                                    ? "انتهى التقديم على الوظيفة دي"
+                                    : "التقديم مش متاح حاليًا"}
+                        </span>
                     ))}
                     {job.source_link && (
                     <a
