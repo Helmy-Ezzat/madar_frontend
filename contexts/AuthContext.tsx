@@ -28,6 +28,8 @@ interface DbUser {
   officeStatus: "pending" | "approved" | "rejected" | "suspended" | null;
   officeStatusReason?: string;
   officeName: string;
+  officeDescription?: string;
+  officeCity?: string;
   licenseNumber: string;
   officeVerified?: boolean;
   isAdmin?: boolean;

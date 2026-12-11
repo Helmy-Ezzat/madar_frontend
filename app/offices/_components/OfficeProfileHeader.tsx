@@ -12,6 +12,7 @@ export default function OfficeProfileHeader({
     lastPublishedAt,
     ownerView = false,
     description,
+    city,
     chips,
     children,
     unclaimedMobile = false,
@@ -23,6 +24,7 @@ export default function OfficeProfileHeader({
     ownerView?: boolean;
     lastPublishedAt?: string;
     description?: string;
+    city?: string;
     chips?: ReactNode;
     children?: ReactNode;
     unclaimedMobile?: boolean;
@@ -58,7 +60,8 @@ export default function OfficeProfileHeader({
                     </span>
                 )}
             </div>
-            {description && <p className="text-sm text-slate-600">{description}</p>}
+            {city && <p className="text-sm text-slate-600 wrap-anywhere"><strong>المدينة:</strong> <bdi>{city}</bdi></p>}
+            {description && <p dir="auto" className="text-sm text-slate-600 whitespace-pre-line wrap-anywhere">{description}</p>}
             {children}
         </header>
     );
