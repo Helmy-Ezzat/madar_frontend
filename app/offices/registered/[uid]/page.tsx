@@ -68,6 +68,8 @@ export default async function RegisteredOfficePage({ params, searchParams }: Pro
                 name={office.name}
                 licenseNumber={office.licenseNumber}
                 jobCount={office.jobCount}
+                description={office.description}
+                city={office.city}
                 lastPublishedAt={jobs[0]?.published_at}
                 chips={office.officeVerified ? <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" /> : undefined}
             />

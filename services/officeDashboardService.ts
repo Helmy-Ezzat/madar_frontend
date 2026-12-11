@@ -36,6 +36,11 @@ export interface OfficeJobPayload {
   summary: string;
 }
 
+export type EditableOfficeProfile = { description: string; city: string };
+
+export const updateMyOfficeProfile = (profile: EditableOfficeProfile): Promise<{ data: EditableOfficeProfile }> =>
+  authedFetch('/auth/me/office-profile', { method: 'PATCH', body: JSON.stringify(profile) });
+
 // Office dashboard
 export const createOfficeJob = (payload: OfficeJobPayload) =>
   authedFetch("/jobs/mine", { method: "POST", body: JSON.stringify(payload) });

@@ -7,6 +7,7 @@ import DropdownMenu, { type DropdownItem } from "@/components/DropdownMenu";
 import Modal from "@/components/Modal";
 import { TableScroll, TH, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_CELL, STICKY_HEADER, StickyLabel } from "@/components/TableScroll";
 import { useCallback, useEffect, useRef, useState } from "react";
+import OfficeProfileEditor from "./_components/OfficeProfileEditor";
 import DashboardJobsSkeleton from "./_components/DashboardJobsSkeleton";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
@@ -357,6 +358,8 @@ export default function OfficeDashboardPage() {
                     ownerView
                     registeredMobile
                 />
+
+                {dbUser && <OfficeProfileEditor key={dbUser.firebaseUid} initial={{ description: dbUser.officeDescription ?? "", city: dbUser.officeCity ?? "" }} />}
 
                 <Button id="office-new-job-trigger" type="button" onClick={() => setPostOpen(true)} aria-haspopup="dialog"
                     className="min-h-11 self-stretch px-5 py-3 text-sm font-bold sm:self-start">

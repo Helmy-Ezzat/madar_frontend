@@ -53,6 +53,8 @@ export interface GetJobsArgs {
 }
 
 export interface RegisteredOfficePublic {
+    description?: string;
+    city?: string;
     uid: string;
     name: string;
     licenseNumber: string;
