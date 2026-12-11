@@ -528,7 +528,7 @@ export default function OfficeDashboardPage() {
                                         </div>
                                     )}
                                     {whatsappHref && (
-                                        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 font-medium text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary">
+                                        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 font-medium text-emerald-700 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-700">
                                             <MessageCircle size={17} aria-hidden="true" />
                                             تواصل على واتساب
                                         </a>
