@@ -39,11 +39,6 @@ export const displayNameField = trimmed("اكتب اسمك").pipe(
     z.string().min(2, "اكتب الاسم صح (حرفين على الأقل)"),
 );
 
-/** Saudi mobile: 05xxxxxxxx, or 5xxxxxxxx with optional +966/966 prefix. */
-export const phoneField = trimmed("اكتب رقم الجوال").pipe(
-    z.string().regex(/^(\+?966|0)?5\d{8}$/, "اكتب رقم جوال سعودي صح، زي 05xxxxxxxx"),
-);
-
 export const officeNameField = trimmed("اكتب اسم المكتب").pipe(
     z.string().min(2, "اكتب اسم المكتب صح (حرفين على الأقل)"),
 );
@@ -76,7 +71,7 @@ export const officeRequestSchema = z.object({
 
 export const applySchema = z.object({
     name: displayNameField,
-    phone: phoneField,
+    phone: z.string().regex(/^\+[1-9]\d{5,14}$/, "اكتب رقم جوال صحيح للدولة اللي اخترتها"),
     note: z.string().trim().max(500, "الملاحظة طويلة أوي (500 حرف كحد أقصى)").optional(),
 });
 
