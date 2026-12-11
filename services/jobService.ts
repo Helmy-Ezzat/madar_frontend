@@ -55,7 +55,7 @@ export const getJobs = async (args: GetJobsArgs): Promise<JobsResponse> => {
 export const getJobById = async (jobId: string): Promise<Job | null> => {
     try {
         const res = await fetch(`${API_BASE_URL}/jobs/${jobId}`, {
-            next: { revalidate: 3600 },
+            cache: "no-store",
             headers: {
                 "Accept": "application/json",
             }
