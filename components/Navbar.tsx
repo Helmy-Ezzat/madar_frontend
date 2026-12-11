@@ -135,6 +135,8 @@ export default function Navbar() {
         .charAt(0)
         .toUpperCase();
 
+    const officeDisplayName = dbUser?.officeName?.trim() || displayName;
+
     const avatar = user?.photoURL ? (
         <Image
             src={user.photoURL}
@@ -230,13 +232,24 @@ export default function Navbar() {
                                     onClick={() => setMenuOpen(false)}
                                 />
                                 <div className="absolute end-0 top-full mt-2 z-50 w-64 hidden md:block bg-white text-text-main rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
-                                    <div className="flex items-center gap-3 p-4 border-b border-slate-100">
-                                        {avatar}
-                                        <div className="min-w-0">
-                                            <p className="text-sm font-bold truncate">{displayName}</p>
-                                            <p className="text-xs text-text-muted truncate" dir="ltr">{user?.email}</p>
+                                    {isOffice ? (
+                                        <Link href="/dashboard" onClick={() => setMenuOpen(false)}
+                                            className="flex items-center gap-3 p-4 border-b border-slate-100 hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+                                            <span aria-hidden="true" className="shrink-0">{avatar}</span>
+                                            <span className="min-w-0">
+                                                <span className="block text-sm font-bold truncate">{officeDisplayName}</span>
+                                                <span className="block text-xs text-text-muted">بروفايل المكتب</span>
+                                            </span>
+                                        </Link>
+                                    ) : (
+                                        <div className="flex items-center gap-3 p-4 border-b border-slate-100">
+                                            {avatar}
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-bold truncate">{displayName}</p>
+                                                <p className="text-xs text-text-muted truncate" dir="ltr">{user?.email}</p>
+                                            </div>
                                         </div>
-                                    </div>
+                                    )}
                                     {dbUser?.role !== "office" && (
                                         <Link
                                             href="/applications"
@@ -357,6 +370,15 @@ export default function Navbar() {
                             <div className="flex items-start justify-between">
                                 {loading ? (
                                     <div className="w-12 h-12 rounded-full bg-white/20 animate-pulse" />
+                                ) : isOffice ? (
+                                    <Link href="/dashboard" onClick={() => setIsOpen(false)}
+                                        className="flex min-w-0 items-center gap-3 rounded-lg hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                                        <span aria-hidden="true" className="shrink-0 [&>div]:size-12 [&>div]:text-lg [&_img]:size-12">{avatar}</span>
+                                        <span className="min-w-0">
+                                            <span className="block text-sm font-bold truncate">{officeDisplayName}</span>
+                                            <span className="block text-xs text-white/70">بروفايل المكتب</span>
+                                        </span>
+                                    </Link>
                                 ) : (
                                     <div className="flex items-center gap-3">
                                         <div className="[&>div]:w-12 [&>div]:h-12 [&>div]:text-lg [&_img]:w-12 [&_img]:h-12">
@@ -370,7 +392,7 @@ export default function Navbar() {
                                 )}
                                 <button
                                     onClick={() => setIsOpen(false)}
-                                    className="p-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer"
+                                    className="shrink-0 p-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer"
                                     aria-label="إغلاق القائمة"
                                 >
                                     <X size={20} />
