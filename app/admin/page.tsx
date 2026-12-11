@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AdminTableFrame from "./_components/AdminTableFrame";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
 import JobsList from "./_components/JobsList";
+import SeekersPanel from "./_components/SeekersPanel";
 import OfficesList from "./_components/OfficesList";
 import { EmptyState, formatDateTime, ListError, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_HEADER, StickyLabel, STICKY_HEADER_OFFSET, SELECT_COLUMN, type ActionDef, type AdminAction } from "./_components/adminShared";
 import { useAuth } from "@/contexts/AuthContext";
@@ -80,7 +81,7 @@ const PAGE_SIZE = 30;
 export default function AdminPage() {
     const { user, dbUser, dbUserError, loading } = useAuth();
     const showToast = useToast();
-    const [section, setSection] = useState<"offices" | "jobs" | "audit" | "admins">("offices");
+    const [section, setSection] = useState<"offices" | "jobs" | "audit" | "admins" | "seekers">("offices");
     const status = "all";
     const [offices, setOffices] = useState<AdminOffice[]>([]);
     const [jobs, setJobs] = useState<AdminJob[]>([]);
@@ -193,8 +194,8 @@ export default function AdminPage() {
     }, [fetchPage]);
 
     useEffect(() => {
-        if (isAdmin) load();
-    }, [isAdmin, load]);
+        if (isAdmin && section !== "seekers") load();
+    }, [isAdmin, load, section]);
 
     const submitAddAdmin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -482,6 +483,18 @@ export default function AdminPage() {
                     >
                         الأدمن
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => setSection("seekers")}
+                        aria-pressed={section === "seekers"}
+                        className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
+                            section === "seekers"
+                                ? "bg-primary-deep text-white"
+                                : "bg-white border border-border text-text-body hover:border-primary"
+                        }`}
+                    >
+                        الباحثين عن عمل
+                    </button>
                     <Link href="/admin/telegram" className="rounded-full px-4 py-1.5 text-sm font-bold transition bg-white border border-border text-text-body hover:border-primary">
                         مكاتب تليجرام
                     </Link>
@@ -490,6 +503,7 @@ export default function AdminPage() {
                 {section === "admins" && (
                     <InfoNote small>الأدمن بيقدر يدير المكاتب والوظايف والسجل من اللوحة دي. الإضافة بإيميل حساب مسجل على مدار، ومينفعش تشيل نفسك أو آخر أدمن.</InfoNote>
                 )}
+                {section === "seekers" ? <SeekersPanel key={user?.uid} /> : <>
                 <AdminTableFrame
                         standalone={section === "audit"}
                         title={section === "offices" ? "المكاتب المسجلة" : section === "admins" ? "الأدمن" : "الوظائف"}
@@ -701,6 +715,7 @@ export default function AdminPage() {
                         />
                     </Suspense>
                 )}
+                </>}
             </div>
             {showBulkBar && (
                 <div className="fixed inset-x-0 bottom-0 z-30 bg-white border-t border-border shadow-[0_-4px_16px_rgba(15,23,42,0.08)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
