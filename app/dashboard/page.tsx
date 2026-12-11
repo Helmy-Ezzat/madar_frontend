@@ -3,6 +3,9 @@
 import { displayDigits } from "@/lib/display-digits";
 import Button from "@/components/Button";
 import StatusBadge from "@/components/StatusBadge";
+import DropdownMenu, { type DropdownItem } from "@/components/DropdownMenu";
+import Modal from "@/components/Modal";
+import { TableScroll, TH, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_CELL, STICKY_HEADER, StickyLabel } from "@/components/TableScroll";
 import { useCallback, useEffect, useState } from "react";
 import DashboardJobsSkeleton from "./_components/DashboardJobsSkeleton";
 import Link from "next/link";
@@ -22,7 +25,7 @@ import {
     upgradeToOffice,
 } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
-import { Building2, ChevronDown, CircleStop, Loader2, LogIn, MapPin, Pencil, Plus, RotateCcw, Trash2, Users } from "lucide-react";
+import { Building2, CircleStop, Loader2, LogIn, Pencil, Plus, RotateCcw, Trash2, Users } from "lucide-react";
 
 interface Applicant {
     _id: string;
@@ -45,6 +48,7 @@ export default function OfficeDashboardPage() {
     const [salary, setSalary] = useState("");
     const [experience, setExperience] = useState("");
     const [summary, setSummary] = useState("");
+    const [detailsJobId, setDetailsJobId] = useState<string | null>(null);
     const [openApplicants, setOpenApplicants] = useState<string | null>(null);
     const [upOfficeName, setUpOfficeName] = useState("");
     const [upLicense, setUpLicense] = useState("");
@@ -62,7 +66,16 @@ export default function OfficeDashboardPage() {
     const [editExperience, setEditExperience] = useState("");
     const [editSummary, setEditSummary] = useState("");
     const [savingEdit, setSavingEdit] = useState(false);
-    const [applicants, setApplicants] = useState<Record<string, Applicant[]>>({});
+    const [applicants, setApplicants] = useState<Partial<Record<string, Applicant[] | "loading" | "error">>>({});
+
+    const closeDetails = useCallback(() => setDetailsJobId(null), []);
+    const closeApplicants = useCallback(() => setOpenApplicants(null), []);
+    const closeEdit = useCallback(() => setEditingJobId(null), []);
+    const detailsJob = jobs.find((job) => job._id === detailsJobId);
+    const applicantsJob = jobs.find((job) => job._id === openApplicants);
+    const applicantList = applicantsJob ? applicants[applicantsJob._id] : undefined;
+    const editingJob = jobs.find((job) => job._id === editingJobId);
+    const jobTitle = (job: Job) => displayDigits(job.job_info?.job_titles?.[0] || "وظيفة بدون عنوان");
 
     const isOffice = dbUser?.role === "office";
     const approved = isOffice && dbUser?.officeStatus === "approved";
@@ -291,18 +304,15 @@ export default function OfficeDashboardPage() {
         }
     };
 
-    const toggleApplicants = async (jobId: string) => {
-        if (openApplicants === jobId) {
-            setOpenApplicants(null);
-            return;
-        }
+    const openJobApplicants = async (jobId: string) => {
         setOpenApplicants(jobId);
-        if (!applicants[jobId]) {
+        if (applicants[jobId] === undefined || applicants[jobId] === "error") {
+            setApplicants((prev) => ({ ...prev, [jobId]: "loading" }));
             try {
                 const res = await getOfficeJobApplicants(jobId);
                 setApplicants((prev) => ({ ...prev, [jobId]: res.data ?? [] }));
             } catch {
-                setApplicants((prev) => ({ ...prev, [jobId]: [] }));
+                setApplicants((prev) => ({ ...prev, [jobId]: "error" }));
             }
         }
     };
@@ -356,134 +366,147 @@ export default function OfficeDashboardPage() {
                 </section>
 
                 {/* My postings */}
-                <section className="flex flex-col gap-3">
+                <section className="flex min-w-0 flex-col gap-3">
                     <h2 className="text-lg font-bold text-text-main">وظائفي ({jobs.length})</h2>
                     {loadingJobs ? (
                         <DashboardJobsSkeleton />
                     ) : jobs.length === 0 ? (
                         <p className="text-text-muted text-sm bg-white border border-border rounded-2xl p-6 text-center">لسه منزلتش وظائف. نزّل أول وظيفة من الفورم اللي فوق.</p>
                     ) : (
-                        jobs.map((job) => (
-                            <article key={job._id} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-3">
-                                <div className="min-w-0 space-y-2">
-                                    <h3 className="text-start font-bold text-text-main [overflow-wrap:anywhere]"><bdi>{job.job_info?.job_titles?.[0]}</bdi></h3>
-                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-text-muted">
-                                        <StatusBadge
-                                            status={job.approval_status || "pending"}
-                                            plain
-                                            job
-                                            label={job.approval_status === "suspended" ? "موقوفة من الإدارة" : undefined}
-                                        />
-                                        {job.job_info?.location && (
-                                            <span className="inline-flex min-w-0 items-center gap-1 [overflow-wrap:anywhere]">
-                                                <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
-                                                <bdi>{job.job_info.location}</bdi>
-                                            </span>
-                                        )}
-                                        {job.job_info?.salary && <span className="min-w-0 [overflow-wrap:anywhere]"><bdi>{displayDigits(job.job_info.salary)}</bdi></span>}
-                                    </div>
-                                    {(job.approval_status === "rejected" || job.approval_status === "suspended") && (job as { approval_reason?: string }).approval_reason && (
-                                        <p className="text-xs text-red-700 [overflow-wrap:anywhere]">السبب: {(job as { approval_reason?: string }).approval_reason}</p>
-                                    )}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-border-light pt-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleApplicants(job._id)}
-                                        aria-expanded={openApplicants === job._id}
-                                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-primary hover:bg-primary/5 transition focus-visible:outline-2 focus-visible:outline-offset-2"
-                                    >
-                                        <Users aria-hidden="true" className="size-4 shrink-0" />
-                                        المتقدمين
-                                        <ChevronDown aria-hidden="true" className={`size-3.5 shrink-0 transition-transform ${openApplicants === job._id ? "rotate-180" : ""}`} />
-                                    </button>
-                                    {["approved", "closed", "pending", null, undefined, ""].includes(job.approval_status ?? null) && (
-                                        <button
-                                            type="button"
-                                            onClick={() => (editingJobId === job._id ? setEditingJobId(null) : startEdit(job))}
-                                            className="inline-flex items-center gap-1.5 text-primary hover:bg-primary/5 min-h-11 text-xs font-bold px-2.5 rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2"
-                                        >
-                                            {editingJobId !== job._id && <Pencil aria-hidden="true" className="size-4 shrink-0" />}
-                                            {editingJobId === job._id ? "إلغاء" : "تعديل"}
-                                        </button>
-                                    )}
-                                    {job.approval_status === "approved" && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setConfirmCloseJob(job._id)}
-                                            className="inline-flex items-center gap-1.5 text-amber-800 hover:bg-amber-50 min-h-11 text-xs font-bold px-2.5 rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2"
-                                        >
-                                            <CircleStop aria-hidden="true" className="size-4 shrink-0" />
-                                            إنهاء التقديم
-                                        </button>
-                                    )}
-                                    {job.approval_status === "closed" && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setConfirmReopenJob(job._id)}
-                                            className="inline-flex items-center gap-1.5 text-green-700 hover:bg-green-50 min-h-11 text-xs font-bold px-2.5 rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2"
-                                        >
-                                            <RotateCcw aria-hidden="true" className="size-4 shrink-0" />
-                                            إعادة فتح التقديم
-                                        </button>
-                                    )}
-                                    <button
-                                        type="button"
-                                        onClick={() => setConfirmDeleteJob(job._id)}
-                                        className="ms-auto inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-red-700 hover:bg-red-50 transition focus-visible:outline-2 focus-visible:outline-offset-2"
-                                        aria-label="حذف الوظيفة"
-                                    >
-                                        <Trash2 aria-hidden="true" className="size-4 shrink-0" />
-                                        حذف
-                                    </button>
-                                </div>
-                                {editingJobId === job._id && (
-                                    <form noValidate onSubmit={submitEdit} className="border-t border-border-light pt-3 flex flex-col gap-3">
-                                        <p className="text-xs text-text-muted">أي تعديل بيرجع الوظيفة للمراجعة قبل ما تظهر تاني.</p>
-                                        <FloatingInput id={`edit-title-${job._id}`} type="text" label="المسمى الوظيفي" value={editTitle} onChange={(e) => { setEditTitle(e.target.value); if (editErrors.title) setEditErrors((p) => ({ ...p, title: "" })); }} error={editErrors.title} required />
-                                        <FloatingInput id={`edit-location-${job._id}`} type="text" label="المدينة / الدولة" value={editLocation} onChange={(e) => { setEditLocation(e.target.value); if (editErrors.location) setEditErrors((p) => ({ ...p, location: "" })); }} error={editErrors.location} required />
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            <FloatingInput id={`edit-salary-${job._id}`} type="text" label="الراتب (اختياري)" value={editSalary} onChange={(e) => { setEditSalary(e.target.value); if (editErrors.salary) setEditErrors((p) => ({ ...p, salary: "" })); }} error={editErrors.salary} />
-                                            <FloatingInput id={`edit-experience-${job._id}`} type="text" label="الخبرة المطلوبة (اختياري)" value={editExperience} onChange={(e) => { setEditExperience(e.target.value); if (editErrors.experience) setEditErrors((p) => ({ ...p, experience: "" })); }} error={editErrors.experience} />
-                                        </div>
-                                        <textarea
-                                            value={editSummary}
-                                            onChange={(e) => { setEditSummary(e.target.value); if (editErrors.summary) setEditErrors((p) => ({ ...p, summary: "" })); }}
-                                            aria-invalid={!!editErrors.summary}
-                                            required
-                                            rows={4}
-                                            className={`w-full rounded-lg border px-3 py-2.5 text-sm focus:outline-none resize-y ${editErrors.summary ? "border-red-500 focus:border-red-500" : "border-border focus:border-primary"}`}
-                                        />
-                                        {editErrors.summary && <p className="text-red-500 text-sm" role="alert">{editErrors.summary}</p>}
-                                        <Button
-                                            type="submit"
-                                            disabled={savingEdit}
-                                            className="font-bold py-2.5 text-sm"
-                                        >
-                                            {savingEdit ? "جاري الحفظ..." : "احفظ التعديل"}
-                                        </Button>
-                                    </form>
-                                )}
-                                {openApplicants === job._id && (
-                                    <div className="border-t border-border-light pt-3 flex flex-col gap-2">
-                                        {(applicants[job._id] ?? []).length === 0 ? (
-                                            <p className="text-text-muted text-sm">لسه مفيش متقدمين على الوظيفة دي.</p>
-                                        ) : (
-                                            (applicants[job._id] ?? []).map((a) => (
-                                                <div key={a._id} className="bg-surface rounded-xl p-3.5 text-sm flex flex-col gap-1">
-                                                    <p className="font-bold text-text-main">{a.name} <span className="text-text-muted font-normal" dir="ltr">{displayDigits(a.phone)}</span></p>
-                                                    {a.note && <p className="text-text-body">{a.note}</p>}
-                                                    <p className="text-text-muted text-xs" dir="ltr">{a.applicantEmail}</p>
-                                                </div>
-                                            ))
-                                        )}
-                                    </div>
-                                )}
-                            </article>
-                        ))
+                        <TableScroll label="وظائفي">
+                            <table className="w-full min-w-[626px] table-fixed">
+                                <caption className="sr-only">الوظائف اللي نزلها المكتب</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" className={`${TH} ${STICKY_HEADER} sticky-cell-edge w-[128px] sm:w-[26%]`}>الوظيفة</th>
+                                        <th scope="col" className={`${TH} w-[103px] sm:w-[17%]`}>الحالة</th>
+                                        <th scope="col" className={`${TH} w-[96px] sm:w-[16%]`}>المتقدمين</th>
+                                        <th scope="col" className={TH}>المدينة</th>
+                                        <th scope="col" className={TH}>الراتب</th>
+                                        <th scope="col" className={`${TH} w-[76px]`}>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {jobs.map((job) => {
+                                        const status = job.approval_status || "pending";
+                                        const title = jobTitle(job);
+                                        const items: DropdownItem[] = [];
+                                        if (["approved", "closed", "pending"].includes(status)) items.push({
+                                            key: "edit", label: "تعديل", icon: <Pencil aria-hidden="true" className="size-4 shrink-0" />,
+                                            onSelect: () => startEdit(job),
+                                        });
+                                        if (status === "approved") items.push({
+                                            key: "close", label: "إنهاء التقديم", tone: "warn", icon: <CircleStop aria-hidden="true" className="size-4 shrink-0" />,
+                                            onSelect: () => setConfirmCloseJob(job._id),
+                                        });
+                                        if (status === "closed") items.push({
+                                            key: "reopen", label: "إعادة فتح التقديم", tone: "info", icon: <RotateCcw aria-hidden="true" className="size-4 shrink-0" />,
+                                            onSelect: () => setConfirmReopenJob(job._id),
+                                        });
+                                        items.push({
+                                            key: "delete", label: "حذف", tone: "danger", icon: <Trash2 aria-hidden="true" className="size-4 shrink-0" />,
+                                            onSelect: () => setConfirmDeleteJob(job._id),
+                                        });
+                                        return (
+                                            <tr key={job._id} className={TABLE_ROW}>
+                                                <th scope="row" className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`}>
+                                                    <button type="button" onClick={() => setDetailsJobId(job._id)} aria-haspopup="dialog"
+                                                        className="block w-full text-start text-primary hover:underline rounded cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                                        <StickyLabel>{title}</StickyLabel>
+                                                    </button>
+                                                </th>
+                                                <td className={TD}>
+                                                    <StatusBadge status={status} job />
+                                                </td>
+                                                <td className={TD}>
+                                                    <button type="button" onClick={() => openJobApplicants(job._id)} aria-haspopup="dialog" aria-label={`المتقدمين: ${title}`}
+                                                        className="inline-flex min-h-9 items-center gap-1 rounded-lg text-xs font-bold text-primary hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                                        <Users aria-hidden="true" className="size-3.5 shrink-0" /> عرض
+                                                    </button>
+                                                </td>
+                                                <td className={`${TD_META} [overflow-wrap:anywhere]`}><bdi>{displayDigits(job.job_info?.location || "–")}</bdi></td>
+                                                <td className={`${TD_META} [overflow-wrap:anywhere]`}><bdi>{displayDigits(job.job_info?.salary || "–")}</bdi></td>
+                                                <td className={TD}><DropdownMenu items={items} ariaLabel={`إجراءات: ${title}`} /></td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </TableScroll>
                     )}
                 </section>
             </div>
+            <Modal open={!!detailsJob} title={detailsJob ? jobTitle(detailsJob) : "تفاصيل الوظيفة"} onClose={closeDetails} size="wide">
+                {detailsJob && (
+                    <div className="flex flex-col gap-4 text-sm text-text-body [overflow-wrap:anywhere]">
+                        <div><StatusBadge status={detailsJob.approval_status || "pending"} job label={detailsJob.approval_status === "suspended" ? "موقوفة من الإدارة" : undefined} /></div>
+                        <dl className="grid grid-cols-2 gap-3">
+                            {[["المدينة", detailsJob.job_info?.location], ["الراتب", detailsJob.job_info?.salary], ["الخبرة المطلوبة", detailsJob.job_info?.experience]].map(([label, value]) => (
+                                <div key={label} className="min-w-0 rounded-xl bg-surface p-3">
+                                    <dt className="text-xs text-text-muted">{label}</dt>
+                                    <dd className="mt-1 font-bold text-text-main"><bdi>{displayDigits(value || "غير محدد")}</bdi></dd>
+                                </div>
+                            ))}
+                        </dl>
+                        {detailsJob.job_info?.summary && <div><h3 className="mb-1 font-bold text-text-main">تفاصيل الوظيفة</h3><p className="whitespace-pre-wrap" dir="auto">{displayDigits(detailsJob.job_info.summary)}</p></div>}
+                        {["rejected", "suspended"].includes(detailsJob.approval_status || "") && (detailsJob as { approval_reason?: string }).approval_reason && (
+                            <p className="text-red-700">السبب: {displayDigits((detailsJob as Job & { approval_reason?: string }).approval_reason || "")}</p>
+                        )}
+                    </div>
+                )}
+            </Modal>
+            <Modal open={!!applicantsJob} title={applicantsJob ? `المتقدمين: ${jobTitle(applicantsJob)}` : "المتقدمين"} onClose={closeApplicants} size="wide">
+                {applicantsJob && (applicantList === undefined || applicantList === "loading" ? (
+                    <p role="status" className="text-text-muted text-sm">جاري تحميل المتقدمين...</p>
+                ) : applicantList === "error" ? (
+                    <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm text-text-body">
+                        معرفناش نحمّل المتقدمين.
+                        <Button type="button" onClick={() => openJobApplicants(applicantsJob._id)}>حاول تاني</Button>
+                    </div>
+                ) : applicantList.length === 0 ? (
+                    <p className="text-text-muted text-sm">لسه مفيش متقدمين على الوظيفة دي.</p>
+                ) : (
+                    <ul className="flex flex-col gap-2">
+                        {applicantList.map((a) => (
+                            <li key={a._id} className="bg-surface rounded-xl p-3.5 text-sm flex flex-col gap-1 [overflow-wrap:anywhere]">
+                                <p className="font-bold text-text-main">{a.name} <bdi className="text-text-muted font-normal" dir="ltr">{displayDigits(a.phone)}</bdi></p>
+                                {a.note && <p className="text-text-body">{a.note}</p>}
+                                <p className="text-text-muted text-xs" dir="ltr">{a.applicantEmail}</p>
+                            </li>
+                        ))}
+                    </ul>
+                ))}
+            </Modal>
+            <Modal open={!!editingJob} title="تعديل الوظيفة" onClose={closeEdit}>
+                {editingJob && (
+                    <form noValidate onSubmit={submitEdit} className="flex flex-col gap-3">
+                        <p className="text-xs text-text-muted">أي تعديل بيرجع الوظيفة للمراجعة قبل ما تظهر تاني.</p>
+                        <FloatingInput id={`edit-title-${editingJob._id}`} type="text" label="المسمى الوظيفي" value={editTitle} onChange={(e) => { setEditTitle(e.target.value); if (editErrors.title) setEditErrors((p) => ({ ...p, title: "" })); }} error={editErrors.title} required />
+                        <FloatingInput id={`edit-location-${editingJob._id}`} type="text" label="المدينة / الدولة" value={editLocation} onChange={(e) => { setEditLocation(e.target.value); if (editErrors.location) setEditErrors((p) => ({ ...p, location: "" })); }} error={editErrors.location} required />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <FloatingInput id={`edit-salary-${editingJob._id}`} type="text" label="الراتب (اختياري)" value={editSalary} onChange={(e) => { setEditSalary(e.target.value); if (editErrors.salary) setEditErrors((p) => ({ ...p, salary: "" })); }} error={editErrors.salary} />
+                            <FloatingInput id={`edit-experience-${editingJob._id}`} type="text" label="الخبرة المطلوبة (اختياري)" value={editExperience} onChange={(e) => { setEditExperience(e.target.value); if (editErrors.experience) setEditErrors((p) => ({ ...p, experience: "" })); }} error={editErrors.experience} />
+                        </div>
+                        <textarea
+                            aria-label="تفاصيل الوظيفة"
+                            value={editSummary}
+                            onChange={(e) => { setEditSummary(e.target.value); if (editErrors.summary) setEditErrors((p) => ({ ...p, summary: "" })); }}
+                            aria-invalid={!!editErrors.summary}
+                            required
+                            rows={4}
+                            className={`w-full rounded-lg border px-3 py-2.5 text-sm focus:outline-none resize-y ${editErrors.summary ? "border-red-500 focus:border-red-500" : "border-border focus:border-primary"}`}
+                        />
+                        {editErrors.summary && <p className="text-red-500 text-sm" role="alert">{editErrors.summary}</p>}
+                        <Button
+                            type="submit"
+                            disabled={savingEdit}
+                            className="font-bold py-2.5 text-sm"
+                        >
+                            {savingEdit ? "جاري الحفظ..." : "احفظ التعديل"}
+                        </Button>
+                    </form>
+                )}
+            </Modal>
             <ConfirmDialog
                 open={confirmCloseJob !== null}
                 title="إنهاء التقديم على الوظيفة دي؟ هتفضل ظاهرة عندك هنا بحالة انتهى التقديم ومحدش هيقدر يقدم عليها تاني."
