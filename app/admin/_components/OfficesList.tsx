@@ -28,14 +28,14 @@ const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) 
             <td className={`${TD_META} text-right overflow-hidden`} dir="ltr"><span className="block whitespace-nowrap" title={office.email}>{office.email}</span></td>
             <td className={`${TD} break-words`}><bdi dir="ltr" className="whitespace-nowrap">{displayDigits(office.licenseNumber) || EMPTY}</bdi></td>
             <td className={`${TD} break-words`}>{office.displayName || EMPTY}</td>
-            <td className={`${TD_META} whitespace-nowrap`}>{formatDate(office.createdAt)}</td>
-            <td className={TD}>
-                <div className="flex flex-col gap-1">
+            <td className={`${TD_META} max-md:px-1 max-md:text-end max-md:text-[11px] whitespace-nowrap`}>{formatDate(office.createdAt)}</td>
+            <td className={`${TD} max-md:px-1`}>
+                <div className="flex min-w-0 flex-col gap-1 max-md:[&>span:first-child]:px-1.5 max-md:[&>span:first-child]:text-[11px]">
                     <StatusBadge status={office.officeStatus} office />
-                    {showReason(office) && <span className="text-red-500 text-xs">السبب: {office.officeStatusReason}</span>}
+                    {showReason(office) && <span className="break-words text-red-500 text-xs">السبب: {office.officeStatusReason}</span>}
                 </div>
             </td>
-            <td className={TD}>
+            <td className={`${TD} max-md:px-1`}>
                 <div className="flex items-center gap-2 flex-nowrap md:flex-wrap">
                     <ActionButtons id={office._id} subject={name} actions={officeActions(office.officeStatus, office.officeVerified)} busy={busy} onAction={onAction} />
                 </div>
@@ -56,17 +56,17 @@ const EMPTY = <span className="text-text-muted">—</span>;
 export default function OfficesList({ offices, actingId, onAction }: ListProps) {
     return (
         <TableScroll label="المكاتب المسجلة">
-                <table className="w-full min-w-[820px] table-fixed">
+                <table className="w-full min-w-[774px] table-fixed md:min-w-[820px]">
                     <caption className="sr-only">جدول المكاتب: الاسم والبريد والترخيص والمسؤول وتاريخ التسجيل والحالة والإجراءات</caption>
                     <thead>
                         <tr>
                             <th scope="col" className={`${TH} w-[130px] md:w-[20%] ${STICKY_HEADER} sticky-cell-edge`}>المكتب</th>
                             <th scope="col" className={`${TH} w-[230px] md:w-[24%]`}>الإيميل</th>
-                            <th scope="col" className={`${TH} w-[10%]`}>الترخيص</th>
-                            <th scope="col" className={`${TH} w-[13%]`}>المسؤول</th>
-                            <th scope="col" className={`${TH} w-[9%]`}>التسجيل</th>
-                            <th scope="col" className={`${TH} w-[10%]`}>الحالة</th>
-                            <th scope="col" className={`${TH} w-[14%]`}>الإجراءات</th>
+                            <th scope="col" className={`${TH} w-[88px] md:w-[10%]`}>الترخيص</th>
+                            <th scope="col" className={`${TH} w-[124px] md:w-[13%]`}>المسؤول</th>
+                            <th scope="col" className={`${TH} max-md:px-1.5 w-[72px] md:w-[9%]`}>التسجيل</th>
+                            <th scope="col" className={`${TH} max-md:px-1.5 w-[84px] md:w-[10%]`}>الحالة</th>
+                            <th scope="col" className={`${TH} max-md:px-1 max-md:text-[10px] w-[46px] md:w-[14%]`}>الإجراءات</th>
                         </tr>
                     </thead>
                     <tbody>
