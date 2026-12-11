@@ -88,13 +88,13 @@ const JobRow = memo(function JobRow({ job, selected, busy, onSelect, onOpen, onA
             <td className={`${TD_META} whitespace-nowrap`}>{dateOf(job)}</td>
             <td className={TD}>
                 <div className="flex flex-col gap-1">
-                    <StatusBadge status={job.review_revision ? "pending" : job.approval_status} job label={job.review_revision ? "تعديل تحت المراجعة" : undefined} />
+                    <StatusBadge status={job.review_revision ? "pending" : job.approval_status} job label={job.review_revision ? (job.review_revision.intent === "reopen" ? "إعادة فتح تحت المراجعة" : "تعديل تحت المراجعة") : undefined} />
                     {showReason(job) && <span className="text-red-500 text-xs">السبب: {job.approval_reason}</span>}
                 </div>
             </td>
             <td className={TD}>
                 <div className="flex items-center gap-2 flex-nowrap md:flex-wrap">
-                    <ActionButtons id={id} subject={title} actions={jobActions(job.review_revision ? "pending" : job.approval_status || "pending").map((def) => job.review_revision && def.action === "approve" ? { ...def, label: "اعتماد التعديل" } : def)} busy={busy} onAction={(jobId, def) => onAction(jobId, def, job.review_revision?.token)} />
+                    <ActionButtons id={id} subject={title} actions={jobActions(job.review_revision ? "pending" : job.approval_status || "pending").map((def) => job.review_revision && def.action === "approve" ? { ...def, label: job.review_revision.intent === "reopen" ? "اعتماد إعادة الفتح" : "اعتماد التعديل" } : def)} busy={busy} onAction={(jobId, def) => onAction(jobId, def, job.review_revision?.token)} />
                     <DetailsButton id={id} subject={title} onOpen={onOpen} />
                 </div>
             </td>

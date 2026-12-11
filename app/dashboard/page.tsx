@@ -383,7 +383,7 @@ export default function OfficeDashboardPage() {
                                             key: "close", label: "إنهاء التقديم", tone: "warn", icon: <CircleStop aria-hidden="true" className="size-4 shrink-0" />,
                                             onSelect: () => setConfirmCloseJob(job._id),
                                         });
-                                        if (status === "closed") items.push({
+                                        if (status === "closed" && job.office_revision?.intent !== "reopen") items.push({
                                             key: "reopen", label: "إعادة فتح التقديم", tone: "info", icon: <RotateCcw aria-hidden="true" className="size-4 shrink-0" />,
                                             onSelect: () => setConfirmReopenJob(job._id),
                                         });
@@ -401,7 +401,7 @@ export default function OfficeDashboardPage() {
                                                 </th>
                                                 <td className={TD}>
                                                     <StatusBadge status={status} job />
-                                                    {job.office_revision && <span className="mt-1 block text-[11px] text-text-muted">{job.office_revision.state === "review" ? "تعديل تحت المراجعة" : "مسودة تعديل"}</span>}
+                                                    {job.office_revision && <span className="mt-1 block text-[11px] text-text-muted">{job.office_revision.state === "draft" ? "مسودة تعديل" : job.office_revision.intent === "reopen" ? "إعادة الفتح تحت المراجعة" : "تعديل تحت المراجعة"}</span>}
                                                 </td>
                                                 <td className={TD}>
                                                     <button type="button" onClick={() => openJobApplicants(job._id)} aria-haspopup="dialog" aria-label={`المتقدمين: ${title}`}
