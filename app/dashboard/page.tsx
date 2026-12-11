@@ -6,7 +6,7 @@ import StatusBadge from "@/components/StatusBadge";
 import DropdownMenu, { type DropdownItem } from "@/components/DropdownMenu";
 import Modal from "@/components/Modal";
 import { TableScroll, TH, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_CELL, STICKY_HEADER, StickyLabel } from "@/components/TableScroll";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import DashboardJobsSkeleton from "./_components/DashboardJobsSkeleton";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
@@ -43,6 +43,10 @@ export default function OfficeDashboardPage() {
     const [jobs, setJobs] = useState<Job[]>([]);
     const [loadingJobs, setLoadingJobs] = useState(false);
     const [posting, setPosting] = useState(false);
+    const [postOpen, setPostOpen] = useState(false);
+    const [postFailure, setPostFailure] = useState("");
+    const postForm = useRef<HTMLFormElement>(null);
+    const postFormTitle = "نزّل وظيفة جديدة";
     const [title, setTitle] = useState("");
     const [location, setLocation] = useState("");
     const [salary, setSalary] = useState("");
@@ -68,6 +72,16 @@ export default function OfficeDashboardPage() {
     const [savingEdit, setSavingEdit] = useState(false);
     const [applicants, setApplicants] = useState<Partial<Record<string, Applicant[] | "loading" | "error">>>({});
 
+    const dismissPost = useCallback(() => {
+        setPostOpen(false);
+        requestAnimationFrame(() => document.getElementById("office-new-job-trigger")?.focus({ preventScroll: true }));
+    }, []);
+    const closePost = useCallback(() => {
+        if (!posting) dismissPost();
+    }, [dismissPost, posting]);
+    useEffect(() => {
+        if (postOpen) postForm.current?.focus({ preventScroll: true });
+    }, [postOpen]);
     const closeDetails = useCallback(() => setDetailsJobId(null), []);
     const closeApplicants = useCallback(() => setOpenApplicants(null), []);
     const closeEdit = useCallback(() => setEditingJobId(null), []);
@@ -197,6 +211,8 @@ export default function OfficeDashboardPage() {
 
     const submitJob = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (posting) return;
+        setPostFailure("");
         const v = validateFields(jobFormSchema, { title, location, summary, salary: salary || undefined, experience: experience || undefined });
         if (!v.ok) {
             setPostErrors(v.errors);
@@ -208,9 +224,10 @@ export default function OfficeDashboardPage() {
             await createOfficeJob({ title, location, summary, salary: salary || undefined, experience: experience || undefined });
             showToast("الوظيفة اتنشرت");
             setTitle(""); setLocation(""); setSalary(""); setExperience(""); setSummary("");
+            dismissPost();
             await loadJobs();
         } catch (err) {
-            showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
+            setPostFailure(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
         } finally {
             setPosting(false);
         }
@@ -331,39 +348,11 @@ export default function OfficeDashboardPage() {
                     )}
                 </div>
 
-                {/* Post a job */}
-                <section className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-4">
-                    <h2 className="text-lg font-bold text-text-main">نزّل وظيفة جديدة</h2>
-                    <form noValidate onSubmit={submitJob} className="flex flex-col gap-4">
-                        <FloatingInput id="job-title" type="text" label="المسمى الوظيفي" value={title} onChange={(e) => { setTitle(e.target.value); if (postErrors.title) setPostErrors((p) => ({ ...p, title: "" })); }} error={postErrors.title} required />
-                        <FloatingInput id="job-location" type="text" label="المدينة / الدولة" value={location} onChange={(e) => { setLocation(e.target.value); if (postErrors.location) setPostErrors((p) => ({ ...p, location: "" })); }} error={postErrors.location} required />
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <FloatingInput id="job-salary" type="text" label="الراتب (اختياري)" value={salary} onChange={(e) => { setSalary(e.target.value); if (postErrors.salary) setPostErrors((p) => ({ ...p, salary: "" })); }} error={postErrors.salary} />
-                            <FloatingInput id="job-experience" type="text" label="الخبرة المطلوبة (اختياري)" value={experience} onChange={(e) => { setExperience(e.target.value); if (postErrors.experience) setPostErrors((p) => ({ ...p, experience: "" })); }} error={postErrors.experience} />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor="job-summary" className="text-sm font-semibold text-text-main">تفاصيل الوظيفة</label>
-                            <textarea
-                                id="job-summary"
-                                value={summary}
-                                onChange={(e) => { setSummary(e.target.value); if (postErrors.summary) setPostErrors((p) => ({ ...p, summary: "" })); }}
-                                aria-invalid={!!postErrors.summary}
-                                required
-                                rows={5}
-                                className={`w-full rounded-lg border px-3 py-2.5 text-sm focus:outline-none resize-y ${postErrors.summary ? "border-red-500 focus:border-red-500" : "border-border focus:border-primary"}`}
-                            />
-                            {postErrors.summary && <p className="text-red-500 text-sm" role="alert">{postErrors.summary}</p>}
-                        </div>
-                        <Button
-                            type="submit"
-                            disabled={posting}
-                            className="font-bold py-3"
-                        >
-                            {!posting && <Plus aria-hidden="true" className="size-4 shrink-0" />}
-                            {posting ? "جاري النشر..." : "انشر الوظيفة"}
-                        </Button>
-                    </form>
-                </section>
+                <Button id="office-new-job-trigger" type="button" onClick={() => setPostOpen(true)} aria-haspopup="dialog"
+                    className="min-h-11 self-stretch px-5 py-3 text-sm font-bold sm:self-start">
+                    <Plus aria-hidden="true" className="size-4 shrink-0" />
+                    {postFormTitle}
+                </Button>
 
                 {/* My postings */}
                 <section className="flex min-w-0 flex-col gap-3">
@@ -371,7 +360,7 @@ export default function OfficeDashboardPage() {
                     {loadingJobs ? (
                         <DashboardJobsSkeleton />
                     ) : jobs.length === 0 ? (
-                        <p className="text-text-muted text-sm bg-white border border-border rounded-2xl p-6 text-center">لسه منزلتش وظائف. نزّل أول وظيفة من الفورم اللي فوق.</p>
+                        <p className="text-text-muted text-sm bg-white border border-border rounded-2xl p-6 text-center">لسه منزلتش وظائف. ابدأ من زر «نزّل وظيفة جديدة».</p>
                     ) : (
                         <TableScroll label="وظائفي">
                             <table className="w-full min-w-[626px] table-fixed">
@@ -436,6 +425,38 @@ export default function OfficeDashboardPage() {
                     )}
                 </section>
             </div>
+            <Modal open={postOpen} title={postFormTitle} onClose={closePost}>
+                <form ref={postForm} tabIndex={-1} noValidate onSubmit={submitJob} aria-busy={posting} className="flex flex-col gap-4 outline-none">
+                    <FloatingInput id="job-title" type="text" label="المسمى الوظيفي" value={title} onChange={(e) => { setTitle(e.target.value); if (postErrors.title) setPostErrors((p) => ({ ...p, title: "" })); }} error={postErrors.title} required />
+                    <FloatingInput id="job-location" type="text" label="المدينة / الدولة" value={location} onChange={(e) => { setLocation(e.target.value); if (postErrors.location) setPostErrors((p) => ({ ...p, location: "" })); }} error={postErrors.location} required />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <FloatingInput id="job-salary" type="text" label="الراتب (اختياري)" value={salary} onChange={(e) => { setSalary(e.target.value); if (postErrors.salary) setPostErrors((p) => ({ ...p, salary: "" })); }} error={postErrors.salary} />
+                        <FloatingInput id="job-experience" type="text" label="الخبرة المطلوبة (اختياري)" value={experience} onChange={(e) => { setExperience(e.target.value); if (postErrors.experience) setPostErrors((p) => ({ ...p, experience: "" })); }} error={postErrors.experience} />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                        <label htmlFor="job-summary" className="text-sm font-semibold text-text-main">تفاصيل الوظيفة</label>
+                        <textarea
+                            id="job-summary"
+                            value={summary}
+                            onChange={(e) => { setSummary(e.target.value); if (postErrors.summary) setPostErrors((p) => ({ ...p, summary: "" })); }}
+                            aria-invalid={!!postErrors.summary}
+                            required
+                            rows={5}
+                            className={`w-full rounded-lg border px-3 py-2.5 text-sm focus:outline-none resize-y ${postErrors.summary ? "border-red-500 focus:border-red-500" : "border-border focus:border-primary"}`}
+                        />
+                        {postErrors.summary && <p className="text-red-500 text-sm" role="alert">{postErrors.summary}</p>}
+                    </div>
+                    {postFailure && <p role="alert" className="text-sm text-red-700">{postFailure}</p>}
+                    <Button
+                        type="submit"
+                        disabled={posting}
+                        className="font-bold py-3"
+                    >
+                        {!posting && <Plus aria-hidden="true" className="size-4 shrink-0" />}
+                        {posting ? "جاري النشر..." : "انشر الوظيفة"}
+                    </Button>
+                </form>
+            </Modal>
             <Modal open={!!detailsJob} title={detailsJob ? jobTitle(detailsJob) : "تفاصيل الوظيفة"} onClose={closeDetails} size="wide">
                 {detailsJob && (
                     <div className="flex flex-col gap-4 text-sm text-text-body [overflow-wrap:anywhere]">
