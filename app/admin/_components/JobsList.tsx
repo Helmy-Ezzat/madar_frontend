@@ -14,25 +14,28 @@ interface RowProps {
     busy: boolean;
     onSelect: (id: string, checked: boolean) => void;
     onOpen: (id: string) => void;
-    onAction: (id: string, def: ActionDef) => void;
+    onAction: (id: string, def: ActionDef, reviewToken?: string) => void;
 }
 
-const jobTitle = (job: AdminJob) => job.job_info?.job_titles?.[0] || "وظيفة بدون مسمى";
+const reviewInfo = (job: AdminJob) => job.review_revision?.info ?? job.job_info;
+const jobTitle = (job: AdminJob) => reviewInfo(job)?.job_titles?.[0] || "وظيفة بدون مسمى";
 const sourceLabel = (job: AdminJob) => (job.posted_by ? "مكتب على مدار" : job.channel_title || job.source_platform || "مصدر خارجي");
 const dateOf = (job: AdminJob) => formatDate(job.published_at || job.created_at);
 const showReason = (job: AdminJob) => !!job.approval_reason && (job.approval_status === "rejected" || job.approval_status === "suspended");
 
 function JobDetails({ job, id }: { job: AdminJob; id: string }) {
-    const info = job.job_info;
+    const info = reviewInfo(job);
+    const text = job.review_revision?.rawText ?? job.raw_text;
     return (
         <div id={id} className="flex flex-col gap-2 text-xs leading-6 text-text-body">
+            {job.review_revision && <p className="font-bold">النسخة المعدّلة للمراجعة</p>}
             {info?.experience && <p><span className="font-bold">الخبرة:</span> {displayDigits(info.experience)}</p>}
             {info?.summary && <p className="whitespace-pre-line">{displayDigits(info.summary)}</p>}
             {job.company_description && <p className="whitespace-pre-line text-text-muted">{displayDigits(job.company_description)}</p>}
-            {job.raw_text && (
+            {text && (
                 <div className="bg-surface-hover rounded-lg p-3">
                     <p className="font-bold mb-1">النص الأصلي</p>
-                    <p className="whitespace-pre-wrap break-words text-text-muted">{displayDigits(job.raw_text)}</p>
+                    <p className="whitespace-pre-wrap break-words text-text-muted">{displayDigits(text)}</p>
                 </div>
             )}
             <p className="flex items-center gap-3 flex-wrap">
@@ -63,7 +66,7 @@ function DetailsButton({ id, subject, onOpen }: { id: string; subject: string; o
 const JobRow = memo(function JobRow({ job, selected, busy, onSelect, onOpen, onAction }: RowProps) {
     const id = job._id;
     const title = jobTitle(job);
-    const pending = job.approval_status === "pending";
+    const pending = !job.review_revision && (!job.approval_status || job.approval_status === "pending");
     return (
         <tr className={TABLE_ROW}>
             <td className={`px-3 py-2 md:py-3 ${SELECT_COLUMN} ${STICKY_CELL} bg-white group-hover:bg-surface`}>
@@ -79,19 +82,19 @@ const JobRow = memo(function JobRow({ job, selected, busy, onSelect, onOpen, onA
                 </span>
                 {job.license_number && <span className="block text-text-muted text-xs">ترخيص {displayDigits(job.license_number)}</span>}
             </td>
-            <td className={TD}>{job.job_info?.location || "—"}</td>
-            <td className={`${TD} whitespace-nowrap`}><bdi>{displayDigits(job.job_info?.salary || "—")}</bdi></td>
+            <td className={TD}>{reviewInfo(job)?.location || "—"}</td>
+            <td className={`${TD} whitespace-nowrap`}><bdi>{displayDigits(reviewInfo(job)?.salary || "—")}</bdi></td>
             <td className={TD_META}>{sourceLabel(job)}</td>
             <td className={`${TD_META} whitespace-nowrap`}>{dateOf(job)}</td>
             <td className={TD}>
                 <div className="flex flex-col gap-1">
-                    <StatusBadge status={job.approval_status} job />
+                    <StatusBadge status={job.review_revision ? "pending" : job.approval_status} job label={job.review_revision ? (job.review_revision.intent === "reopen" ? "إعادة فتح تحت المراجعة" : "تعديل تحت المراجعة") : undefined} />
                     {showReason(job) && <span className="text-red-500 text-xs">السبب: {job.approval_reason}</span>}
                 </div>
             </td>
             <td className={TD}>
                 <div className="flex items-center gap-2 flex-nowrap md:flex-wrap">
-                    <ActionButtons id={id} subject={title} actions={jobActions(job.approval_status || "pending")} busy={busy} onAction={onAction} />
+                    <ActionButtons id={id} subject={title} actions={jobActions(job.review_revision ? "pending" : job.approval_status || "pending").map((def) => job.review_revision && def.action === "approve" ? { ...def, label: job.review_revision.intent === "reopen" ? "اعتماد إعادة الفتح" : "اعتماد التعديل" } : def)} busy={busy} onAction={(jobId, def) => onAction(jobId, def, job.review_revision?.token)} />
                     <DetailsButton id={id} subject={title} onOpen={onOpen} />
                 </div>
             </td>
@@ -111,11 +114,11 @@ interface ListProps {
     onSelectAll: (checked: boolean) => void;
     onOpenDetails: (id: string) => void;
     onCloseDetails: () => void;
-    onAction: (id: string, def: ActionDef) => void;
+    onAction: (id: string, def: ActionDef, reviewToken?: string) => void;
 }
 
 export default function JobsList({ inFrame, jobs, emptyMessage, selectedIds, detailsId, actingId, onSelect, onSelectAll, onOpenDetails, onCloseDetails, onAction }: ListProps) {
-    const pendingIds = jobs.filter((j) => !j.approval_status || j.approval_status === "pending").map((j) => j._id);
+    const pendingIds = jobs.filter((j) => !j.review_revision && (!j.approval_status || j.approval_status === "pending")).map((j) => j._id);
     const selectedPending = pendingIds.filter((id) => selectedIds.has(id)).length;
     const allChecked: boolean | "indeterminate" =
         pendingIds.length > 0 && selectedPending === pendingIds.length ? true : selectedPending > 0 ? "indeterminate" : false;

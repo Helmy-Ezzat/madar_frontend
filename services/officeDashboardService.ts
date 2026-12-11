@@ -165,6 +165,7 @@ export interface AdminJob {
     company_name: string;
     license_number?: string;
     approval_status: string;
+    review_revision?: NonNullable<import("@/types").Job["office_revision"]>;
     approval_reason?: string;
     office_verified?: boolean;
     posted_by?: string;
@@ -187,14 +188,14 @@ export interface AdminJob {
 export const adminListJobs = (status: string = "pending", q: string = "", page: number = 1) =>
     authedFetch(`/admin/jobs?${listQuery(status, q, page)}`);
 
-export const adminApproveJob = (id: string) =>
-    authedFetch(`/admin/jobs/${id}/approve`, { method: "POST" });
+export const adminApproveJob = (id: string, reviewToken?: string) =>
+    authedFetch(`/admin/jobs/${id}/approve`, { method: "POST", body: JSON.stringify({ reviewToken }) });
 
 export const adminApproveAllJobs = (ids?: string[]) =>
     authedFetch(`/admin/jobs/approve-all`, { method: "POST", body: JSON.stringify(ids ? { ids } : {}) });
 
-export const adminRejectJob = (id: string, reason?: string) =>
-    authedFetch(`/admin/jobs/${id}/reject`, { method: "POST", body: JSON.stringify({ reason }) });
+export const adminRejectJob = (id: string, reason?: string, reviewToken?: string) =>
+    authedFetch(`/admin/jobs/${id}/reject`, { method: "POST", body: JSON.stringify({ reason, reviewToken }) });
 
 export const adminCreateJob = (payload: {
     title: string;

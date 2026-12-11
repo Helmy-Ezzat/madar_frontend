@@ -23,6 +23,8 @@ export interface Job {
     posted_by?: string;
     office_verified?: boolean;
     approval_status?: string;
+    office_revision_rejection?: string;
+    office_revision?: { token: string; state: "review" | "draft"; intent?: "edit" | "reopen"; info: JobInfo; rawText: string };
     /** Set when the job belongs to a Telegram-sourced office (unclaimed or claimed). */
     office?: { slug: string; name: string; claimStatus: 'unclaimed' | 'claimed' } | null;
 }

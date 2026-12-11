@@ -76,6 +76,7 @@ export default function MyApplicationsPage() {
         {apps?.map((a) => {
           const chip = statusChip(a.jobStatus);
           const open = a.jobStatus === "approved";
+          const hasDetails = open || a.jobStatus === "closed";
           const card = (
             <div className={`bg-white rounded-2xl border border-border p-4 flex flex-col gap-2 transition ${open ? "hover:border-primary" : "opacity-75"}`}>
               <div className="flex items-start justify-between gap-3">
@@ -101,7 +102,7 @@ export default function MyApplicationsPage() {
               <p className="text-xs text-text-muted">قدّمت {fromNow(a.appliedAt)}</p>
             </div>
           );
-          return open ? (
+          return hasDetails ? (
             <Link key={a.id} href={`/jobs/${a.jobId}`}>{card}</Link>
           ) : (
             <div key={a.id}>{card}</div>
