@@ -238,7 +238,7 @@ export default function Navbar() {
                                             <span aria-hidden="true" className="shrink-0">{avatar}</span>
                                             <span className="min-w-0">
                                                 <span className="block text-sm font-bold truncate">{officeDisplayName}</span>
-                                                <span className="block text-xs text-text-muted">بروفايل المكتب</span>
+                                                <span className="block truncate text-start text-xs text-text-muted"><bdi>{user?.email}</bdi></span>
                                             </span>
                                         </Link>
                                     ) : (
@@ -376,7 +376,7 @@ export default function Navbar() {
                                         <span aria-hidden="true" className="shrink-0 [&>div]:size-12 [&>div]:text-lg [&_img]:size-12">{avatar}</span>
                                         <span className="min-w-0">
                                             <span className="block text-sm font-bold truncate">{officeDisplayName}</span>
-                                            <span className="block text-xs text-white/70">بروفايل المكتب</span>
+                                            <span className="block truncate text-start text-xs text-white/70"><bdi>{user?.email}</bdi></span>
                                         </span>
                                     </Link>
                                 ) : (
