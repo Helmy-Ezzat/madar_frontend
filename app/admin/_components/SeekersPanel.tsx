@@ -40,19 +40,19 @@ export default function SeekersPanel() {
                 <EmptyState>{term ? "مفيش حسابات مطابقة للبحث ده." : "مفيش حسابات باحثين عن عمل مسجّلة لسه."}</EmptyState>
             ) : (
                 <TableScroll inFrame label="جدول الباحثين عن عمل">
-                    <table className="w-full min-w-[435px] table-fixed">
+                    <table className="w-full min-w-[284px] table-fixed">
                         <caption className="sr-only">حسابات الباحثين عن عمل: الاسم والإيميل وتاريخ التسجيل</caption>
                         <thead><tr>
-                            <th scope="col" className={`${TH} ${STICKY_HEADER} sticky-cell-edge w-[122px] md:w-[30%]`}>الاسم</th>
-                            <th scope="col" className={TH}>الإيميل</th>
-                            <th scope="col" className={`${TH} w-[100px] md:w-[20%]`}>تاريخ التسجيل</th>
+                            <th scope="col" className={`${TH} ${STICKY_HEADER} sticky-cell-edge w-[30%]`}>الاسم</th>
+                            <th scope="col" className={`${TH} max-md:px-1.5`}>الإيميل</th>
+                            <th scope="col" className={`${TH} w-[27%] max-md:px-1.5 md:w-[20%]`}>تاريخ التسجيل</th>
                         </tr></thead>
                         <tbody>{current.rows.map((seeker) => <tr className={TABLE_ROW} key={seeker._id}>
                             <th scope="row" className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`} title={seeker.displayName}>
-                                <StickyLabel>{displayDigits(seeker.displayName ?? "") || "غير مسجّل"}</StickyLabel>
+                                <StickyLabel>{displayDigits(seeker.displayName ?? "") || "بدون اسم"}</StickyLabel>
                             </th>
-                            <td className={`${TD_META} text-right wrap-anywhere`} dir="ltr">{seeker.email || "غير مسجّل"}</td>
-                            <td className={`${TD_META} whitespace-nowrap`}>{formatDate(seeker.createdAt)}</td>
+                            <td className={`${TD_META} text-right wrap-anywhere max-md:px-1.5 max-md:text-xs`} dir="ltr">{seeker.email || "غير مسجّل"}</td>
+                            <td className={`${TD_META} whitespace-nowrap max-md:px-1.5 max-md:text-[11px]`}>{formatDate(seeker.createdAt)}</td>
                         </tr>)}</tbody>
                     </table>
                 </TableScroll>
