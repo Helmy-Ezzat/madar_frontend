@@ -15,6 +15,7 @@ import { applySchema, validateFields, type FieldErrors } from "@/lib/validation"
 import VerifiedTick from "@/components/VerifiedTick";
 import BackLink from "@/components/BackLink";
 import JobSourceChip from "@/components/JobSourceChip";
+import { isOwnOfficeJob } from "@/lib/job-application-owner";
 import { APPLICATION_CV_MAX_BYTES, applyToJob, getAppliedState } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
 import { ArrowRight, Building2, CheckCircle2, LogIn, FileText, MapPin, Paperclip, Send, X } from "lucide-react";
@@ -28,6 +29,7 @@ export default function ApplyPage() {
     const showToast = useToast();
 
     const [job, setJob] = useState<Job | null>(null);
+    const ownJob = isOwnOfficeJob(job?.posted_by, user?.uid);
     const [notFound, setNotFound] = useState(false);
     const [applied, setApplied] = useState(false);
     const [sending, setSending] = useState(false);
@@ -53,14 +55,15 @@ export default function ApplyPage() {
     }, [jobId]);
 
     useEffect(() => {
-        if (!user || !jobId) return;
+        if (!user || !job || ownJob || job._id !== jobId) return;
         getAppliedState(jobId)
             .then((res) => setApplied(!!res.data?.applied))
             .catch(() => {});
-    }, [user, jobId]);
+    }, [user, jobId, job, ownJob]);
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (ownJob) return;
         const normalizedPhone = normalizeApplicantPhone(phone, country);
         const v = validateFields(applySchema, { name, phone: normalizedPhone ?? "", note: note.trim() || undefined });
         if (cvError) {
@@ -154,7 +157,14 @@ export default function ApplyPage() {
                     </div>
                 </div>
 
-                {applied ? (
+                {ownJob ? (
+                    <div className="flex justify-center rounded-2xl border border-border bg-white p-6">
+                        <Link href="/dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 ${BUTTON_VARIANTS.primary}`}>
+                            <Building2 aria-hidden="true" className="size-4 shrink-0" />
+                            افتح لوحة المكتب
+                        </Link>
+                    </div>
+                ) : applied ? (
                     <div className={`bg-white border border-border rounded-2xl p-8 flex flex-col items-center gap-3 text-center ${successOpen ? "invisible" : ""}`}>
                         <CheckCircle2 className="w-12 h-12 text-primary" />
                         <h1 id="application-received" tabIndex={-1} className="text-xl font-bold text-text-main">{successTitle}</h1>

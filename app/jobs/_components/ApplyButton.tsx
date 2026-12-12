@@ -5,17 +5,24 @@ import Link from "next/link";
 import { FileText } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAppliedState } from "@/services/officeDashboardService";
+import { isOwnOfficeJob } from "@/lib/job-application-owner";
 
-export default function ApplyButton({ jobId }: { jobId: string }) {
-    const { user } = useAuth();
+export default function ApplyButton({ jobId, posterUid }: { jobId: string; posterUid?: string }) {
+    const { user, loading } = useAuth();
+    const ownJob = isOwnOfficeJob(posterUid, user?.uid);
     const [applied, setApplied] = useState(false);
 
     useEffect(() => {
-        if (!user) return;
+        if (!user || ownJob) return;
         getAppliedState(jobId)
             .then((res) => setApplied(!!res.data?.applied))
             .catch(() => {});
-    }, [user, jobId]);
+    }, [user, jobId, ownJob]);
+
+    if (ownJob) return null;
+    if (loading && !user && posterUid && posterUid !== "madar") {
+        return <span aria-hidden="true" className="h-8 w-32 rounded-lg bg-icon-bg" />;
+    }
 
     if (applied) {
         return (

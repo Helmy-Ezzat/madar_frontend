@@ -11,6 +11,8 @@ import JobSourceChip from "@/components/JobSourceChip";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 import Link from "next/link";
 import ApplyButton from "./ApplyButton";
+import { useAuth } from "@/contexts/AuthContext";
+import { isOwnOfficeJob } from "@/lib/job-application-owner";
 
 /**
  * Presentational header of the job details panel. Shared by the
@@ -22,6 +24,10 @@ export default function JobDetailsHeader({ job, onClose, statusCheck = "current"
     onClose?: () => void;
     statusCheck?: "current" | "checking" | "unavailable";
 }) {
+    const { user, loading } = useAuth();
+    const ownJob = isOwnOfficeJob(job.posted_by, user?.uid);
+    const waitingForOwner = loading && !user && !!job.posted_by && job.posted_by !== "madar";
+
     // Many source posts bundle several roles in one ad; the primary role
     // leads (wrapped, never under the close button) and the rest read as
     // chips instead of one chopped line.
@@ -90,9 +96,9 @@ export default function JobDetailsHeader({ job, onClose, statusCheck = "current"
                 >
                     {fromNow(job.published_at)}
                 </time>
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex flex-wrap items-center gap-2 empty:hidden">
                     {job.posted_by && (statusCheck === "current" && job.approval_status === "approved" ? (
-                        <ApplyButton jobId={job._id} />
+                        <ApplyButton jobId={job._id} posterUid={job.posted_by} />
                     ) : (
                         <span className="inline-flex items-center gap-2 py-2 px-3.5 bg-slate-100 text-slate-500 rounded-lg text-xs font-bold">
                             {statusCheck === "checking"
@@ -115,7 +121,7 @@ export default function JobDetailsHeader({ job, onClose, statusCheck = "current"
                         التقديم من المصدر
                     </a>
                     )}
-                    <SaveJobButton jobId={job._id} variant="labeled" />
+                    {!ownJob && !waitingForOwner && <SaveJobButton jobId={job._id} variant="labeled" />}
                 </div>
             </div>
         </header>
