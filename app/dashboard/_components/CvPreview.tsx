@@ -49,7 +49,7 @@ export default function CvPreview({ jobId, applicationId, applicantName, onClose
             attachment.current = cv;
             stage = "import";
             ensurePdfPromiseSupport();
-            const js = await import("pdfjs-dist");
+            const js = await import("pdfjs-dist/legacy/build/pdf.mjs");
             if (cancelled) return;
             stage = "read";
             const data = new Uint8Array(await cv.blob.arrayBuffer());
