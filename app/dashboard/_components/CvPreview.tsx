@@ -6,8 +6,20 @@ import { Download, X } from "lucide-react";
 import { ensurePdfPromiseSupport } from "@/lib/pdf-promise-compat.mjs";
 import { downloadOfficeApplicationCv } from "@/services/officeDashboardService";
 
-type FailureStage = 'fetch' | 'import' | 'read' | 'worker' | 'open' | 'timeout' | 'page' | 'paint';
-const diagnosticVersion = 'CV1';
+type FailureStage = 'fetch' | 'import' | 'read' | 'worker' | 'open' | 'open-other' | 'password' | 'invalid' | 'transfer' | 'timeout' | 'page' | 'paint';
+const diagnosticVersion = 'CV2';
+
+function openingFailure(error: unknown): FailureStage {
+    if (error instanceof Error) {
+        switch (error.name) {
+            case "PasswordException": return "password";
+            case "InvalidPDFException": return "invalid";
+            case "DataCloneError": return "transfer";
+        }
+    }
+    return "open-other";
+}
+
 
 export default function CvPreview({ jobId, applicationId, applicantName, onClose }: { jobId: string; applicationId: string; applicantName?: string; onClose: () => void }) {
     const titleId = useId();
@@ -16,7 +28,7 @@ export default function CvPreview({ jobId, applicationId, applicantName, onClose
     const [file, setFile] = useState<{ pdf: PDFDocumentProxy; name: string }>();
     const [page, setPage] = useState(1);
     const [failure, setFailure] = useState<FailureStage>();
-    const [copied, setCopied] = useState(false);;
+    const [copied, setCopied] = useState(false);
     const [retry, setRetry] = useState(0);
     const attachment = useRef<{ blob: Blob; filename: string } | null>(null);
     const [readyPage, setReadyPage] = useState(0);
@@ -62,8 +74,8 @@ export default function CvPreview({ jobId, applicationId, applicantName, onClose
                 return;
             }
             setFile({ pdf: result.pdf, name: cv.filename });
-        })().catch(() => {
-            if (!cancelled) setFailure(stage);
+        })().catch((error: unknown) => {
+            if (!cancelled) setFailure(stage === "open" ? openingFailure(error) : stage);
             worker?.terminate();
         }).finally(() => window.clearTimeout(startupDeadline));
         return () => {
@@ -94,6 +106,10 @@ export default function CvPreview({ jobId, applicationId, applicantName, onClose
         })().catch(() => { if (!cancelled) setFailure(stage); });
         return () => { cancelled = true; rendering?.cancel(); };
     }, [file, page]);
+    const failureMessage = failure === "fetch" ? "معرفناش نجيب ملف السيرة الذاتية. جرّب تاني."
+        : failure === "password" ? "الملف محمي بكلمة سر. نزّله وافتحه على جهازك لو معاك كلمة السر."
+        : failure === "invalid" ? "العارض مش قادر يقرأ الملف كـPDF. تقدر تنزّله وتجرّب تفتحه على جهازك."
+        : "معرفناش نعرض الـPDF جوّه مدار. تقدر تنزّله وتفتحه على جهازك.";
     const diagnostic = failure ? `${diagnosticVersion}-${failure.toUpperCase()}` : null;
     async function copyDiagnostic() {
         if (!diagnostic) return;
@@ -117,7 +133,7 @@ export default function CvPreview({ jobId, applicationId, applicantName, onClose
             <button type="button" onClick={onClose} aria-label="إغلاق المعاينة" className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary"><X size={20} /></button>
         </header>
         {failure ? <div role="alert" className="space-y-2 p-5 text-sm text-text-body">
-            <p>{failure === "fetch" ? "معرفناش نجيب ملف السيرة الذاتية. جرّب تاني." : "معرفناش نعرض الـPDF جوّه مدار. تقدر تنزّله وتفتحه على جهازك."}</p>
+            <p>{failureMessage}</p>
             {failure === "fetch" ? <button type="button" onClick={() => { setFailure(undefined); setCopied(false); setRetry(n => n + 1); }} className="min-h-11 px-2 font-bold text-primary">حاول تاني</button>
                 : <button type="button" onClick={download} className="inline-flex min-h-11 items-center gap-2 px-2 font-bold text-primary"><Download size={17} aria-hidden="true" /> تحميل الـCV</button>}
             <div className="flex flex-wrap items-center gap-x-2 text-xs text-text-muted">
