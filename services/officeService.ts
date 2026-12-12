@@ -1,4 +1,5 @@
 import type { Office, TelegramOfficePublic, RegisteredOfficePublic } from "@/types";
+import { registeredOfficeTag } from "@/lib/public-cache-tags";
 
 export const getOffices = async (): Promise<Office[]> => {
     const controller = new AbortController();
@@ -39,7 +40,7 @@ export const getTelegramOffice = async (slug: string): Promise<TelegramOfficePub
 /** Slugs of Telegram offices that have public jobs (for the sitemap). Empty on any failure. */
 export const getRegisteredOffice = async (uid: string): Promise<RegisteredOfficePublic | null> => {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/jobs/registered-offices/${encodeURIComponent(uid)}`, {
-        next: { revalidate: 60 },
+        next: { revalidate: 60, tags: [registeredOfficeTag(uid)] },
         headers: { Accept: "application/json" },
     });
     if (res.status === 404) return null;

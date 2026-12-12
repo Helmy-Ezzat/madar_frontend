@@ -1,5 +1,6 @@
 // @/services/jobService.ts
 import { Job, JobsResponse, GetJobsArgs } from "@/types";
+import { publicJobsTag, registeredOfficeJobsTag } from "@/lib/public-cache-tags";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -20,7 +21,7 @@ export const getJobs = async (args: GetJobsArgs): Promise<JobsResponse> => {
         if (args.postedBy) params.set("posted_by", args.postedBy);
 
         const res = await fetch(`${API_BASE_URL}/jobs?${params.toString()}`, {
-            next: { revalidate: 15 }, // Revalidate every 15 seconds
+            next: { revalidate: 15, tags: args.postedBy ? [registeredOfficeJobsTag(args.postedBy)] : args.office ? [] : [publicJobsTag] }, // Revalidate every 15 seconds
             signal: controller.signal,
             headers: {
                 "Accept": "application/json",
