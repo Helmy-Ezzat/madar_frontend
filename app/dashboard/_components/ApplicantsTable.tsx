@@ -1,6 +1,8 @@
 "use client";
 
-import { Download, MessageCircle } from "lucide-react";
+import { Download, Eye, MessageCircle } from "lucide-react";
+import DropdownMenu, { type DropdownItem } from "@/components/DropdownMenu";
+import CvPreview from "./CvPreview";
 import { useState } from "react";
 import { STICKY_BODY, STICKY_CELL, STICKY_HEADER, StickyLabel, TABLE_ROW, TD, TH, TableScroll } from "@/components/TableScroll";
 import { useToast } from "@/components/Toast";
@@ -18,30 +20,31 @@ export interface Applicant {
     createdAt: string;
 }
 
-function ApplicantCvDownload({ jobId, applicant }: { jobId: string; applicant: Applicant }) {
+function ApplicantActions({ jobId, applicant, whatsappHref }: { jobId: string; applicant: Applicant; whatsappHref: string | null }) {
+    const [preview, setPreview] = useState(false);
     const [pending, setPending] = useState(false);
-    const showToast = useToast();
-    return <button type="button" disabled={pending} aria-label={`تحميل السيرة الذاتية: ${applicant.name}`}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-2 text-xs font-medium text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60"
-        onClick={async () => {
+    const toast = useToast();
+    const items: DropdownItem[] = [];
+    if (applicant.hasCv === true) items.push(
+        { key: 'view', label: 'عرض الـCV', icon: <Eye size={17} aria-hidden="true" />, onSelect: () => setPreview(true) },
+        { key: 'download', label: 'تحميل الـCV', icon: <Download size={17} aria-hidden="true" />, onSelect: () => {
+            if (pending) return;
             setPending(true);
-            try {
-                const cv = await downloadOfficeApplicationCv(jobId, applicant._id);
+            void downloadOfficeApplicationCv(jobId, applicant._id).then(cv => {
                 const url = URL.createObjectURL(cv.blob);
-                try {
-                    const link = document.createElement("a");
-                    link.href = url;
-                    link.download = cv.filename;
-                    link.click();
-                } finally {
-                    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-                }
-            } catch (error) {
-                showToast(error instanceof Error ? error.message : "معرفناش ننزّل السيرة الذاتية.");
-            } finally {
-                setPending(false);
-            }
-        }}><Download size={17} aria-hidden="true" />{pending ? "جاري التحميل…" : "تحميل CV"}</button>;
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = cv.filename;
+                link.click();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }).catch(error => toast(error instanceof Error ? error.message : 'معرفناش ننزّل السيرة الذاتية.')).finally(() => setPending(false));
+        } },
+    );
+    if (whatsappHref) items.push({ key: 'whatsapp', label: 'واتساب', icon: <MessageCircle size={17} aria-hidden="true" />, onSelect: () => { window.open(whatsappHref, '_blank', 'noopener,noreferrer'); } });
+    return items.length ? <>
+        <DropdownMenu items={items} disabled={pending} portal ariaLabel={`إجراءات: ${applicant.name}`} />
+        {preview && <CvPreview jobId={jobId} applicationId={applicant._id} onClose={() => setPreview(false)} />}
+    </> : unavailable;
 }
 
 const unavailable = <span className="text-text-muted" aria-label="غير متاح">غير متاح</span>;
@@ -51,7 +54,7 @@ export default function ApplicantsTable({ jobId, applicants }: { jobId: string; 
         <div className="min-w-0 space-y-2">
             <p className="text-xs text-text-muted lg:hidden">مرّر الجدول لعرض باقي الأعمدة والإجراءات.</p>
         <TableScroll label="جدول المتقدمين، مرّر أفقيًا لعرض باقي الأعمدة">
-            <table className="w-full min-w-[798px] table-fixed">
+            <table className="w-full min-w-[700px] table-fixed">
                 <caption className="sr-only">المتقدمين للوظيفة</caption>
                 <thead>
                     <tr className="border-b border-border">
@@ -59,7 +62,7 @@ export default function ApplicantsTable({ jobId, applicants }: { jobId: string; 
                         <th scope="col" className={`${TH} w-[130px] sm:w-[17%]`}>رقم التواصل</th>
                         <th scope="col" className={`${TH} w-[170px] sm:w-[23%]`}>الإيميل</th>
                         <th scope="col" className={TH}>الملاحظة</th>
-                        <th scope="col" className={`${TH} w-[204px] sm:w-[25%]`}>الإجراءات</th>
+                        <th scope="col" className={`${TH} w-[95px] sm:w-[14%]`}>الإجراءات</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -75,17 +78,7 @@ export default function ApplicantsTable({ jobId, applicants }: { jobId: string; 
                                 <td className={`${TD} [overflow-wrap:anywhere]`}>{applicant.applicantEmail ? <bdi dir="ltr">{applicant.applicantEmail}</bdi> : unavailable}</td>
                                 <td className={`${TD} whitespace-pre-wrap [overflow-wrap:anywhere]`}>{applicant.note ? <bdi>{applicant.note}</bdi> : unavailable}</td>
                                 <td className={TD}>
-                                    {whatsappHref || applicant.hasCv === true ? (
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {whatsappHref && (
-                                                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label={`تواصل على واتساب: ${applicant.name}`}
-                                                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2 text-xs font-medium text-emerald-700 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-700">
-                                                    <MessageCircle size={16} aria-hidden="true" />واتساب
-                                                </a>
-                                            )}
-                                            {applicant.hasCv === true && <ApplicantCvDownload jobId={jobId} applicant={applicant} />}
-                                        </div>
-                                    ) : unavailable}
+                                    <ApplicantActions jobId={jobId} applicant={applicant} whatsappHref={whatsappHref} />
                                 </td>
                             </tr>
                         );

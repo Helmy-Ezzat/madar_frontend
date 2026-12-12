@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { MoreVertical } from "lucide-react";
 
 const FOCUS_RING =
@@ -34,30 +35,39 @@ export default function DropdownMenu({
     items,
     ariaLabel,
     disabled = false,
+    portal = false,
 }: {
     items: DropdownItem[];
     ariaLabel: string;
     disabled?: boolean;
+    portal?: boolean;
 }) {
     const [open, setOpen] = useState(false);
     const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
     const btnRef = useRef<HTMLButtonElement>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
 
     const toggle = () => {
         if (!open) {
             const rect = btnRef.current?.getBoundingClientRect();
-            if (rect) setPos({ top: rect.bottom + 4, left: Math.max(8, rect.right - MENU_WIDTH) });
+            if (rect) {
+                const menuHeight = items.length * 53 + 10;
+                const top = portal && rect.bottom + menuHeight > innerHeight - 8 ? Math.max(8, rect.top - menuHeight) : rect.bottom + 4;
+                setPos({ top, left: Math.min(innerWidth - MENU_WIDTH - 8, Math.max(8, rect.right - MENU_WIDTH)) });
+            }
         }
         setOpen((v) => !v);
     };
 
     useEffect(() => {
         if (!open) return;
+        if (portal) menuRef.current?.querySelector("button")?.focus({ preventScroll: true });
         const close = () => setOpen(false);
         window.addEventListener("scroll", close, true);
         return () => window.removeEventListener("scroll", close, true);
-    }, [open]);
+    }, [open, portal]);
 
+    const renderPopup = (node: React.ReactNode) => portal ? createPortal(node, document.body) : node;
     return (
         <>
             <button
@@ -72,12 +82,24 @@ export default function DropdownMenu({
             >
                 <MoreVertical className="w-5 h-5" aria-hidden="true" />
             </button>
-            {open && pos && (
+            {open && pos && renderPopup(
                 <>
-                    <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+                    <div className={`fixed inset-0 ${portal ? 'z-[70]' : 'z-40'}`} onClick={() => setOpen(false)} />
                     <div
-                        role="menu"
-                        className="fixed z-50 w-44 bg-white rounded-xl shadow-xl border border-slate-100 grid gap-2 p-2"
+                        role="menu" ref={menuRef}
+                        onKeyDown={event => {
+                            if (!portal) return;
+                            if (event.key === "Escape") {
+                                event.preventDefault(); event.stopPropagation();
+                                setOpen(false); btnRef.current?.focus({ preventScroll: true });
+                            } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                                event.preventDefault();
+                                const options = [...event.currentTarget.querySelectorAll("button")];
+                                const current = options.indexOf(document.activeElement as HTMLButtonElement);
+                                options[(current + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length]?.focus({ preventScroll: true });
+                            }
+                        }}
+                        className={`fixed w-44 bg-white rounded-xl shadow-xl border border-slate-100 grid gap-2 p-2 ${portal ? 'z-[71]' : 'z-50'}`}
                         style={{ top: pos.top, left: pos.left }}
                     >
                         {items.map((item) => (
@@ -88,6 +110,7 @@ export default function DropdownMenu({
                                 disabled={disabled}
                                 onClick={() => {
                                     setOpen(false);
+                                    if (portal) btnRef.current?.focus({ preventScroll: true });
                                     item.onSelect();
                                 }}
                                 className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg border bg-white px-3 py-2 text-start text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${MENU_TONE[item.tone ?? "primary"]} ${FOCUS_RING}`}
