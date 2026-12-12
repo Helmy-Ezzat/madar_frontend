@@ -48,7 +48,7 @@ export default function NotificationBell({
     const readAll = markAllRead;
 
     const applicantLink = active?.type === "new_application" && /^[0-9a-f]{24}$/i.test(active.jobId)
-        ? `/dashboard?applicants=${encodeURIComponent(active.jobId)}` : null;
+        ? `/dashboard/applicants/${encodeURIComponent(active.jobId)}` : null;
 
     return (
         <div className="relative">
