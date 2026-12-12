@@ -7,6 +7,7 @@ import DropdownMenu, { type DropdownItem } from "@/components/DropdownMenu";
 import Modal from "@/components/Modal";
 import { TableScroll, TH, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_CELL, STICKY_HEADER, StickyLabel } from "@/components/TableScroll";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import ApplicantsTable, { type Applicant } from "./_components/ApplicantsTable";
 import OfficeProfileEditor from "./_components/OfficeProfileEditor";
 import DashboardJobsSkeleton from "./_components/DashboardJobsSkeleton";
 import Link from "next/link";
@@ -25,11 +26,10 @@ import {
     closeOfficeJob,
     updateOfficeJob,
     getOfficeJobApplicants,
-    downloadOfficeApplicationCv,
     upgradeToOffice,
 } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
-import { Building2, CircleStop, Download, Loader2, LogIn, MessageCircle, Pencil, Plus, RotateCcw, Trash2, UserRound, Users } from "lucide-react";
+import { Building2, CircleStop, Loader2, LogIn, Pencil, Plus, RotateCcw, Trash2, Users } from "lucide-react";
 
 function ApplicantsFromNotice({ jobs, ready, onOpen }: { jobs: Job[]; ready: boolean; onOpen: (id: string, refresh?: boolean) => void }) {
     const params = useSearchParams();
@@ -45,43 +45,6 @@ function ApplicantsFromNotice({ jobs, ready, onOpen }: { jobs: Job[]; ready: boo
         window.history.replaceState(window.history.state, "", current);
     }, [id, jobs, onOpen, ready]);
     return null;
-}
-
-interface Applicant {
-    _id: string;
-    name: string;
-    phone: string;
-    whatsappContactDeclared?: boolean;
-    hasCv?: boolean;
-    note: string;
-    applicantEmail: string;
-    createdAt: string;
-}
-
-function ApplicantCvDownload({ jobId, applicant }: { jobId: string; applicant: Applicant }) {
-    const [pending, setPending] = useState(false);
-    const showToast = useToast();
-    return <button type="button" disabled={pending} aria-label={`تحميل السيرة الذاتية: ${applicant.name}`}
-        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 font-medium text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60"
-        onClick={async () => {
-            setPending(true);
-            try {
-                const cv = await downloadOfficeApplicationCv(jobId, applicant._id);
-                const url = URL.createObjectURL(cv);
-                try {
-                    const link = document.createElement("a");
-                    link.href = url;
-                    link.download = "CV.pdf";
-                    link.click();
-                } finally {
-                    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-                }
-            } catch (error) {
-                showToast(error instanceof Error ? error.message : "معرفناش ننزّل السيرة الذاتية.");
-            } finally {
-                setPending(false);
-            }
-        }}><Download size={17} aria-hidden="true" />{pending ? "جاري التحميل…" : "تحميل السيرة الذاتية"}</button>;
 }
 
 export default function OfficeDashboardPage() {
@@ -531,41 +494,7 @@ export default function OfficeDashboardPage() {
                 ) : applicantList.length === 0 ? (
                     <p className="text-text-muted text-sm">لسه مفيش متقدمين على الوظيفة دي.</p>
                 ) : (
-                    <ul className="flex flex-col gap-3">
-                        {applicantList.map((a) => {
-                            const whatsappHref = a.whatsappContactDeclared === true && /^\+[1-9]\d{5,14}$/.test(a.phone)
-                                ? `https://wa.me/${a.phone.slice(1)}` : null;
-                            return (
-                                <li key={a._id} className="rounded-xl border border-border bg-surface p-3.5 text-start text-sm [overflow-wrap:anywhere] sm:p-4">
-                                    <div className="flex items-center gap-3">
-                                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
-                                            <UserRound size={20} />
-                                        </span>
-                                        <p className="min-w-0 font-bold leading-snug text-text-main" dir="auto">{a.name}</p>
-                                    </div>
-                                    <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5">
-                                        <dt className="text-xs text-text-muted">{whatsappHref ? "واتساب" : "الموبايل"}</dt>
-                                        <dd className="min-w-0 text-text-body"><bdi dir="ltr">{displayDigits(a.phone)}</bdi></dd>
-                                        <dt className="text-xs text-text-muted">الإيميل</dt>
-                                        <dd className="min-w-0 text-text-body"><bdi dir="ltr">{a.applicantEmail}</bdi></dd>
-                                    </dl>
-                                    {a.note && (
-                                        <div className="mt-3 border-t border-border pt-3">
-                                            <p className="text-xs font-medium text-text-muted">ملاحظة</p>
-                                            <p className="mt-1 whitespace-pre-wrap leading-relaxed text-text-body" dir="auto">{a.note}</p>
-                                        </div>
-                                    )}
-                                    {whatsappHref && (
-                                        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 font-medium text-emerald-700 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-700">
-                                            <MessageCircle size={17} aria-hidden="true" />
-                                            تواصل على واتساب
-                                        </a>
-                                    )}
-                                    {a.hasCv === true && <ApplicantCvDownload jobId={applicantsJob._id} applicant={a} />}
-                                </li>
-                            );
-                        })}
-                    </ul>
+                    <ApplicantsTable jobId={applicantsJob._id} applicants={applicantList} />
                 ))}
             </Modal>
             <Modal open={!!editingJob} title="تعديل الوظيفة" onClose={closeEdit}>
