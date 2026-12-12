@@ -34,7 +34,8 @@ export default function CvPreview({ jobId, applicationId, onClose }: { jobId: st
             if (cancelled) return;
             const data = new Uint8Array(await cv.blob.arrayBuffer());
             if (cancelled) return;
-            worker = new Worker(new URL("../../../lib/pdf-preview.worker.mjs", import.meta.url), { type: "module" });
+            // Turbopack's worker bootstrap uses importScripts, which requires a classic worker.
+            worker = new Worker(new URL("../../../lib/pdf-preview.worker.mjs", import.meta.url));
             const workerReady = new Promise<never>((_, reject) => {
                 worker?.addEventListener("error", () => reject(new Error("PDF worker failed")), { once: true });
                 startupDeadline = window.setTimeout(() => reject(new Error("PDF preview timed out")), 12000);

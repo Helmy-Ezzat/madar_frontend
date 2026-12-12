@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
+import { Pencil } from "lucide-react";
 import Button from "@/components/Button";
 import Modal from "@/components/Modal";
 import FloatingInput from "@/components/FloatingInput";
@@ -48,9 +49,9 @@ export default function OfficeProfileEditor({ initial }: { initial: EditableOffi
     }
 
     return <section aria-labelledby="office-public-profile" className="bg-white border border-border rounded-2xl p-5 sm:p-6 flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="office-public-profile" className="text-lg font-bold text-text-main">بيانات المكتب العامة</h2>
-            <Button id="office-profile-edit-trigger" variant="info" aria-haspopup="dialog" className="min-h-11 px-4 text-sm font-semibold" onClick={() => { setDraft(saved); setError(""); setStatus(""); setEditing(true); }}>تعديل بيانات المكتب</Button>
+        <div className="flex items-center justify-between gap-2">
+            <h2 id="office-public-profile" className="min-w-0 text-lg font-bold text-text-main">بيانات المكتب العامة</h2>
+            <Button id="office-profile-edit-trigger" variant="info" aria-haspopup="dialog" aria-label="تعديل بيانات المكتب" className="min-h-11 shrink-0 gap-1.5 px-2.5 text-sm font-semibold" onClick={() => { setDraft(saved); setError(""); setStatus(""); setEditing(true); }}><Pencil aria-hidden="true" className="size-4 shrink-0" />تعديل</Button>
         </div>
         <p className="text-sm text-text-muted">النبذة والمدينة بيظهروا على صفحة المكتب العامة. ماتكتبش بيانات شخصية أو سرية.</p>
         {(saved.city || saved.description) && <div className="text-sm text-text-main wrap-anywhere">
