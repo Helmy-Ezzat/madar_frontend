@@ -33,12 +33,14 @@ export default function Modal({
     open,
     title,
     onClose,
+    onExitComplete,
     children,
     size = "md",
 }: {
     open: boolean;
     title: string;
     onClose: () => void;
+    onExitComplete?: () => void;
     children: React.ReactNode;
     /** "md" (default) is the narrow form dialog. "wide" grows on tablets/desktop for content-heavy dialogs; phones keep the bottom sheet. */
     size?: "md" | "wide";
@@ -61,7 +63,7 @@ export default function Modal({
     }, [open, onClose]);
 
     return (
-        <AnimatePresence>
+        <AnimatePresence onExitComplete={onExitComplete}>
             {open && (
                 <div
                     className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4"

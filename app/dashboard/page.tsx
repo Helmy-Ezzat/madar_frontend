@@ -94,11 +94,10 @@ export default function OfficeDashboardPage() {
     }, [postOpen]);
     const closeDetails = useCallback(() => setDetailsJobId(null), []);
     const applicantTrigger = useRef<HTMLButtonElement | null>(null);
-    const closeApplicants = useCallback(() => {
-        setOpenApplicants(null);
-        const trigger = applicantTrigger.current;
+    const closeApplicants = useCallback(() => setOpenApplicants(null), []);
+    const restoreApplicantFocus = useCallback(() => {
+        applicantTrigger.current?.focus({ preventScroll: true });
         applicantTrigger.current = null;
-        if (trigger) requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
     }, []);
     const closeEdit = useCallback(() => setEditingJobId(null), []);
     const detailsJob = jobs.find((job) => job._id === detailsJobId);
@@ -475,7 +474,7 @@ export default function OfficeDashboardPage() {
                     </div>
                 )}
             </Modal>
-            <Modal open={!!applicantsJob} title={applicantsJob ? `المتقدمين: ${jobTitle(applicantsJob)}` : "المتقدمين"} onClose={closeApplicants} size="wide">
+            <Modal open={!!applicantsJob} title={applicantsJob ? `المتقدمين: ${jobTitle(applicantsJob)}` : "المتقدمين"} onClose={closeApplicants} onExitComplete={restoreApplicantFocus} size="wide">
                 {applicantsJob && <ApplicantResults key={`${user.uid}:${applicantsJob._id}`} jobId={applicantsJob._id} />}
             </Modal>
             <Modal open={!!editingJob} title="تعديل الوظيفة" onClose={closeEdit}>
