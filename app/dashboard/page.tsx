@@ -25,10 +25,11 @@ import {
     closeOfficeJob,
     updateOfficeJob,
     getOfficeJobApplicants,
+    downloadOfficeApplicationCv,
     upgradeToOffice,
 } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
-import { Building2, CircleStop, Loader2, LogIn, MessageCircle, Pencil, Plus, RotateCcw, Trash2, UserRound, Users } from "lucide-react";
+import { Building2, CircleStop, Download, Loader2, LogIn, MessageCircle, Pencil, Plus, RotateCcw, Trash2, UserRound, Users } from "lucide-react";
 
 function ApplicantsFromNotice({ jobs, ready, onOpen }: { jobs: Job[]; ready: boolean; onOpen: (id: string, refresh?: boolean) => void }) {
     const params = useSearchParams();
@@ -51,9 +52,36 @@ interface Applicant {
     name: string;
     phone: string;
     whatsappContactDeclared?: boolean;
+    hasCv?: boolean;
     note: string;
     applicantEmail: string;
     createdAt: string;
+}
+
+function ApplicantCvDownload({ jobId, applicant }: { jobId: string; applicant: Applicant }) {
+    const [pending, setPending] = useState(false);
+    const showToast = useToast();
+    return <button type="button" disabled={pending} aria-label={`تحميل السيرة الذاتية: ${applicant.name}`}
+        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 font-medium text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60"
+        onClick={async () => {
+            setPending(true);
+            try {
+                const cv = await downloadOfficeApplicationCv(jobId, applicant._id);
+                const url = URL.createObjectURL(cv);
+                try {
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = "CV.pdf";
+                    link.click();
+                } finally {
+                    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }
+            } catch (error) {
+                showToast(error instanceof Error ? error.message : "معرفناش ننزّل السيرة الذاتية.");
+            } finally {
+                setPending(false);
+            }
+        }}><Download size={17} aria-hidden="true" />{pending ? "جاري التحميل…" : "تحميل السيرة الذاتية"}</button>;
 }
 
 export default function OfficeDashboardPage() {
@@ -533,6 +561,7 @@ export default function OfficeDashboardPage() {
                                             تواصل على واتساب
                                         </a>
                                     )}
+                                    {a.hasCv === true && <ApplicantCvDownload jobId={applicantsJob._id} applicant={a} />}
                                 </li>
                             );
                         })}

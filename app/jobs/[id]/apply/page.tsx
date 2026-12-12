@@ -14,9 +14,9 @@ import { applySchema, validateFields, type FieldErrors } from "@/lib/validation"
 import VerifiedTick from "@/components/VerifiedTick";
 import BackLink from "@/components/BackLink";
 import JobSourceChip from "@/components/JobSourceChip";
-import { applyToJob, getAppliedState } from "@/services/officeDashboardService";
+import { APPLICATION_CV_MAX_BYTES, applyToJob, getAppliedState } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
-import { ArrowRight, Building2, CheckCircle2, Loader2, LogIn, MapPin, Send } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, LogIn, MapPin, Send } from "lucide-react";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
@@ -31,11 +31,14 @@ export default function ApplyPage() {
     const [applied, setApplied] = useState(false);
     const [sending, setSending] = useState(false);
     const [done, setDone] = useState(false);
-    const [name, setName] = useState("");
+    const [enteredName, setName] = useState<string | null>(null);
+    const name = enteredName ?? dbUser?.displayName ?? user?.displayName ?? "";
     const [phone, setPhone] = useState("");
     const [whatsappDeclared, setWhatsappDeclared] = useState(false);
     const [country, setCountry] = useState<ApplicantCountry>("EG");
     const [note, setNote] = useState("");
+    const [cv, setCv] = useState<File | null>(null);
+    const [cvError, setCvError] = useState("");
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
     useEffect(() => {
@@ -48,16 +51,19 @@ export default function ApplyPage() {
 
     useEffect(() => {
         if (!user || !jobId) return;
-        setName((v) => v || dbUser?.displayName || user.displayName || "");
         getAppliedState(jobId)
             .then((res) => setApplied(!!res.data?.applied))
             .catch(() => {});
-    }, [user, dbUser, jobId]);
+    }, [user, jobId]);
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
         const normalizedPhone = normalizeApplicantPhone(phone, country);
         const v = validateFields(applySchema, { name, phone: normalizedPhone ?? "", note: note.trim() || undefined });
+        if (cvError) {
+            document.getElementById("apply-cv")?.focus();
+            return;
+        }
         if (!v.ok || !whatsappDeclared) {
             setFieldErrors({ ...(!v.ok ? v.errors : {}), ...(phone.trim() ? {} : { phone: "اكتب رقم واتساب" }), ...(!whatsappDeclared ? { whatsappContactDeclared: "أكد إن الرقم عليه واتساب" } : {}) });
             return;
@@ -65,11 +71,13 @@ export default function ApplyPage() {
         setFieldErrors({});
         setSending(true);
         try {
-            await applyToJob(jobId, { name: name.trim(), phone: v.data.phone, whatsappContactDeclared: true, note: note.trim() || undefined });
+            await applyToJob(jobId, { name: name.trim(), phone: v.data.phone, whatsappContactDeclared: true, cv: cv ?? undefined, note: note.trim() || undefined });
             setDone(true);
             setApplied(true);
         } catch (err) {
-            showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
+            const message = err instanceof Error ? err.message : "حصل خطأ، حاول تاني";
+            if (cv) setCvError(`${message} لو المشكلة في الملف، غيّره أو اختار التقديم من غيره.`);
+            else showToast(message);
         } finally {
             setSending(false);
         }
@@ -140,9 +148,9 @@ export default function ApplyPage() {
                 {done || applied ? (
                     <div className="bg-white border border-border rounded-2xl p-8 flex flex-col items-center gap-3 text-center">
                         <CheckCircle2 className="w-12 h-12 text-primary" />
-                        <h1 className="text-xl font-bold text-text-main">طلبك وصل للمكتب</h1>
+                        <h1 className="text-xl font-bold text-text-main">{job.posted_by === "madar" ? "طلبك اتسجل" : "طلبك وصل للمكتب"}</h1>
                         <p className="text-text-body text-sm leading-7">
-                            المكتب هيشوف بياناتك ويتواصل معاك على رقمك. بالتوفيق!
+                            {job.posted_by === "madar" ? "تم تسجيل طلبك في مدار." : "المكتب هيشوف بياناتك ويتواصل معاك على رقمك. بالتوفيق!"}
                         </p>
                         <Link
                             href="/jobs"
@@ -187,6 +195,34 @@ export default function ApplyPage() {
                             {fieldErrors.whatsappContactDeclared && <p id="apply-whatsapp-error" className="text-sm text-red-500" role="alert">{fieldErrors.whatsappContactDeclared}</p>}
                         </div>
                         <FloatingInput id="apply-note" type="text" label="ملاحظة للمكتب (اختياري)" value={note} onChange={(e) => { setNote(e.target.value); if (fieldErrors.note) setFieldErrors((p) => ({ ...p, note: "" })); }} error={fieldErrors.note} />
+                        {job.posted_by !== "madar" && <div className="space-y-2 rounded-lg border border-border px-3 py-3">
+                            <label htmlFor="apply-cv" className="block text-sm font-bold text-text-main">السيرة الذاتية (اختياري)</label>
+                            <p id="apply-cv-help" className="text-xs leading-relaxed text-text-body">
+                                تقدر تقدّم من غير ملف. لو حابب ترفق السيرة الذاتية، اختار PDF واحد لحد 2 ميجا. المكتب صاحب الوظيفة يقدر ينزّله عشان يراجع طلبك.
+                            </p>
+                            <input id="apply-cv" type="file" accept="application/pdf,.pdf" disabled={sending}
+                                aria-describedby={cvError ? "apply-cv-help apply-cv-error" : "apply-cv-help"}
+                                aria-invalid={!!cvError}
+                                className="peer sr-only"
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    e.target.value = "";
+                                    if (!file) return;
+                                    if (file.size > APPLICATION_CV_MAX_BYTES) { setCv(null); setCvError("الملف أكبر من 2 ميجا."); return; }
+                                    if (!file.size || !/\.pdf$/i.test(file.name) || (file.type && file.type !== "application/pdf")) { setCv(null); setCvError("اختار ملف PDF صحيح."); return; }
+                                    setCv(file); setCvError("");
+                                }} />
+                            <label htmlFor="apply-cv" aria-hidden="true" className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-border bg-primary/5 px-3 text-sm font-medium text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
+                                {cv ? "غيّر الملف" : "اختار ملف PDF"}
+                            </label>
+                            {(cv || cvError) && (
+                                <div className="flex items-center justify-between gap-2 text-sm">
+                                    <bdi className="min-w-0 text-text-main [overflow-wrap:anywhere]">{cv?.name}</bdi>
+                                    <button type="button" className="min-h-11 shrink-0 px-2 text-primary" disabled={sending} onClick={() => { setCv(null); setCvError(""); }}>شيل الملف وكمّل من غيره</button>
+                                </div>
+                            )}
+                            {cvError && <p id="apply-cv-error" role="alert" className="text-sm text-red-500">{cvError}</p>}
+                        </div>}
                         <Button
                             type="submit"
                             disabled={sending}
