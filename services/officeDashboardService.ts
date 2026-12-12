@@ -1,6 +1,7 @@
 "use client";
 
 import { auth } from "@/lib/firebase";
+import { cvDownloadFilename } from "@/lib/cv-download-filename";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
@@ -83,7 +84,7 @@ export const downloadOfficeApplicationCv = async (jobId: string, applicationId: 
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error("معرفناش ننزّل السيرة الذاتية. حاول تاني.");
-  return res.blob();
+  return { blob: await res.blob(), filename: cvDownloadFilename(res.headers.get("Content-Disposition")) };
 };
 
 export const getAppliedState = (jobId: string) =>
