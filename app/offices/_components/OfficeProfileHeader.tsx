@@ -14,6 +14,7 @@ export default function OfficeProfileHeader({
     description,
     city,
     chips,
+    actions,
     children,
     unclaimedMobile = false,
     registeredMobile = false,
@@ -26,6 +27,7 @@ export default function OfficeProfileHeader({
     description?: string;
     city?: string;
     chips?: ReactNode;
+    actions?: ReactNode;
     children?: ReactNode;
     unclaimedMobile?: boolean;
     registeredMobile?: boolean;
@@ -41,6 +43,7 @@ export default function OfficeProfileHeader({
                     <div className={twMerge("flex items-center gap-1.5 min-w-0", unclaimedMobile && "max-sm:contents", registeredMobile && "max-sm:items-start")}>
                         <h1 className={twMerge("text-2xl sm:text-3xl font-bold truncate", compactMobile && "max-sm:text-xl max-sm:whitespace-normal max-sm:overflow-visible max-sm:wrap-anywhere")}>{name}</h1>
                         {chips && <span className={twMerge("shrink-0 inline-flex items-center", unclaimedMobile && "max-sm:order-1 max-sm:self-start", registeredMobile && "max-sm:mt-1")}>{chips}</span>}
+                        {actions && <span className="shrink-0 inline-flex items-center self-start sm:self-center">{actions}</span>}
                     </div>
                     {licenseNumber && <span className="text-[#828A93] text-xs">(ترخيص رقم {displayDigits(licenseNumber)})</span>}
                 </div>

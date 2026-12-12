@@ -1,13 +1,20 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent, type ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import Button from "@/components/Button";
 import Modal from "@/components/Modal";
 import FloatingInput from "@/components/FloatingInput";
+import OfficeProfileHeader from "../../offices/_components/OfficeProfileHeader";
 import { updateMyOfficeProfile, type EditableOfficeProfile } from "@/services/officeDashboardService";
 
-export default function OfficeProfileEditor({ initial }: { initial: EditableOfficeProfile }) {
+export default function OfficeProfileEditor({ initial, name, licenseNumber, jobCount, chips }: {
+    initial: EditableOfficeProfile;
+    name: string;
+    licenseNumber: string;
+    jobCount: number | null;
+    chips?: ReactNode;
+}) {
     const [saved, setSaved] = useState(initial);
     const [draft, setDraft] = useState(initial);
     const [editing, setEditing] = useState(false);
@@ -48,18 +55,21 @@ export default function OfficeProfileEditor({ initial }: { initial: EditableOffi
         }
     }
 
-    return <section aria-labelledby="office-public-profile" className="bg-white border border-border rounded-2xl p-5 sm:p-6 flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
-            <h2 id="office-public-profile" className="min-w-0 text-lg font-bold text-text-main">بيانات المكتب العامة</h2>
-            <Button id="office-profile-edit-trigger" variant="info" aria-haspopup="dialog" aria-label="تعديل بيانات المكتب" className="min-h-11 shrink-0 gap-1.5 px-2.5 text-sm font-semibold" onClick={() => { setDraft(saved); setError(""); setStatus(""); setEditing(true); }}><Pencil aria-hidden="true" className="size-4 shrink-0" />تعديل</Button>
-        </div>
-        <p className="text-sm text-text-muted">النبذة والمدينة بيظهروا على صفحة المكتب العامة. ماتكتبش بيانات شخصية أو سرية.</p>
-        {(saved.city || saved.description) && <div className="text-sm text-text-main wrap-anywhere">
-            {saved.city && <p><strong>المدينة:</strong> <bdi>{saved.city}</bdi></p>}
-            {saved.description && <p dir="auto" className="whitespace-pre-line">{saved.description}</p>}
-        </div>}
+    return <>
+        <OfficeProfileHeader
+            name={name}
+            licenseNumber={licenseNumber}
+            jobCount={jobCount}
+            chips={chips}
+            ownerView
+            registeredMobile
+            city={saved.city.trim() || undefined}
+            description={saved.description.trim() || undefined}
+            actions={<Button id="office-profile-edit-trigger" variant="info" aria-haspopup="dialog" aria-label="تعديل بيانات المكتب" className="min-h-11 shrink-0 gap-1.5 px-2.5 text-sm font-semibold" onClick={() => { setDraft(saved); setError(""); setStatus(""); setEditing(true); }}><Pencil aria-hidden="true" className="size-4 shrink-0" />تعديل</Button>}
+        />
         <Modal open={editing} title="تعديل بيانات المكتب" onClose={dismiss}>
         <form onSubmit={save} aria-busy={saving} className="flex flex-col gap-4">
+            <p className="text-sm text-text-muted">النبذة والمدينة بيظهروا على صفحة المكتب العامة. ماتكتبش بيانات شخصية أو سرية.</p>
             <FloatingInput id="office-profile-city" label="المدينة" dir="auto" maxLength={80} value={draft.city} disabled={saving} onChange={event => setDraft({ ...draft, city: event.target.value })} />
             <div className="flex flex-col gap-1">
                 <label htmlFor="office-profile-description" className="text-sm font-semibold text-text-main">نبذة عن المكتب</label>
@@ -73,5 +83,5 @@ export default function OfficeProfileEditor({ initial }: { initial: EditableOffi
         </form>
         </Modal>
         <p role="status" className="text-sm text-text-muted empty:hidden">{status}</p>
-    </section>;
+    </>;
 }

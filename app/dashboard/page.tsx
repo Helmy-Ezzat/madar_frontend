@@ -333,16 +333,24 @@ export default function OfficeDashboardPage() {
         <main className="bg-background min-h-screen py-10 px-4">
             <Suspense fallback={null}><ApplicantsFromNotice jobs={jobs} ready={jobsLoaded} onOpen={openJobApplicants} /></Suspense>
             <div className="max-w-3xl mx-auto flex flex-col gap-8">
-                <OfficeProfileHeader
-                    name={dbUser?.officeName?.trim() || "لوحة المكتب"}
-                    licenseNumber={dbUser?.licenseNumber ?? ""}
-                    jobCount={jobsLoaded ? jobs.filter((job) => job.approval_status === "approved").length : null}
-                    chips={dbUser?.officeVerified === true ? <VerifiedTick className="w-6 h-6" /> : undefined}
-                    ownerView
-                    registeredMobile
-                />
-
-                {dbUser && <OfficeProfileEditor key={dbUser.firebaseUid} initial={{ description: dbUser.officeDescription ?? "", city: dbUser.officeCity ?? "" }} />}
+                {dbUser ? (
+                    <OfficeProfileEditor
+                        key={dbUser.firebaseUid}
+                        initial={{ description: dbUser.officeDescription ?? "", city: dbUser.officeCity ?? "" }}
+                        name={dbUser.officeName?.trim() || "لوحة المكتب"}
+                        licenseNumber={dbUser.licenseNumber ?? ""}
+                        jobCount={jobsLoaded ? jobs.filter((job) => job.approval_status === "approved").length : null}
+                        chips={dbUser.officeVerified === true ? <VerifiedTick className="w-6 h-6" /> : undefined}
+                    />
+                ) : (
+                    <OfficeProfileHeader
+                        name="لوحة المكتب"
+                        licenseNumber=""
+                        jobCount={jobsLoaded ? jobs.filter((job) => job.approval_status === "approved").length : null}
+                        ownerView
+                        registeredMobile
+                    />
+                )}
 
                 <Button id="office-new-job-trigger" type="button" onClick={() => setPostOpen(true)} aria-haspopup="dialog"
                     className="min-h-11 self-stretch px-5 py-3 text-sm font-bold sm:self-start">
@@ -474,7 +482,7 @@ export default function OfficeDashboardPage() {
                     </div>
                 )}
             </Modal>
-            <Modal open={!!applicantsJob} title={applicantsJob ? `المتقدمين: ${jobTitle(applicantsJob)}` : "المتقدمين"} onClose={closeApplicants} onExitComplete={restoreApplicantFocus} size="wide">
+            <Modal open={!!applicantsJob} title={applicantsJob ? jobTitle(applicantsJob) : "المتقدمين"} onClose={closeApplicants} onExitComplete={restoreApplicantFocus} size="wide">
                 {applicantsJob && <ApplicantResults key={`${user.uid}:${applicantsJob._id}`} jobId={applicantsJob._id} />}
             </Modal>
             <Modal open={!!editingJob} title="تعديل الوظيفة" onClose={closeEdit}>
