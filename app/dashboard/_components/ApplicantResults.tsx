@@ -55,10 +55,8 @@ export default function ApplicantResults({ jobId, showJob = false }: { jobId: st
                 : failed ? <div className="space-y-2" role="alert"><p className="text-sm text-text-body">معرفناش نحمّل المتقدمين.</p><Button type="button" onClick={() => setRetry(n => n + 1)}>حاول تاني</Button></div>
                 : data && !data.rows.length ? <p role="status" className="text-sm text-text-muted">لسه مفيش متقدمين على الوظيفة دي.</p>
                 : data && <>
-                    <div className="flex flex-wrap justify-between gap-2 text-sm">
-                        <p role="status" className="font-bold text-text-main">عرض {data.rows.length} من {Math.max(data.rows.length, data.total)} متقدم</p>
-                    </div>
-                    <ApplicantsTable jobId={jobId} applicants={data.rows} />
+                    {showJob && <p role="status" className="text-sm font-bold text-text-main">عرض {data.rows.length} من {Math.max(data.rows.length, data.total)} متقدم</p>}
+                    <ApplicantsTable jobId={jobId} applicants={data.rows} showScrollHint={showJob} />
                     {moreFailed && <p role="alert" className="text-sm text-red-700">معرفناش نحمّل باقي النتائج.</p>}
                     {data.nextCursor && <><button type="button" disabled={fetchingMore} onClick={loadMore}
                         className="w-full min-h-11 rounded-lg border border-primary/40 font-bold text-primary hover:bg-primary-tint focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">{fetchingMore ? "جاري التحميل..." : moreFailed ? "حاول تاني" : "عرض المزيد"}</button>

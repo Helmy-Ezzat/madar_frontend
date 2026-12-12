@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Download, X } from "lucide-react";
 import { ensurePdfPromiseSupport } from "@/lib/pdf-promise-compat.mjs";
 import { downloadOfficeApplicationCv } from "@/services/officeDashboardService";
 
-export default function CvPreview({ jobId, applicationId, onClose }: { jobId: string; applicationId: string; onClose: () => void }) {
+export default function CvPreview({ jobId, applicationId, applicantName, onClose }: { jobId: string; applicationId: string; applicantName?: string; onClose: () => void }) {
+    const titleId = useId();
     const dialog = useRef<HTMLDialogElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const [file, setFile] = useState<{ pdf: PDFDocumentProxy; name: string }>();
@@ -85,9 +86,9 @@ export default function CvPreview({ jobId, applicationId, onClose }: { jobId: st
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
     return <dialog ref={dialog} onCancel={event => { event.preventDefault(); onClose(); }} onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}
-        aria-label="عرض السيرة الذاتية" className="fixed inset-0 m-auto w-[calc(100%-1.25rem)] max-w-3xl rounded-2xl bg-white p-0 text-text-main shadow-xl backdrop:bg-black/55">
+        aria-labelledby={titleId} className="fixed inset-0 m-auto w-[calc(100%-1.25rem)] max-w-3xl rounded-2xl bg-white p-0 text-text-main shadow-xl backdrop:bg-black/55">
         <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-            <div className="min-w-0"><h2 className="text-base font-bold">السيرة الذاتية</h2>{file && <bdi className="block truncate text-xs text-text-muted">{file.name}</bdi>}</div>
+            <div className="min-w-0"><h2 id={titleId} className="text-base font-bold wrap-anywhere">السيرة الذاتية{applicantName?.trim() ? <>: <bdi>{applicantName.trim()}</bdi></> : null}</h2>{file && <bdi className="block truncate text-xs text-text-muted">{file.name}</bdi>}</div>
             <button type="button" onClick={onClose} aria-label="إغلاق المعاينة" className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary"><X size={20} /></button>
         </header>
         {failure ? <div role="alert" className="space-y-2 p-5 text-sm text-text-body">

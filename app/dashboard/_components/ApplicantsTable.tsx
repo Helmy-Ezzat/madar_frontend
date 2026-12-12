@@ -43,16 +43,16 @@ function ApplicantActions({ jobId, applicant, whatsappHref }: { jobId: string; a
     if (whatsappHref) items.push({ key: 'whatsapp', label: 'واتساب', icon: <MessageCircle size={17} aria-hidden="true" />, onSelect: () => { window.open(whatsappHref, '_blank', 'noopener,noreferrer'); } });
     return items.length ? <>
         <DropdownMenu items={items} disabled={pending} portal ariaLabel={`إجراءات: ${applicant.name}`} />
-        {preview && <CvPreview jobId={jobId} applicationId={applicant._id} onClose={() => setPreview(false)} />}
+        {preview && <CvPreview jobId={jobId} applicationId={applicant._id} applicantName={applicant.name} onClose={() => setPreview(false)} />}
     </> : unavailable;
 }
 
 const unavailable = <span className="text-text-muted" aria-label="غير متاح">غير متاح</span>;
 
-export default function ApplicantsTable({ jobId, applicants }: { jobId: string; applicants: Applicant[] }) {
+export default function ApplicantsTable({ jobId, applicants, showScrollHint }: { jobId: string; applicants: Applicant[]; showScrollHint?: boolean }) {
     return (
         <div className="min-w-0 space-y-2">
-            <p className="text-xs text-text-muted lg:hidden">مرّر الجدول لعرض باقي الأعمدة والإجراءات.</p>
+            {showScrollHint && <p className="text-xs text-text-muted lg:hidden">مرّر الجدول لعرض باقي الأعمدة والإجراءات.</p>}
         <TableScroll label="جدول المتقدمين، مرّر أفقيًا لعرض باقي الأعمدة">
             <table className="w-full min-w-[700px] table-fixed">
                 <caption className="sr-only">المتقدمين للوظيفة</caption>
