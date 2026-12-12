@@ -30,6 +30,8 @@ import {
 import type { Job } from "@/types";
 import { Building2, CircleStop, Loader2, LogIn, Pencil, Plus, RotateCcw, Trash2, Users } from "lucide-react";
 
+type OfficeJobRow = Job & { applicantCount?: number };
+
 function ApplicantsFromNotice({ jobs, ready, onOpen }: { jobs: Job[]; ready: boolean; onOpen: (id: string, refresh?: boolean) => void }) {
     const params = useSearchParams();
     const id = params.get("applicants");
@@ -50,7 +52,7 @@ export default function OfficeDashboardPage() {
     const { user, dbUser, loading } = useAuth();
     const showToast = useToast();
 
-    const [jobs, setJobs] = useState<Job[]>([]);
+    const [jobs, setJobs] = useState<OfficeJobRow[]>([]);
     const [loadingJobs, setLoadingJobs] = useState(false);
     const [jobsLoaded, setJobsLoaded] = useState(false);
     const [posting, setPosting] = useState(false);
@@ -269,7 +271,7 @@ export default function OfficeDashboardPage() {
     const closeJob = async (jobId: string) => {
         try {
             const res = await closeOfficeJob(jobId, true);
-            setJobs((prev) => prev.map((j) => j._id === jobId ? res.data : j));
+            setJobs((prev) => prev.map((j) => j._id === jobId ? { ...res.data, applicantCount: j.applicantCount } : j));
             showToast("اتقفل التقديم على الوظيفة");
         } catch (err) {
             showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
@@ -280,7 +282,7 @@ export default function OfficeDashboardPage() {
     const reopenJob = async (jobId: string) => {
         try {
             const res = await closeOfficeJob(jobId, false);
-            setJobs((prev) => prev.map((j) => j._id === jobId ? res.data : j));
+            setJobs((prev) => prev.map((j) => j._id === jobId ? { ...res.data, applicantCount: j.applicantCount } : j));
             showToast("الوظيفة رجعت للمراجعة وهتتنشر بعد موافقة الإدارة");
         } catch (err) {
             showToast(err instanceof Error ? err.message : "حصل خطأ، حاول تاني");
@@ -316,7 +318,7 @@ export default function OfficeDashboardPage() {
                 salary: editSalary || undefined,
                 experience: editExperience || undefined,
             });
-            setJobs((prev) => prev.map((j) => j._id === editingJobId ? res.data : j));
+            setJobs((prev) => prev.map((j) => j._id === editingJobId ? { ...res.data, applicantCount: j.applicantCount } : j));
             setEditingJobId(null);
             showToast(res.data?.office_revision?.state === "draft" ? "التعديل اتحفظ كمسودة" : "التعديل اتبعت للمراجعة وهيظهر بعد موافقة الإدارة");
         } catch (err) {
@@ -399,6 +401,7 @@ export default function OfficeDashboardPage() {
                                             key: "delete", label: "حذف", tone: "danger", icon: <Trash2 aria-hidden="true" className="size-4 shrink-0" />,
                                             onSelect: () => setConfirmDeleteJob(job._id),
                                         });
+                                        const count = typeof job.applicantCount === "number" && Number.isSafeInteger(job.applicantCount) && job.applicantCount >= 0 ? job.applicantCount : undefined;
                                         return (
                                             <tr key={job._id} className={TABLE_ROW}>
                                                 <th scope="row" className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`}>
@@ -412,9 +415,10 @@ export default function OfficeDashboardPage() {
                                                     {job.office_revision && <span className="mt-1 block text-[11px] text-text-muted">{job.office_revision.state === "draft" ? "مسودة تعديل" : job.office_revision.intent === "reopen" ? "إعادة الفتح تحت المراجعة" : "تعديل تحت المراجعة"}</span>}
                                                 </td>
                                                 <td className={TD}>
-                                                    <button type="button" onClick={event => { applicantTrigger.current = event.currentTarget; openJobApplicants(job._id); }} aria-haspopup="dialog" aria-label={`المتقدمين: ${title}`}
+                                                    <button type="button" onClick={event => { applicantTrigger.current = event.currentTarget; openJobApplicants(job._id); }} aria-haspopup="dialog" aria-label={count === undefined ? `المتقدمين: ${title}` : `عرض المتقدمين: ${title}، العدد ${count}`}
                                                         className="inline-flex min-h-9 items-center gap-1 rounded-lg text-xs font-bold text-primary hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                                                        <Users aria-hidden="true" className="size-3.5 shrink-0" /> عرض
+                                                        <Users aria-hidden="true" className="size-3.5 shrink-0" />
+                                                        <span className="whitespace-nowrap">عرض{count !== undefined && <> <bdi dir="ltr" className="tabular-nums">({count})</bdi></>}</span>
                                                     </button>
                                                 </td>
                                                 <td className={`${TD_META} [overflow-wrap:anywhere]`}><bdi>{displayDigits(job.job_info?.location || "–")}</bdi></td>
