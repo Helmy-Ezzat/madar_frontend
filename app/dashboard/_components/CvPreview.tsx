@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import { X } from "lucide-react";
+import { Download, X } from "lucide-react";
+import { ensurePdfPromiseSupport } from "@/lib/pdf-promise-compat.mjs";
 import { downloadOfficeApplicationCv } from "@/services/officeDashboardService";
 
 export default function CvPreview({ jobId, applicationId, onClose }: { jobId: string; applicationId: string; onClose: () => void }) {
@@ -10,25 +11,51 @@ export default function CvPreview({ jobId, applicationId, onClose }: { jobId: st
     const canvas = useRef<HTMLCanvasElement>(null);
     const [file, setFile] = useState<{ pdf: PDFDocumentProxy; name: string }>();
     const [page, setPage] = useState(1);
-    const [failure, setFailure] = useState(false);
+    const [failure, setFailure] = useState<"fetch" | "render">();
+    const [retry, setRetry] = useState(0);
+    const attachment = useRef<{ blob: Blob; filename: string } | null>(null);
     const [readyPage, setReadyPage] = useState(0);
     const [zoom, setZoom] = useState(false);
     useEffect(() => { dialog.current?.showModal(); }, []);
     useEffect(() => {
         let cancelled = false;
         let loading: { destroy: () => Promise<void> } | undefined;
+        let worker: Worker | undefined;
+        let startupDeadline: number | undefined;
         const controller = new AbortController();
         void (async () => {
-            const [js, cv] = await Promise.all([import("pdfjs-dist"), downloadOfficeApplicationCv(jobId, applicationId, controller.signal)]);
+            let cv;
+            try { cv = await downloadOfficeApplicationCv(jobId, applicationId, controller.signal); }
+            catch { if (!cancelled) setFailure("fetch"); return; }
             if (cancelled) return;
-            js.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
-            const task = js.getDocument({ data: new Uint8Array(await cv.blob.arrayBuffer()), enableXfa: false, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: "/pdf-preview/standard-fonts/", useWasm: false, stopAtErrors: true, isOffscreenCanvasSupported: false, useWorkerFetch: false });
+            attachment.current = cv;
+            ensurePdfPromiseSupport();
+            const js = await import("pdfjs-dist");
+            if (cancelled) return;
+            const data = new Uint8Array(await cv.blob.arrayBuffer());
+            if (cancelled) return;
+            worker = new Worker(new URL("../../../lib/pdf-preview.worker.mjs", import.meta.url), { type: "module" });
+            const workerReady = new Promise<never>((_, reject) => {
+                worker?.addEventListener("error", () => reject(new Error("PDF worker failed")), { once: true });
+                startupDeadline = window.setTimeout(() => reject(new Error("PDF preview timed out")), 12000);
+            });
+            const pdfWorker = js.PDFWorker.create({ port: worker });
+            const task = js.getDocument({ data, worker: pdfWorker, enableXfa: false, disableFontFace: true, useSystemFonts: false,
+                standardFontDataUrl: "/pdf-preview/standard-fonts/", useWasm: false, stopAtErrors: true, isOffscreenCanvasSupported: false, useWorkerFetch: false });
             loading = task;
-            const pdf = await task.promise;
+            const pdf = await Promise.race([task.promise, workerReady]);
             if (!cancelled) setFile({ pdf, name: cv.filename });
-        })().catch(() => { if (!cancelled) setFailure(true); });
-        return () => { cancelled = true; controller.abort(); if (loading) void loading.destroy().catch(() => {}); };
-    }, [jobId, applicationId]);
+        })().catch(() => {
+            if (!cancelled) setFailure("render");
+            worker?.terminate();
+        }).finally(() => window.clearTimeout(startupDeadline));
+        return () => {
+            cancelled = true; controller.abort(); attachment.current = null;
+            window.clearTimeout(startupDeadline);
+            if (loading) void loading.destroy().catch(() => {}).finally(() => worker?.terminate());
+            else worker?.terminate();
+        };
+    }, [jobId, applicationId, retry]);
     useEffect(() => {
         if (!file) return;
         let cancelled = false;
@@ -45,16 +72,28 @@ export default function CvPreview({ jobId, applicationId, onClose }: { jobId: st
             rendering = task;
             await task.promise;
             if (!cancelled) setReadyPage(page);
-        })().catch(() => { if (!cancelled) setFailure(true); });
+        })().catch(() => { if (!cancelled) setFailure("render"); });
         return () => { cancelled = true; rendering?.cancel(); };
     }, [file, page]);
+    const download = () => {
+        const cv = attachment.current;
+        if (!cv) return;
+        const url = URL.createObjectURL(cv.blob);
+        const link = document.createElement("a");
+        link.href = url; link.download = cv.filename; link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
     return <dialog ref={dialog} onCancel={event => { event.preventDefault(); onClose(); }} onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}
         aria-label="عرض السيرة الذاتية" className="fixed inset-0 m-auto w-[calc(100%-1.25rem)] max-w-3xl rounded-2xl bg-white p-0 text-text-main shadow-xl backdrop:bg-black/55">
         <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <div className="min-w-0"><h2 className="text-base font-bold">السيرة الذاتية</h2>{file && <bdi className="block truncate text-xs text-text-muted">{file.name}</bdi>}</div>
             <button type="button" onClick={onClose} aria-label="إغلاق المعاينة" className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary"><X size={20} /></button>
         </header>
-        {failure ? <p role="alert" className="p-5 text-sm text-text-body">معرفناش نعرض الملف هنا. تقدر تنزّله من قائمة الإجراءات.</p> : <div className="max-h-[66dvh] overflow-auto bg-surface p-3">
+        {failure ? <div role="alert" className="space-y-2 p-5 text-sm text-text-body">
+            <p>{failure === "fetch" ? "معرفناش نجيب ملف السيرة الذاتية. جرّب تاني." : "معرفناش نعرض الـPDF جوّه مدار. تقدر تنزّله وتفتحه على جهازك."}</p>
+            {failure === "fetch" ? <button type="button" onClick={() => { setFailure(undefined); setRetry(n => n + 1); }} className="min-h-11 px-2 font-bold text-primary">حاول تاني</button>
+                : <button type="button" onClick={download} className="inline-flex min-h-11 items-center gap-2 px-2 font-bold text-primary"><Download size={17} aria-hidden="true" /> تحميل الـCV</button>}
+        </div> : <div className="max-h-[66dvh] overflow-auto bg-surface p-3">
             {readyPage !== page && <p role="status" className="p-3 text-sm text-text-muted">جاري فتح المعاينة...</p>}
             <canvas ref={canvas} hidden={readyPage !== page} aria-label={`معاينة صفحة ${page}`} className={`mx-auto block h-auto bg-white shadow-sm ${zoom ? "w-[46rem] max-w-none" : "max-w-full"} ${readyPage !== page ? "!hidden" : ""}`} />
         </div>}

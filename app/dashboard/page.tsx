@@ -93,7 +93,12 @@ export default function OfficeDashboardPage() {
         if (postOpen) postForm.current?.focus({ preventScroll: true });
     }, [postOpen]);
     const closeDetails = useCallback(() => setDetailsJobId(null), []);
+    const applicantTrigger = useRef<HTMLButtonElement | null>(null);
     const closeApplicants = useCallback(() => setOpenApplicants(null), []);
+    const restoreApplicantFocus = useCallback(() => {
+        applicantTrigger.current?.focus({ preventScroll: true });
+        applicantTrigger.current = null;
+    }, []);
     const closeEdit = useCallback(() => setEditingJobId(null), []);
     const detailsJob = jobs.find((job) => job._id === detailsJobId);
     const applicantsJob = jobs.find((job) => job._id === openApplicants);
@@ -400,11 +405,8 @@ export default function OfficeDashboardPage() {
                                                     {job.office_revision && <span className="mt-1 block text-[11px] text-text-muted">{job.office_revision.state === "draft" ? "مسودة تعديل" : job.office_revision.intent === "reopen" ? "إعادة الفتح تحت المراجعة" : "تعديل تحت المراجعة"}</span>}
                                                 </td>
                                                 <td className={TD}>
-                                                    <Link href={`/dashboard/applicants/${encodeURIComponent(job._id)}`} aria-label={`المتقدمين: ${title}`} className="inline-flex min-h-9 items-center gap-1 rounded-lg text-xs font-bold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary sm:hidden">
-                                                        <Users aria-hidden="true" className="size-3.5 shrink-0" /> عرض
-                                                    </Link>
-                                                    <button type="button" onClick={() => openJobApplicants(job._id)} aria-haspopup="dialog" aria-label={`المتقدمين: ${title}`}
-                                                        className="hidden sm:inline-flex min-h-9 items-center gap-1 rounded-lg text-xs font-bold text-primary hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                                    <button type="button" onClick={event => { applicantTrigger.current = event.currentTarget; openJobApplicants(job._id); }} aria-haspopup="dialog" aria-label={`المتقدمين: ${title}`}
+                                                        className="inline-flex min-h-9 items-center gap-1 rounded-lg text-xs font-bold text-primary hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                                                         <Users aria-hidden="true" className="size-3.5 shrink-0" /> عرض
                                                     </button>
                                                 </td>
@@ -472,7 +474,7 @@ export default function OfficeDashboardPage() {
                     </div>
                 )}
             </Modal>
-            <Modal open={!!applicantsJob} title={applicantsJob ? `المتقدمين: ${jobTitle(applicantsJob)}` : "المتقدمين"} onClose={closeApplicants} size="wide">
+            <Modal open={!!applicantsJob} title={applicantsJob ? `المتقدمين: ${jobTitle(applicantsJob)}` : "المتقدمين"} onClose={closeApplicants} onExitComplete={restoreApplicantFocus} size="wide">
                 {applicantsJob && <ApplicantResults key={`${user.uid}:${applicantsJob._id}`} jobId={applicantsJob._id} />}
             </Modal>
             <Modal open={!!editingJob} title="تعديل الوظيفة" onClose={closeEdit}>
