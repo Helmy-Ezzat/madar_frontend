@@ -27,11 +27,11 @@ function ApplicantCvDownload({ jobId, applicant }: { jobId: string; applicant: A
             setPending(true);
             try {
                 const cv = await downloadOfficeApplicationCv(jobId, applicant._id);
-                const url = URL.createObjectURL(cv);
+                const url = URL.createObjectURL(cv.blob);
                 try {
                     const link = document.createElement("a");
                     link.href = url;
-                    link.download = "CV.pdf";
+                    link.download = cv.filename;
                     link.click();
                 } finally {
                     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
