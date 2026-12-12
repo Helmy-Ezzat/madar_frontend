@@ -94,10 +94,11 @@ export const applyToJob = (jobId: string, payload: { name: string; phone: string
   });
 };
 
-export const downloadOfficeApplicationCv = async (jobId: string, applicationId: string) => {
+export const downloadOfficeApplicationCv = async (jobId: string, applicationId: string, signal?: AbortSignal) => {
   const token = await getIdToken();
   const res = await fetch(`${API_BASE_URL}/jobs/mine/${encodeURIComponent(jobId)}/applicants/${encodeURIComponent(applicationId)}/cv`, {
     cache: "no-store",
+    signal,
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error("معرفناش ننزّل السيرة الذاتية. حاول تاني.");
