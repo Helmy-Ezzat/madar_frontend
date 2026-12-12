@@ -6,13 +6,17 @@ import { Download, X } from "lucide-react";
 import { ensurePdfPromiseSupport } from "@/lib/pdf-promise-compat.mjs";
 import { downloadOfficeApplicationCv } from "@/services/officeDashboardService";
 
+type FailureStage = 'fetch' | 'import' | 'read' | 'worker' | 'open' | 'timeout' | 'page' | 'paint';
+const diagnosticVersion = 'CV1';
+
 export default function CvPreview({ jobId, applicationId, applicantName, onClose }: { jobId: string; applicationId: string; applicantName?: string; onClose: () => void }) {
     const titleId = useId();
     const dialog = useRef<HTMLDialogElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const [file, setFile] = useState<{ pdf: PDFDocumentProxy; name: string }>();
     const [page, setPage] = useState(1);
-    const [failure, setFailure] = useState<"fetch" | "render">();
+    const [failure, setFailure] = useState<FailureStage>();
+    const [copied, setCopied] = useState(false);;
     const [retry, setRetry] = useState(0);
     const attachment = useRef<{ blob: Blob; filename: string } | null>(null);
     const [readyPage, setReadyPage] = useState(0);
@@ -24,31 +28,42 @@ export default function CvPreview({ jobId, applicationId, applicantName, onClose
         let worker: Worker | undefined;
         let startupDeadline: number | undefined;
         const controller = new AbortController();
+        let stage: FailureStage = "fetch";
         void (async () => {
             let cv;
             try { cv = await downloadOfficeApplicationCv(jobId, applicationId, controller.signal); }
             catch { if (!cancelled) setFailure("fetch"); return; }
             if (cancelled) return;
             attachment.current = cv;
+            stage = "import";
             ensurePdfPromiseSupport();
             const js = await import("pdfjs-dist");
             if (cancelled) return;
+            stage = "read";
             const data = new Uint8Array(await cv.blob.arrayBuffer());
             if (cancelled) return;
             // Turbopack's worker bootstrap uses importScripts, which requires a classic worker.
+            stage = "worker";
             worker = new Worker(new URL("../../../lib/pdf-preview.worker.mjs", import.meta.url));
-            const workerReady = new Promise<never>((_, reject) => {
-                worker?.addEventListener("error", () => reject(new Error("PDF worker failed")), { once: true });
-                startupDeadline = window.setTimeout(() => reject(new Error("PDF preview timed out")), 12000);
+            const failedStartup = new Promise<{ stage: "worker" | "timeout" }>(resolve => {
+                worker?.addEventListener("error", () => resolve({ stage: "worker" }), { once: true });
+                startupDeadline = window.setTimeout(() => resolve({ stage: "timeout" }), 12000);
             });
             const pdfWorker = js.PDFWorker.create({ port: worker });
+            stage = "open";
             const task = js.getDocument({ data, worker: pdfWorker, enableXfa: false, disableFontFace: true, useSystemFonts: false,
                 standardFontDataUrl: "/pdf-preview/standard-fonts/", useWasm: false, stopAtErrors: true, isOffscreenCanvasSupported: false, useWorkerFetch: false });
             loading = task;
-            const pdf = await Promise.race([task.promise, workerReady]);
-            if (!cancelled) setFile({ pdf, name: cv.filename });
+            const result = await Promise.race([task.promise.then(pdf => ({ pdf })), failedStartup]);
+            if (cancelled) return;
+            if ("stage" in result) {
+                setFailure(result.stage);
+                worker.terminate();
+                return;
+            }
+            setFile({ pdf: result.pdf, name: cv.filename });
         })().catch(() => {
-            if (!cancelled) setFailure("render");
+            if (!cancelled) setFailure(stage);
             worker?.terminate();
         }).finally(() => window.clearTimeout(startupDeadline));
         return () => {
@@ -61,6 +76,7 @@ export default function CvPreview({ jobId, applicationId, applicantName, onClose
     useEffect(() => {
         if (!file) return;
         let cancelled = false;
+        let stage: FailureStage = "page";
         let rendering: { cancel: () => void } | undefined;
         void (async () => {
             const pdfPage = await file.pdf.getPage(page);
@@ -70,13 +86,22 @@ export default function CvPreview({ jobId, applicationId, applicantName, onClose
             const viewport = pdfPage.getViewport({ scale });
             canvas.current.width = Math.ceil(viewport.width);
             canvas.current.height = Math.ceil(viewport.height);
+            stage = "paint";
             const task = pdfPage.render({ canvas: canvas.current, viewport, annotationMode: 0 });
             rendering = task;
             await task.promise;
             if (!cancelled) setReadyPage(page);
-        })().catch(() => { if (!cancelled) setFailure("render"); });
+        })().catch(() => { if (!cancelled) setFailure(stage); });
         return () => { cancelled = true; rendering?.cancel(); };
     }, [file, page]);
+    const diagnostic = failure ? `${diagnosticVersion}-${failure.toUpperCase()}` : null;
+    async function copyDiagnostic() {
+        if (!diagnostic) return;
+        try {
+            await navigator.clipboard.writeText(diagnostic);
+            setCopied(true);
+        } catch { setCopied(false); }
+    }
     const download = () => {
         const cv = attachment.current;
         if (!cv) return;
@@ -93,8 +118,13 @@ export default function CvPreview({ jobId, applicationId, applicantName, onClose
         </header>
         {failure ? <div role="alert" className="space-y-2 p-5 text-sm text-text-body">
             <p>{failure === "fetch" ? "معرفناش نجيب ملف السيرة الذاتية. جرّب تاني." : "معرفناش نعرض الـPDF جوّه مدار. تقدر تنزّله وتفتحه على جهازك."}</p>
-            {failure === "fetch" ? <button type="button" onClick={() => { setFailure(undefined); setRetry(n => n + 1); }} className="min-h-11 px-2 font-bold text-primary">حاول تاني</button>
+            {failure === "fetch" ? <button type="button" onClick={() => { setFailure(undefined); setCopied(false); setRetry(n => n + 1); }} className="min-h-11 px-2 font-bold text-primary">حاول تاني</button>
                 : <button type="button" onClick={download} className="inline-flex min-h-11 items-center gap-2 px-2 font-bold text-primary"><Download size={17} aria-hidden="true" /> تحميل الـCV</button>}
+            <div className="flex flex-wrap items-center gap-x-2 text-xs text-text-muted">
+                <span>رمز المشكلة:</span> <bdi dir="ltr" className="select-all font-mono">{diagnostic}</bdi>
+                <button type="button" className="min-h-11 px-2 font-semibold text-primary" onClick={copyDiagnostic}>نسخ الرمز</button>
+                <span role="status">{copied ? "تم النسخ" : ""}</span>
+            </div>
         </div> : <div className="max-h-[66dvh] overflow-auto bg-surface p-3">
             {readyPage !== page && <p role="status" className="p-3 text-sm text-text-muted">جاري فتح المعاينة...</p>}
             <canvas ref={canvas} hidden={readyPage !== page} aria-label={`معاينة صفحة ${page}`} className={`mx-auto block h-auto bg-white shadow-sm ${zoom ? "w-[46rem] max-w-none" : "max-w-full"} ${readyPage !== page ? "!hidden" : ""}`} />
