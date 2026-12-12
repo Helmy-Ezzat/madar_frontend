@@ -7,7 +7,7 @@ import DropdownMenu, { type DropdownItem } from "@/components/DropdownMenu";
 import Modal from "@/components/Modal";
 import { TableScroll, TH, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_CELL, STICKY_HEADER, StickyLabel } from "@/components/TableScroll";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import ApplicantsTable, { type Applicant } from "./_components/ApplicantsTable";
+import ApplicantResults from "./_components/ApplicantResults";
 import OfficeProfileEditor from "./_components/OfficeProfileEditor";
 import DashboardJobsSkeleton from "./_components/DashboardJobsSkeleton";
 import Link from "next/link";
@@ -25,7 +25,6 @@ import {
     deleteOfficeJob,
     closeOfficeJob,
     updateOfficeJob,
-    getOfficeJobApplicants,
     upgradeToOffice,
 } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
@@ -82,7 +81,6 @@ export default function OfficeDashboardPage() {
     const [editExperience, setEditExperience] = useState("");
     const [editSummary, setEditSummary] = useState("");
     const [savingEdit, setSavingEdit] = useState(false);
-    const [applicants, setApplicants] = useState<Partial<Record<string, Applicant[] | "loading" | "error">>>({});
 
     const dismissPost = useCallback(() => {
         setPostOpen(false);
@@ -99,7 +97,6 @@ export default function OfficeDashboardPage() {
     const closeEdit = useCallback(() => setEditingJobId(null), []);
     const detailsJob = jobs.find((job) => job._id === detailsJobId);
     const applicantsJob = jobs.find((job) => job._id === openApplicants);
-    const applicantList = applicantsJob ? applicants[applicantsJob._id] : undefined;
     const editingJob = jobs.find((job) => job._id === editingJobId);
     const jobTitle = (job: Job) => displayDigits(job.job_info?.job_titles?.[0] || "وظيفة بدون عنوان");
 
@@ -325,18 +322,7 @@ export default function OfficeDashboardPage() {
         }
     };
 
-    const openJobApplicants = async (jobId: string, refresh = false) => {
-        setOpenApplicants(jobId);
-        if (refresh || applicants[jobId] === undefined || applicants[jobId] === "error") {
-            setApplicants((prev) => ({ ...prev, [jobId]: "loading" }));
-            try {
-                const res = await getOfficeJobApplicants(jobId);
-                setApplicants((prev) => ({ ...prev, [jobId]: res.data ?? [] }));
-            } catch {
-                setApplicants((prev) => ({ ...prev, [jobId]: "error" }));
-            }
-        }
-    };
+    const openJobApplicants = (jobId: string) => setOpenApplicants(jobId);
 
     return (
         <main className="bg-background min-h-screen py-10 px-4">
@@ -414,8 +400,11 @@ export default function OfficeDashboardPage() {
                                                     {job.office_revision && <span className="mt-1 block text-[11px] text-text-muted">{job.office_revision.state === "draft" ? "مسودة تعديل" : job.office_revision.intent === "reopen" ? "إعادة الفتح تحت المراجعة" : "تعديل تحت المراجعة"}</span>}
                                                 </td>
                                                 <td className={TD}>
+                                                    <Link href={`/dashboard/applicants/${encodeURIComponent(job._id)}`} aria-label={`المتقدمين: ${title}`} className="inline-flex min-h-9 items-center gap-1 rounded-lg text-xs font-bold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary sm:hidden">
+                                                        <Users aria-hidden="true" className="size-3.5 shrink-0" /> عرض
+                                                    </Link>
                                                     <button type="button" onClick={() => openJobApplicants(job._id)} aria-haspopup="dialog" aria-label={`المتقدمين: ${title}`}
-                                                        className="inline-flex min-h-9 items-center gap-1 rounded-lg text-xs font-bold text-primary hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                                        className="hidden sm:inline-flex min-h-9 items-center gap-1 rounded-lg text-xs font-bold text-primary hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                                                         <Users aria-hidden="true" className="size-3.5 shrink-0" /> عرض
                                                     </button>
                                                 </td>
@@ -484,18 +473,7 @@ export default function OfficeDashboardPage() {
                 )}
             </Modal>
             <Modal open={!!applicantsJob} title={applicantsJob ? `المتقدمين: ${jobTitle(applicantsJob)}` : "المتقدمين"} onClose={closeApplicants} size="wide">
-                {applicantsJob && (applicantList === undefined || applicantList === "loading" ? (
-                    <p role="status" className="text-text-muted text-sm">جاري تحميل المتقدمين...</p>
-                ) : applicantList === "error" ? (
-                    <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm text-text-body">
-                        معرفناش نحمّل المتقدمين.
-                        <Button type="button" onClick={() => openJobApplicants(applicantsJob._id)}>حاول تاني</Button>
-                    </div>
-                ) : applicantList.length === 0 ? (
-                    <p className="text-text-muted text-sm">لسه مفيش متقدمين على الوظيفة دي.</p>
-                ) : (
-                    <ApplicantsTable jobId={applicantsJob._id} applicants={applicantList} />
-                ))}
+                {applicantsJob && <ApplicantResults key={`${user.uid}:${applicantsJob._id}`} jobId={applicantsJob._id} />}
             </Modal>
             <Modal open={!!editingJob} title="تعديل الوظيفة" onClose={closeEdit}>
                 {editingJob && (

@@ -58,6 +58,23 @@ export const deleteOfficeJob = (jobId: string) =>
 export const getOfficeJobApplicants = (jobId: string) =>
   authedFetch(`/jobs/mine/${jobId}/applicants`);
 
+export interface OfficeApplicantPage {
+  job: { title: string; location: string };
+  rows: { _id: string; name: string; phone: string; whatsappContactDeclared?: boolean; hasCv?: boolean; note: string; applicantEmail: string; createdAt: string }[];
+  nextCursor: string | null;
+  total?: number;
+}
+
+export async function getOfficeJobApplicantsPage(jobId: string, { q, cv, cursor, signal }: { q: string; cv: boolean; cursor?: string; signal?: AbortSignal }): Promise<OfficeApplicantPage> {
+  const params = new URLSearchParams({ paged: "1" });
+  if (q) params.set("q", q);
+  if (cv) params.set("cv", "1");
+  if (cursor) params.set("cursor", cursor);
+  const result = await authedFetch(`/jobs/mine/${encodeURIComponent(jobId)}/applicants?${params}`, { signal, cache: "no-store" });
+  if (!Array.isArray(result?.data?.rows) || !result.data.job) throw new Error("معرفناش نحمّل المتقدمين.");
+  return result.data;
+}
+
 // Seeker application
 export const APPLICATION_CV_MAX_BYTES = 2 * 1024 * 1024;
 
