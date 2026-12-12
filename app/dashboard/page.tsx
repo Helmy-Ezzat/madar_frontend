@@ -144,6 +144,16 @@ export default function OfficeDashboardPage() {
         );
     }
 
+    if (!dbUser || (dbUser.role !== "office" && dbUser.role !== "user")) {
+        return (
+            <main className="min-h-[60vh] flex flex-col items-center justify-center gap-3 px-4 text-center">
+                <h1 className="text-lg font-bold text-text-main">مقدرناش نحمّل بيانات حسابك</h1>
+                <p className="text-sm text-text-muted">جرّب تاني عشان نعرض لك اللوحة المناسبة لحسابك.</p>
+                <Button type="button" className="min-h-11 px-5 text-sm font-semibold" onClick={() => window.location.reload()}>إعادة المحاولة</Button>
+            </main>
+        );
+    }
+
     const submitUpgrade = async (e: React.FormEvent) => {
         e.preventDefault();
         const v = validateFields(officeRequestSchema, { officeName: upOfficeName, licenseNumber: upLicense });
@@ -164,17 +174,6 @@ export default function OfficeDashboardPage() {
     };
 
     if (!isOffice) {
-        if (!user) {
-            return (
-                <main className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
-                    <p className="text-text-main font-bold text-lg">اللوحة دي لحسابات مكاتب إلحاق العمالة</p>
-                    <p className="text-text-body text-sm max-w-md">
-                        عندك مكتب إلحاق عمالة؟ أنشئ حساب مكتب من صفحة التسجيل وهيتفعّل بعد مراجعة الإدارة.
-                    </p>
-                    <Link href="/register" className="bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-bold">إنشاء حساب مكتب</Link>
-                </main>
-            );
-        }
         return (
             <main className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 py-10 text-center">
                 <p className="text-text-main font-bold text-lg">حوّل حسابك لمكتب إلحاق عمالة</p>
