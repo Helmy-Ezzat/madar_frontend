@@ -21,6 +21,7 @@ import ConfirmDialog from "./ConfirmDialog";
 import { useSavedJobs } from "@/contexts/SavedJobsContext";
 import { useToast } from "@/components/Toast";
 import Logo from "@/components/Logo";
+import SidebarDrawer from "@/components/SidebarDrawer";
 import NotificationBell from "@/components/NotificationBell";
 import { useOfficeNotifications } from "@/components/useOfficeNotifications";
 import { fromNow } from "@/lib/date-utils";
@@ -44,18 +45,7 @@ const sidebarNavItems: NavItem[] = topNavItems.filter((i) => i.key !== "من ن�
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
 
-    // The mobile menu locks body scroll with position:fixed (globals.css).
-    // Offset the body by the scroll position so the page behind does not
-    // snap to the top, and restore the position on close.
-    useEffect(() => {
-        if (!isOpen) return;
-        const y = window.scrollY;
-        document.body.style.top = `-${y}px`;
-        return () => {
-            document.body.style.top = "";
-            window.scrollTo(0, y);
-        };
-    }, [isOpen]);
+    const sidebarTrigger = useRef<HTMLButtonElement>(null);
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const { user, dbUser, logout, loading } = useAuth();
@@ -188,6 +178,7 @@ export default function Navbar() {
                     {/* Trigger: desktop (logged in) opens a dropdown; mobile opens the sidebar. Guests on desktop get auth buttons instead. */}
                     <div className={`relative ${user ? "" : "md:hidden"}`}>
                         <button
+                            ref={sidebarTrigger}
                             onClick={() => {
                                 if (user && window.matchMedia("(min-width: 768px)").matches) {
                                     setMenuOpen((v) => !v);
@@ -347,23 +338,14 @@ export default function Navbar() {
                 </nav>
             </header>
 
-            {/* Sidebar (all screen sizes, slides in from the right) */}
-            <div
-                data-state={isOpen ? "open" : "closed"}
-                className="invisible fixed inset-0 z-50 transition-[visibility] duration-200 data-[state=open]:visible"
-                data-modal="mobile-menu"
+            <SidebarDrawer
+                id="site-sidebar"
+                label="القائمة الجانبية"
+                open={isOpen}
+                onClose={() => setIsOpen(false)}
+                triggerRef={sidebarTrigger}
+                focusPaused={showLogoutConfirm}
             >
-                <div
-                    data-state={isOpen ? "open" : "closed"}
-                    className="absolute inset-0 bg-black/60 opacity-0 transition-opacity duration-200 data-[state=open]:opacity-100"
-                    onClick={() => setIsOpen(false)}
-                />
-
-                <aside
-                    data-state={isOpen ? "open" : "closed"}
-                    className="fixed top-0 right-0 h-[100dvh] w-[300px] max-w-[85vw] bg-white shadow-2xl flex flex-col translate-x-full data-[state=open]:translate-x-0 duration-200 transition-transform overflow-y-auto overscroll-contain"
-                    aria-label="القائمة الجانبية"
-                >
                     {/* Header: account card when logged in, brand logo otherwise */}
                     {user || loading ? (
                         <div className="bg-primary-deep text-white p-5">
@@ -394,6 +376,7 @@ export default function Navbar() {
                                     onClick={() => setIsOpen(false)}
                                     className="shrink-0 p-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer"
                                     aria-label="إغلاق القائمة"
+                                    data-sidebar-autofocus
                                 >
                                     <X size={20} />
                                 </button>
@@ -413,6 +396,7 @@ export default function Navbar() {
                                 onClick={() => setIsOpen(false)}
                                 className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer"
                                 aria-label="إغلاق القائمة"
+                                data-sidebar-autofocus
                             >
                                 <X size={20} />
                             </button>
@@ -557,8 +541,7 @@ export default function Navbar() {
                             </button>
                         </div>
                     )}
-                </aside>
-            </div>
+            </SidebarDrawer>
 
             {/* Logout confirmation */}
             <ConfirmDialog
