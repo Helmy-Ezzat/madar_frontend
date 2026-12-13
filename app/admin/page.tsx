@@ -1,10 +1,10 @@
 "use client";
 
 import { displayDigits } from "@/lib/display-digits";
-import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AdminTableFrame from "./_components/AdminTableFrame";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
+import AdminSidebar, { type AdminSection } from "./_components/AdminSidebar";
 import JobsList from "./_components/JobsList";
 import SeekersPanel from "./_components/SeekersPanel";
 import OfficesList from "./_components/OfficesList";
@@ -81,7 +81,7 @@ const PAGE_SIZE = 30;
 export default function AdminPage() {
     const { user, dbUser, dbUserError, loading } = useAuth();
     const showToast = useToast();
-    const [section, setSection] = useState<"offices" | "jobs" | "audit" | "admins" | "seekers">("offices");
+    const [section, setSection] = useState<AdminSection>("offices");
     const status = "all";
     const [offices, setOffices] = useState<AdminOffice[]>([]);
     const [jobs, setJobs] = useState<AdminJob[]>([]);
@@ -428,78 +428,9 @@ export default function AdminPage() {
             <div className="max-w-6xl mx-auto flex flex-col gap-6">
                 <h1 className="text-2xl font-bold text-text-main">الإدارة</h1>
 
-                <div className="flex gap-2 flex-wrap">
-                    <button
-                        type="button"
-                        onClick={() => setSection("offices")}
-                        className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
-                            section === "offices"
-                                ? "bg-primary-deep text-white"
-                                : "bg-white border border-border text-text-body hover:border-primary"
-                        }`}
-                    >
-                        المكاتب المسجلة
-                        {counts && counts.pendingOffices > 0 && (
-                            <span className="ms-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">
-                                {counts.pendingOffices}
-                            </span>
-                        )}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setSection("jobs")}
-                        className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
-                            section === "jobs"
-                                ? "bg-primary-deep text-white"
-                                : "bg-white border border-border text-text-body hover:border-primary"
-                        }`}
-                    >
-                        الوظائف
-                        {counts && counts.pendingJobs > 0 && (
-                            <span className="ms-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">
-                                {counts.pendingJobs}
-                            </span>
-                        )}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setSection("audit")}
-                        className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
-                            section === "audit"
-                                ? "bg-primary-deep text-white"
-                                : "bg-white border border-border text-text-body hover:border-primary"
-                        }`}
-                    >
-                        السجل
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setSection("admins")}
-                        className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
-                            section === "admins"
-                                ? "bg-primary-deep text-white"
-                                : "bg-white border border-border text-text-body hover:border-primary"
-                        }`}
-                    >
-                        الأدمن
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setSection("seekers")}
-                        aria-pressed={section === "seekers"}
-                        className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
-                            section === "seekers"
-                                ? "bg-primary-deep text-white"
-                                : "bg-white border border-border text-text-body hover:border-primary"
-                        }`}
-                    >
-                        الباحثين عن عمل
-                    </button>
-                    <Link href="/admin/telegram" className="rounded-full px-4 py-1.5 text-sm font-bold transition bg-white border border-border text-text-body hover:border-primary">
-                        مكاتب تليجرام
-                    </Link>
-                </div>
-
+                <div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-6">
+                    <AdminSidebar section={section} onSelect={setSection} counts={counts} />
+                    <div className="min-w-0 flex flex-col gap-6">
                 {section === "admins" && (
                     <InfoNote small>الأدمن بيقدر يدير المكاتب والوظايف والسجل من اللوحة دي. الإضافة بإيميل حساب مسجل على مدار، ومينفعش تشيل نفسك أو آخر أدمن.</InfoNote>
                 )}
@@ -716,6 +647,8 @@ export default function AdminPage() {
                     </Suspense>
                 )}
                 </>}
+                    </div>
+                </div>
             </div>
             {showBulkBar && (
                 <div className="fixed inset-x-0 bottom-0 z-30 bg-white border-t border-border shadow-[0_-4px_16px_rgba(15,23,42,0.08)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
