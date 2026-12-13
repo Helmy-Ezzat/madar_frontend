@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
     Menu,
-    X,
     Home,
     Briefcase,
     Info,
@@ -22,6 +21,7 @@ import { useSavedJobs } from "@/contexts/SavedJobsContext";
 import { useToast } from "@/components/Toast";
 import Logo from "@/components/Logo";
 import SidebarDrawer from "@/components/SidebarDrawer";
+import { DrawerBadge, DrawerHeader, drawerIconClass, drawerIdleRowClass, drawerListClass, drawerRowClass } from "@/components/SidebarDrawerStyle";
 import NotificationBell from "@/components/NotificationBell";
 import { useOfficeNotifications } from "@/components/useOfficeNotifications";
 import { fromNow } from "@/lib/date-utils";
@@ -348,8 +348,7 @@ export default function Navbar() {
             >
                     {/* Header: account card when logged in, brand logo otherwise */}
                     {user || loading ? (
-                        <div className="bg-primary-deep text-white p-5">
-                            <div className="flex items-start justify-between">
+                        <DrawerHeader closeLabel="إغلاق القائمة" onClose={() => setIsOpen(false)}>
                                 {loading ? (
                                     <div className="w-12 h-12 rounded-full bg-white/20 animate-pulse" />
                                 ) : isOffice ? (
@@ -372,18 +371,9 @@ export default function Navbar() {
                                         </div>
                                     </div>
                                 )}
-                                <button
-                                    onClick={() => setIsOpen(false)}
-                                    className="shrink-0 p-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer"
-                                    aria-label="إغلاق القائمة"
-                                    data-sidebar-autofocus
-                                >
-                                    <X size={20} />
-                                </button>
-                            </div>
-                        </div>
+                        </DrawerHeader>
                     ) : (
-                        <div className="flex items-center justify-between p-5 border-b border-slate-100">
+                        <DrawerHeader dark={false} closeLabel="إغلاق القائمة" onClose={() => setIsOpen(false)}>
                             <Link
                                 href="/"
                                 onClick={() => setIsOpen(false)}
@@ -392,27 +382,19 @@ export default function Navbar() {
                             >
                                 <Logo dark />
                             </Link>
-                            <button
-                                onClick={() => setIsOpen(false)}
-                                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer"
-                                aria-label="إغلاق القائمة"
-                                data-sidebar-autofocus
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
+                        </DrawerHeader>
                     )}
 
                     {/* Links */}
-                    <ul className="flex flex-col gap-1 p-4 flex-1">
+                    <ul className={`${drawerListClass} flex-1`}>
                         {sidebarNavItems.map((item) => (
                             <li key={item.key}>
                                 <Link
                                     href={item.href}
                                     onClick={() => setIsOpen(false)}
-                                    className="flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-200 text-text-main hover:bg-surface-hover"
+                                    className={`${drawerRowClass} ${drawerIdleRowClass}`}
                                 >
-                                    <item.icon className="w-5 h-5 text-slate-400" />
+                                    <item.icon className={drawerIconClass} aria-hidden="true" />
                                     <span>{item.key}</span>
                                 </Link>
                             </li>
@@ -422,9 +404,9 @@ export default function Navbar() {
                                 <Link
                                     href="/applications"
                                     onClick={() => setIsOpen(false)}
-                                    className="flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-200 text-text-main hover:bg-surface-hover"
+                                    className={`${drawerRowClass} ${drawerIdleRowClass}`}
                                 >
-                                    <FileText className="w-5 h-5 text-slate-400" />
+                                    <FileText className={drawerIconClass} aria-hidden="true" />
                                     <span>طلباتي</span>
                                 </Link>
                             </li>
@@ -434,14 +416,12 @@ export default function Navbar() {
                                 <Link
                                     href="/saved"
                                     onClick={() => setIsOpen(false)}
-                                    className="flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-200 text-text-main hover:bg-surface-hover"
+                                    className={`${drawerRowClass} ${drawerIdleRowClass}`}
                                 >
-                                    <Heart className="w-5 h-5 text-slate-400" />
+                                    <Heart className={drawerIconClass} aria-hidden="true" />
                                     <span>المحفوظة</span>
                                     {savedCount > 0 && (
-                                        <span className="ms-auto min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center">
-                                            {savedCount}
-                                        </span>
+                                        <DrawerBadge count={savedCount} />
                                     )}
                                 </Link>
                             </li>
@@ -451,9 +431,9 @@ export default function Navbar() {
                                 <Link
                                     href="/dashboard"
                                     onClick={() => setIsOpen(false)}
-                                    className="flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-200 text-text-main hover:bg-surface-hover"
+                                    className={`${drawerRowClass} ${drawerIdleRowClass}`}
                                 >
-                                    <LayoutDashboard className="w-5 h-5 text-slate-400" />
+                                    <LayoutDashboard className={drawerIconClass} aria-hidden="true" />
                                     <span>لوحة المكتب</span>
                                 </Link>
                             </li>
@@ -463,14 +443,12 @@ export default function Navbar() {
                                 <Link
                                     href="/admin"
                                     onClick={() => setIsOpen(false)}
-                                    className="flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-200 text-text-main hover:bg-surface-hover"
+                                    className={`${drawerRowClass} ${drawerIdleRowClass}`}
                                 >
-                                    <ShieldCheck className="w-5 h-5 text-slate-400" />
+                                    <ShieldCheck className={drawerIconClass} aria-hidden="true" />
                                     <span>الإدارة</span>
                                     {adminPending > 0 && (
-                                        <span className="ms-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">
-                                            {adminPending}
-                                        </span>
+                                        <DrawerBadge count={adminPending} />
                                     )}
                                 </Link>
                             </li>
@@ -480,9 +458,9 @@ export default function Navbar() {
                             <Link
                                 href="/about"
                                 onClick={() => setIsOpen(false)}
-                                className="flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-200 text-text-main hover:bg-surface-hover"
+                                className={`${drawerRowClass} ${drawerIdleRowClass}`}
                             >
-                                <Info className="w-5 h-5 text-slate-400" />
+                                <Info className={drawerIconClass} aria-hidden="true" />
                                 <span>من نحن</span>
                             </Link>
                         </li>
