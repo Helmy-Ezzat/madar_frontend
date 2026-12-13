@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
-import { Building2, ClipboardCheck, History, Menu, ShieldCheck, UsersRound, X } from "lucide-react";
+import { Building2, ClipboardCheck, History, Menu, ShieldCheck, UsersRound } from "lucide-react";
 import SidebarDrawer from "@/components/SidebarDrawer";
+import { DrawerBadge, DrawerHeader, drawerIconClass, drawerIdleRowClass, drawerListClass, drawerRowClass } from "@/components/SidebarDrawerStyle";
 import { displayDigits } from "@/lib/display-digits";
 
 const adminSections = ["offices", "jobs", "audit", "admins", "seekers"] as const;
@@ -56,17 +57,19 @@ export default function AdminSidebar({ section, onSelect, counts }: AdminSidebar
         return () => desktop.removeEventListener("change", onResize);
     }, [open]);
 
-    const sections = (
-        <nav aria-label="أقسام الإدارة" className="p-2.5 sm:p-3">
-            <ul className="space-y-1">
+    const sections = (mobile: boolean) => (
+        <nav aria-label="أقسام الإدارة" className={mobile ? undefined : "p-2.5 sm:p-3"}>
+            <ul className={mobile ? drawerListClass : "space-y-1"}>
                 {entries.map((entry) => {
                     const active = entry.section === section;
                     const count = entry.countKey ? counts?.[entry.countKey] ?? 0 : 0;
-                    const className = `flex w-full min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${active ? "bg-primary-deep text-white" : "text-text-main hover:bg-surface-hover"}`;
+                    const className = mobile
+                        ? `${drawerRowClass} ${active ? "bg-primary-deep text-white" : drawerIdleRowClass}`
+                        : `flex w-full min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${active ? "bg-primary-deep text-white" : "text-text-main hover:bg-surface-hover"}`;
                     const content = <>
-                        <entry.icon aria-hidden={true} className={`size-[19px] shrink-0 ${active ? "text-white" : "text-primary"}`} />
+                        <entry.icon aria-hidden={true} className={mobile ? (active ? "size-5 shrink-0 text-white" : drawerIconClass) : `size-[19px] shrink-0 ${active ? "text-white" : "text-primary"}`} />
                         <span>{entry.label}</span>
-                        {count > 0 && <span className={`ms-auto rounded-full px-2 py-0.5 text-xs tabular-nums ${active ? "bg-white/20 text-white" : "bg-primary/10 text-primary-deep"}`}><span className="sr-only">قيد المراجعة: </span>{displayDigits(String(count))}</span>}
+                        {count > 0 && (mobile ? <DrawerBadge count={count} label="قيد المراجعة" /> : <span className={`ms-auto rounded-full px-2 py-0.5 text-xs tabular-nums ${active ? "bg-white/20 text-white" : "bg-primary/10 text-primary-deep"}`}><span className="sr-only">قيد المراجعة: </span>{displayDigits(String(count))}</span>)}
                     </>;
                     const target = entry.section;
                     const href = target === "telegram" ? "/admin/telegram" : target === "offices" ? "/admin" : `/admin?section=${target}`;
@@ -90,7 +93,7 @@ export default function AdminSidebar({ section, onSelect, counts }: AdminSidebar
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <aside className="hidden rounded-xl border border-border bg-white lg:block">
                 <h2 className="border-b border-border px-5 py-3.5 text-sm font-bold text-text-main">أقسام الإدارة</h2>
-                {sections}
+                {sections(false)}
             </aside>
             <button
                 ref={triggerRef}
@@ -105,13 +108,10 @@ export default function AdminSidebar({ section, onSelect, counts }: AdminSidebar
                 أقسام الإدارة
             </button>
             <SidebarDrawer id="admin-sidebar" label="أقسام الإدارة" open={open} onClose={() => setOpen(false)} triggerRef={triggerRef} className="lg:hidden">
-                <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
-                    <h2 className="text-lg font-bold text-text-main">أقسام الإدارة</h2>
-                    <button type="button" data-sidebar-autofocus aria-label="إغلاق أقسام الإدارة" onClick={() => setOpen(false)} className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-text-muted hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary">
-                        <X className="size-5" aria-hidden="true" />
-                    </button>
-                </div>
-                {sections}
+                <DrawerHeader closeLabel="إغلاق أقسام الإدارة" onClose={() => setOpen(false)}>
+                    <h2 className="text-sm font-bold">أقسام الإدارة</h2>
+                </DrawerHeader>
+                {sections(true)}
             </SidebarDrawer>
         </div>
     );
