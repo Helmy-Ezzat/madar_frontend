@@ -1,6 +1,5 @@
 "use client";
 
-import Button from "@/components/Button";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import FloatingInput from "@/components/FloatingInput";
 import MarkerHighlight from "@/components/MarkerHighlight";
 import { friendlyAuthError } from "@/lib/authErrors";
-import { registerSchema, officeRequestSchema, validateFields, type FieldErrors } from "@/lib/validation";
+import { officeRequestSchema, validateFields, type FieldErrors } from "@/lib/validation";
 
 import GoogleIcon from "@/components/GoogleIcon";
 
@@ -18,50 +17,16 @@ export default function RegisterPage() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("type") === "office") setAccountType("office");
   }, []);
-  const [displayName, setDisplayName] = useState("");
   const [officeName, setOfficeName] = useState("");
   const [licenseNumber, setLicenseNumber] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const { register, loginWithGoogle } = useAuth();
+  const { loginWithGoogle } = useAuth();
   const router = useRouter();
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleGoogle(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError("");
-
-    const v = validateFields(registerSchema, { displayName, email, password, confirmPassword });
-    if (!v.ok) {
-      setFieldErrors(v.errors);
-      return;
-    }
-    setFieldErrors({});
-    setLoading(true);
-    try {
-      await register(
-        email,
-        password,
-        displayName,
-        accountType === "office"
-          ? { officeName: officeName.trim(), licenseNumber: licenseNumber.trim() }
-          : undefined
-      );
-      router.push("/");
-    } catch (err: unknown) {
-      const message =
-        friendlyAuthError(err, "حدث خطأ أثناء إنشاء الحساب");
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleGoogle() {
     setError("");
     setFieldErrors({});
     if (accountType === "office") {
@@ -96,14 +61,14 @@ export default function RegisterPage() {
       </h1>
 
       {error && (
-        <div className="bg-red-50 text-red-500 text-sm rounded-lg p-3 mb-4">
+        <div role="alert" className="bg-red-50 text-red-500 text-sm rounded-lg p-3 mb-4">
           {error}
         </div>
       )}
 
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form noValidate onSubmit={handleGoogle} className="flex flex-col gap-4">
         {/* Account type: job seeker or labor-recruitment office */}
-        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="نوع الحساب">
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="نوع الحساب">
           <button
             type="button"
             onClick={() => setAccountType("seeker")}
@@ -129,21 +94,6 @@ export default function RegisterPage() {
             مكتب إلحاق عمالة
           </button>
         </div>
-
-        {accountType === "seeker" && (
-          <FloatingInput
-            id="name"
-            type="text"
-            label="الإسم"
-            value={displayName}
-            onChange={(e) => {
-              setDisplayName(e.target.value);
-              if (fieldErrors.displayName) setFieldErrors((p) => ({ ...p, displayName: "" }));
-            }}
-            error={fieldErrors.displayName}
-            required
-          />
-        )}
 
         {accountType === "office" && (
           <>
@@ -176,77 +126,19 @@ export default function RegisterPage() {
             </p>
           </>
         )}
-        {accountType === "seeker" && (
-          <>
-            <FloatingInput
-              id="email"
-              type="email"
-              label="البريد الإلكتروني"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: "" }));
-              }}
-              error={fieldErrors.email}
-              required
-            />
-            <FloatingInput
-              id="password"
-              type="password"
-              label="كلمة المرور"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: "" }));
-              }}
-              error={fieldErrors.password}
-              required
-            />
-            <FloatingInput
-              id="confirmPassword"
-              type="password"
-              label="تأكيد كلمة المرور"
-              value={confirmPassword}
-              onChange={(e) => {
-                setConfirmPassword(e.target.value);
-                if (fieldErrors.confirmPassword) setFieldErrors((p) => ({ ...p, confirmPassword: "" }));
-              }}
-              error={fieldErrors.confirmPassword}
-              required
-            />
-            <Button
-              type="submit"
-              disabled={loading || googleLoading}
-              className="w-full font-medium py-3 disabled:cursor-not-allowed"
-            >
-              {loading ? "جاري التحميل..." : "إنشاء حساب"}
-            </Button>
-          </>
-        )}
+        <button
+          type="submit"
+          disabled={googleLoading}
+          className="w-full flex items-center justify-center gap-3 border border-border bg-white hover:bg-surface-hover text-text-main font-medium py-3 rounded-lg transition disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <GoogleIcon />
+          {googleLoading
+            ? "جاري التحميل..."
+            : accountType === "office"
+              ? "تسجيل المكتب بحساب جوجل"
+              : "التسجيل بحساب جوجل"}
+        </button>
       </form>
-
-      {accountType === "seeker" ? (
-        <div className="flex items-center gap-3 my-6">
-          <div className="flex-1 h-px bg-border" />
-          <span className="text-text-muted text-sm">أو</span>
-          <div className="flex-1 h-px bg-border" />
-        </div>
-      ) : (
-        <div className="my-4" />
-      )}
-
-      <button
-        onClick={handleGoogle}
-        disabled={loading || googleLoading}
-        className="w-full flex items-center justify-center gap-3 border border-border bg-white hover:bg-surface-hover text-text-main font-medium py-3 rounded-lg transition disabled:opacity-60 disabled:cursor-not-allowed"
-      >
-        <GoogleIcon />
-        {googleLoading
-          ? "جاري التحميل..."
-          : accountType === "office"
-            ? "تسجيل المكتب بحساب جوجل"
-            : "الدخول بحساب جوجل"}
-      </button>
 
       <p className="text-center text-text-body text-sm mt-6">
         لديك حساب بالفعل؟{" "}

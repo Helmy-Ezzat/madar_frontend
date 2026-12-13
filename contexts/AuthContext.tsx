@@ -4,17 +4,17 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import {
-  loginWithEmail as _loginWithEmail,
-  registerWithEmail as _registerWithEmail,
   loginWithGoogle as _loginWithGoogle,
   logout as _logout,
   syncUserWithBackend,
+  type OfficeProfile,
 } from "@/services/authService";
 
 interface DbUser {
@@ -44,8 +44,6 @@ interface AuthContextValue {
   /** True when the backend sync failed (server waking up, network), so
    *  guards can tell an unverified state apart from verified-not-allowed. */
   dbUserError: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, displayName: string, officeProfile?: { officeName: string; licenseNumber?: string }) => Promise<void>;
   loginWithGoogle: (officeProfile?: { officeName: string; licenseNumber?: string }) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -53,6 +51,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const googleFlowInProgress = useRef(false);
   const [user, setUser] = useState<User | null>(null);
   const [dbUser, setDbUser] = useState<DbUser | null>(null);
   const [dbUserError, setDbUserError] = useState(false);
@@ -65,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (googleFlowInProgress.current) return;
       setUser(firebaseUser);
       setDbUserError(false);
       if (firebaseUser) {
@@ -93,22 +93,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return unsubscribe;
   }, []);
 
-  async function login(email: string, password: string) {
-    const result = await _loginWithEmail(email, password);
-    setUser(result.user);
-    setDbUser(result.dbUser?.data ?? result.dbUser?.user ?? result.dbUser);
-  }
-
-  async function register(email: string, password: string, displayName: string, officeProfile?: { officeName: string; licenseNumber?: string }) {
-    const result = await _registerWithEmail(email, password, displayName, officeProfile);
-    setUser(result.user);
-    setDbUser(result.dbUser?.data ?? result.dbUser?.user ?? result.dbUser);
-  }
-
-  async function handleLoginWithGoogle(officeProfile?: { officeName: string; licenseNumber?: string }) {
-    const result = await _loginWithGoogle(officeProfile);
-    setUser(result.user);
-    setDbUser(result.dbUser?.data ?? result.dbUser?.user ?? result.dbUser);
+  async function handleLoginWithGoogle(officeProfile?: OfficeProfile) {
+    if (googleFlowInProgress.current) return;
+    googleFlowInProgress.current = true;
+    try {
+      const result = await _loginWithGoogle(officeProfile);
+      setDbUserError(false);
+      setDbUser(result.dbUser?.data ?? result.dbUser?.user ?? result.dbUser);
+      setUser(result.user);
+    } catch (error) {
+      if (!auth?.currentUser) {
+        setUser(null);
+        setDbUser(null);
+        setDbUserError(false);
+      }
+      throw error;
+    } finally {
+      googleFlowInProgress.current = false;
+      setLoading(false);
+    }
   }
 
   async function handleLogout() {
@@ -124,8 +127,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         dbUser,
         dbUserError,
         loading,
-        login,
-        register,
         loginWithGoogle: handleLoginWithGoogle,
         logout: handleLogout,
       }}

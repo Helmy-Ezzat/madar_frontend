@@ -31,10 +31,6 @@ export const emailField = trimmed("اكتب الإيميل").pipe(
     z.email("اكتب الإيميل صح، زي name@example.com"),
 );
 
-export const passwordField = z
-    .string()
-    .min(6, "كلمة المرور لازم تكون 6 حروف على الأقل");
-
 export const displayNameField = trimmed("اكتب اسمك").pipe(
     z.string().min(2, "اكتب الاسم صح (حرفين على الأقل)"),
 );
@@ -46,23 +42,6 @@ export const officeNameField = trimmed("اكتب اسم المكتب").pipe(
 export const licenseField = trimmed("اكتب رقم الترخيص").pipe(
     z.string().min(3, "اكتب رقم الترخيص صح (3 أرقام/حروف على الأقل)"),
 );
-
-export const loginSchema = z.object({
-    email: emailField,
-    password: z.string().min(1, "اكتب كلمة المرور"),
-});
-
-export const registerSchema = z
-    .object({
-        displayName: displayNameField,
-        email: emailField,
-        password: passwordField,
-        confirmPassword: z.string().min(1, "أكّد كلمة المرور"),
-    })
-    .refine((v) => v.password === v.confirmPassword, {
-        message: "كلمتا المرور مش متطابقتين",
-        path: ["confirmPassword"],
-    });
 
 export const officeRequestSchema = z.object({
     officeName: officeNameField,

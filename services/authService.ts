@@ -1,11 +1,7 @@
 import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider,
   signOut,
-  updateProfile,
-  sendEmailVerification,
   type User,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -21,8 +17,6 @@ function getFirebaseAuth() {
   }
   return auth;
 }
-
-export const OFFICE_GOOGLE_ONLY = "تسجيل المكاتب بحساب جوجل فقط.";
 
 export interface OfficeProfile {
   officeName: string;
@@ -55,47 +49,22 @@ export async function syncUserWithBackend(user: User, officeProfile?: OfficeProf
   return res.json();
 }
 
-export async function registerWithEmail(
-  email: string,
-  password: string,
-  displayName: string,
-  officeProfile?: OfficeProfile
-) {
-  // Office accounts must prove their email through Google sign-in; the server
-  // enforces it too (email_verified), this just fails fast with a clear message.
-  if (officeProfile) throw new Error(OFFICE_GOOGLE_ONLY);
-  const firebaseAuth = getFirebaseAuth();
-  const credential = await createUserWithEmailAndPassword(firebaseAuth, email, password);
-  await updateProfile(credential.user, { displayName });
-  const dbUser = await syncUserWithBackend(credential.user, officeProfile, displayName);
-  // Ownership proof: a verification link goes to the address used at signup.
-  // A delivery failure must not fail registration itself.
-  try {
-    await sendEmailVerification(credential.user);
-  } catch (error) {
-    console.error("فشل إرسال إيميل التأكيد", error);
-  }
-  return { user: credential.user, dbUser };
-}
-
-export async function loginWithEmail(email: string, password: string) {
-  const firebaseAuth = getFirebaseAuth();
-  const credential = await signInWithEmailAndPassword(firebaseAuth, email, password);
-  const dbUser = await syncUserWithBackend(credential.user);
-  return { user: credential.user, dbUser };
-}
-
 export async function loginWithGoogle(officeProfile?: OfficeProfile) {
   const firebaseAuth = getFirebaseAuth();
   const provider = new GoogleAuthProvider();
   const credential = await signInWithPopup(firebaseAuth, provider);
-  const dbUser = await syncUserWithBackend(credential.user, officeProfile);
-  const account = dbUser?.data ?? dbUser?.user ?? dbUser;
-  if (officeProfile && account?.role !== "office") {
-    // The server refuses an office request without a verified email.
-    throw new Error("تعذّر فتح حساب مكتب بالإيميل ده. تأكد إن إيميل جوجل مؤكَّد وحاول تاني.");
+  try {
+    const dbUser = await syncUserWithBackend(credential.user, officeProfile);
+    const account = dbUser?.data ?? dbUser?.user ?? dbUser;
+    if (officeProfile && account?.role !== "office") {
+      throw new Error("تعذّر فتح حساب مكتب بالإيميل ده. تأكد إن إيميل جوجل مؤكَّد وحاول تاني.");
+    }
+    return { user: credential.user, dbUser };
+  } catch (error) {
+    // Don't let an incomplete office signup resume as a generic seeker sync.
+    await signOut(firebaseAuth);
+    throw error;
   }
-  return { user: credential.user, dbUser };
 }
 
 export async function logout() {

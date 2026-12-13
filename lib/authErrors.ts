@@ -1,12 +1,7 @@
 // Turns any sign-in / sign-up error into a short Arabic message a real user can act on.
 // Firebase errors carry a code like "auth/popup-closed-by-user"; never show that raw.
 const FIREBASE_MESSAGES: Record<string, string> = {
-  "auth/invalid-credential": "الإيميل أو كلمة المرور غلط",
-  "auth/wrong-password": "الإيميل أو كلمة المرور غلط",
-  "auth/user-not-found": "الإيميل أو كلمة المرور غلط",
-  "auth/invalid-email": "اكتب إيميل صحيح",
-  "auth/email-already-in-use": "الإيميل ده مسجّل قبل كده، جرّب تسجيل الدخول",
-  "auth/weak-password": "كلمة المرور ضعيفة، اكتب 6 أحرف على الأقل",
+  "auth/account-exists-with-different-credential": "الإيميل ده مرتبط بحساب قديم في مدار. تواصل معانا عشان ما تعملش حساب تاني.",
   "auth/user-disabled": "الحساب ده موقوف، تواصل معنا",
   "auth/too-many-requests": "محاولات كتير، استنى شوية وجرّب تاني",
   "auth/network-request-failed": "مفيش اتصال بالإنترنت، تأكد وجرّب تاني",
