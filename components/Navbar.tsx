@@ -59,6 +59,7 @@ export default function Navbar() {
 
     // Mobile home: nav blends into the hero at the top, navy appears on scroll
     const pathname = usePathname();
+    const adminDrawerCurrent = pathname === "/admin" ? "page" : pathname?.startsWith("/admin/") ? "location" : undefined;
     const router = useRouter();
     const logoutPending = useRef(false);
     const [scrolled, setScrolled] = useState(false);
@@ -442,10 +443,11 @@ export default function Navbar() {
                             <li>
                                 <Link
                                     href="/admin"
+                                    aria-current={adminDrawerCurrent}
                                     onClick={() => setIsOpen(false)}
-                                    className={`${drawerRowClass} ${drawerIdleRowClass}`}
+                                    className={`${drawerRowClass} ${adminDrawerCurrent ? "bg-primary-deep text-white" : drawerIdleRowClass}`}
                                 >
-                                    <ShieldCheck className={drawerIconClass} aria-hidden="true" />
+                                    <ShieldCheck className={adminDrawerCurrent ? "size-5 shrink-0 text-white" : drawerIconClass} aria-hidden="true" />
                                     <span>الإدارة</span>
                                     {adminPending > 0 && (
                                         <DrawerBadge count={adminPending} />
