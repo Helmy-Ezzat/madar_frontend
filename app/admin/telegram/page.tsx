@@ -1,6 +1,8 @@
 "use client";
 
-import BackLink from "@/components/BackLink";
+import { useEffect, useState } from "react";
+import { adminGetCounts, type AdminCounts } from "@/services/officeDashboardService";
+import AdminSectionLayout from "../_components/AdminSectionLayout";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import ManagedOffices from "./ManagedOffices";
@@ -8,6 +10,16 @@ import ManagedOffices from "./ManagedOffices";
 export default function AdminTelegramPage() {
     const { user, dbUser, dbUserError, loading } = useAuth();
     const isAdmin = dbUser?.isAdmin === true;
+    const [counts, setCounts] = useState<AdminCounts | null>(null);
+
+    useEffect(() => {
+        if (!isAdmin) return;
+        let active = true;
+        adminGetCounts().then(({ data }) => {
+            if (active && data) setCounts(data);
+        }).catch(() => { /* Counts are optional; keep the navigation usable. */ });
+        return () => { active = false; };
+    }, [isAdmin]);
 
     if (loading) {
         return (
@@ -42,13 +54,9 @@ export default function AdminTelegramPage() {
 
     return (
         <main className="bg-background min-h-screen pt-10 px-4 pb-10">
-            <div className="max-w-6xl mx-auto flex flex-col gap-6">
-                <div className="flex items-center gap-3 flex-wrap">
-                    <h1 className="text-2xl font-bold text-text-main me-auto">مكاتب تليجرام</h1>
-                    <BackLink href="/admin" label="رجوع للإدارة" />
-                </div>
+            <AdminSectionLayout section="telegram" counts={counts}>
                 <ManagedOffices />
-            </div>
+            </AdminSectionLayout>
         </main>
     );
 }

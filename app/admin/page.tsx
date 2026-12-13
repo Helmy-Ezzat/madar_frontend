@@ -4,7 +4,9 @@ import { displayDigits } from "@/lib/display-digits";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AdminTableFrame from "./_components/AdminTableFrame";
 import AdminListSkeleton from "./_components/AdminListSkeleton";
-import AdminSidebar, { type AdminSection } from "./_components/AdminSidebar";
+import { useSearchParams } from "next/navigation";
+import { getAdminSection, type AdminSection } from "./_components/AdminSidebar";
+import AdminSectionLayout from "./_components/AdminSectionLayout";
 import JobsList from "./_components/JobsList";
 import SeekersPanel from "./_components/SeekersPanel";
 import OfficesList from "./_components/OfficesList";
@@ -79,9 +81,26 @@ const AUDIT_LABELS: Record<string, string> = {
 const PAGE_SIZE = 30;
 
 export default function AdminPage() {
+    return <Suspense fallback={<AdminLoading />}><AdminPageWithSection /></Suspense>;
+}
+
+function AdminLoading() {
+    return (
+        <main className="min-h-[60vh] flex items-center justify-center">
+            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+        </main>
+    );
+}
+
+function AdminPageWithSection() {
+    const section = getAdminSection(useSearchParams().get("section"));
+    return <AdminDashboard key={section} initialSection={section} />;
+}
+
+function AdminDashboard({ initialSection }: { initialSection: AdminSection }) {
     const { user, dbUser, dbUserError, loading } = useAuth();
     const showToast = useToast();
-    const [section, setSection] = useState<AdminSection>("offices");
+    const [section, setSection] = useState<AdminSection>(initialSection);
     const status = "all";
     const [offices, setOffices] = useState<AdminOffice[]>([]);
     const [jobs, setJobs] = useState<AdminJob[]>([]);
@@ -389,13 +408,7 @@ export default function AdminPage() {
         }
     };
 
-    if (loading) {
-        return (
-            <main className="min-h-[60vh] flex items-center justify-center">
-                <Loader2 className="w-6 h-6 animate-spin text-primary" />
-            </main>
-        );
-    }
+    if (loading) return <AdminLoading />;
 
     if (user && !dbUser && dbUserError) {
         return (
@@ -425,12 +438,7 @@ export default function AdminPage() {
 
     return (
         <main className={`bg-background min-h-screen pt-10 px-4 ${showBulkBar ? "pb-28" : "pb-10"}`}>
-            <div className="max-w-6xl mx-auto flex flex-col gap-6">
-                <h1 className="text-2xl font-bold text-text-main">الإدارة</h1>
-
-                <div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-6">
-                    <AdminSidebar section={section} onSelect={setSection} counts={counts} />
-                    <div className="min-w-0 flex flex-col gap-6">
+            <AdminSectionLayout section={section} onSelect={setSection} counts={counts}>
                 {section === "admins" && (
                     <InfoNote small>الأدمن بيقدر يدير المكاتب والوظايف والسجل من اللوحة دي. الإضافة بإيميل حساب مسجل على مدار، ومينفعش تشيل نفسك أو آخر أدمن.</InfoNote>
                 )}
@@ -647,9 +655,7 @@ export default function AdminPage() {
                     </Suspense>
                 )}
                 </>}
-                    </div>
-                </div>
-            </div>
+            </AdminSectionLayout>
             {showBulkBar && (
                 <div className="fixed inset-x-0 bottom-0 z-30 bg-white border-t border-border shadow-[0_-4px_16px_rgba(15,23,42,0.08)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                     <div className="max-w-6xl mx-auto flex items-center gap-3">
