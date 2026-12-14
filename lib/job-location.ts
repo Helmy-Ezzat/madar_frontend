@@ -25,29 +25,52 @@ function normalizePlace(part: string): string {
         .replace(/[\u064B-\u0652\u0670\u0640]/g, "") // harakat, tanween, dagger alef, tatweel
         .replace(/[أإآ]/g, "ا")
         .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
         .replace(/\s+/g, " ")
         .trim();
 }
 
 /**
- * Collapses parts that clearly name the same place twice, like
- * «سلطنه عمان، عُمان»: when one normalized part is contained in another,
- * only the fuller original text stays. Distinct cities/countries are never
- * merged.
+ * Explicit alias groups whose members unambiguously denote the same country
+ * (normalized forms). Only these ever collapse; anything not listed here,
+ * including city names, is always preserved.
+ */
+const COUNTRY_ALIAS_GROUPS: string[][] = [
+    ["سلطنه عمان", "عمان"],
+    ["السعوديه", "المملكه العربيه السعوديه"],
+    ["الامارات", "الامارات العربيه المتحده", "دوله الامارات"],
+    ["الكويت", "دوله الكويت"],
+    ["قطر", "دوله قطر"],
+    ["البحرين", "مملكه البحرين"],
+    ["الاردن", "المملكه الاردنيه الهاشميه"],
+    ["مصر", "جمهوريه مصر العربيه"],
+];
+
+function countryGroupOf(part: string): number {
+    const normalized = normalizePlace(part);
+    return COUNTRY_ALIAS_GROUPS.findIndex((group) => group.includes(normalized));
+}
+
+/**
+ * Removes only safe duplicates: an exact repeat of the same text, or two
+ * parts from the same explicit country alias group (the same country named
+ * twice, like «سلطنه عمان، عُمان»), keeping the fuller wording. Anything
+ * uncertain — cities, mixed city/country pairs like «مدينة الكويت، الكويت»
+ * or «عمّان، الأردن» — stays exactly as the ad wrote it.
  */
 function collapseAliases(parts: string[]): string[] {
-    return parts.filter((part, index) => {
-        const normalized = normalizePlace(part);
-        return !parts.some((other, otherIndex) => {
-            if (otherIndex === index) return false;
-            const otherNormalized = normalizePlace(other);
-            if (normalized === otherNormalized) {
-                // Exact duplicate: keep the first occurrence only.
-                return otherIndex < index;
-            }
-            return normalized.length < otherNormalized.length && otherNormalized.includes(normalized);
-        });
-    });
+    const kept: string[] = [];
+    for (const part of parts) {
+        if (kept.includes(part)) continue; // exact duplicate
+        const group = countryGroupOf(part);
+        const sameCountryIndex = group === -1 ? -1 : kept.findIndex((other) => countryGroupOf(other) === group);
+        if (sameCountryIndex === -1) {
+            kept.push(part);
+        } else if (part.length > kept[sameCountryIndex].length) {
+            kept[sameCountryIndex] = part; // same country, fuller wording
+        }
+    }
+    return kept;
 }
 
 export function getJobTitleLocation(location: string | undefined | null): string | null {
