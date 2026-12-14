@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getJobById } from "@/services/jobService";
+import { getJobTitleLocation } from "@/lib/job-location";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -20,8 +21,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const text = (job.raw_text || job.job_info.summary || "").replace(/\s+/g, " ").trim();
   const url = `https://madar-jobs.vercel.app/jobs/${job._id}`;
 
+  // Searchers look for «وظائف + المدينة», so a real location goes into the
+  // title. Absolute keeps «مدار» at the end; a job without a usable location
+  // keeps the layout template «مدار | <title>».
+  const titleLocation = getJobTitleLocation(job.job_info.location);
+
   return {
-    title: `${jobTitle}`,
+    title: titleLocation
+      ? { absolute: `${jobTitle} في ${titleLocation} | مدار` }
+      : `${jobTitle}`,
     description: text.substring(0, 160),
     alternates: { canonical: url },
     robots: job.approval_status === "closed" ? { index: false, follow: true } : undefined,
