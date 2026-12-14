@@ -19,16 +19,49 @@ const VAGUE_LOCATIONS = new Set([
 // last part (the country), which stays true for every city before it.
 const MAX_TITLE_LOCATION_LENGTH = 45;
 
+/** Normalizes Arabic for duplicate comparison only; display keeps the original text. */
+function normalizePlace(part: string): string {
+    return part
+        .replace(/[\u064B-\u0652\u0670\u0640]/g, "") // harakat, tanween, dagger alef, tatweel
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+/**
+ * Collapses parts that clearly name the same place twice, like
+ * «سلطنه عمان، عُمان»: when one normalized part is contained in another,
+ * only the fuller original text stays. Distinct cities/countries are never
+ * merged.
+ */
+function collapseAliases(parts: string[]): string[] {
+    return parts.filter((part, index) => {
+        const normalized = normalizePlace(part);
+        return !parts.some((other, otherIndex) => {
+            if (otherIndex === index) return false;
+            const otherNormalized = normalizePlace(other);
+            if (normalized === otherNormalized) {
+                // Exact duplicate: keep the first occurrence only.
+                return otherIndex < index;
+            }
+            return normalized.length < otherNormalized.length && otherNormalized.includes(normalized);
+        });
+    });
+}
+
 export function getJobTitleLocation(location: string | undefined | null): string | null {
     if (!location) return null;
 
     // Keep real place parts only; "غير محدد، السعودية" becomes "السعودية".
-    const parts = location
+    const cleaned = location
         .split(/[،,]/)
         .map((part) => part.replace(/\s+/g, " ").trim())
         .filter((part) => part.length > 0 && !VAGUE_LOCATIONS.has(part));
 
-    if (parts.length === 0) return null;
+    if (cleaned.length === 0) return null;
+
+    const parts = collapseAliases(cleaned);
 
     const joined = parts.join("، ");
     if (joined.length <= MAX_TITLE_LOCATION_LENGTH) {
