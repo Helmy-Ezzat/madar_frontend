@@ -30,25 +30,40 @@ function normalizePlace(part: string): string {
         .trim();
 }
 
+/** Strips tatweel and collapses spaces but KEEPS diacritics, which carry meaning. */
+function stripDecor(part: string): string {
+    return part.replace(/\u0640/g, "").replace(/\s+/g, " ").trim();
+}
+
 /**
- * Explicit alias groups whose members unambiguously denote the same country
- * (normalized forms). Only these ever collapse; anything not listed here,
- * including city names, is always preserved.
+ * Explicit alias groups whose members unambiguously denote the same country.
+ * Only these ever collapse; anything not matched here, including city
+ * names, is always preserved.
+ *
+ * Oman is matched on the original diacritics on purpose: only «عُمان»
+ * (damma) and the full «سلطنة عمان» spellings unambiguously mean the
+ * country. A bare «عمان» without diacritics is ambiguous (it can be a
+ * misspelled عمّان / Amman), and «عمّان» itself is Amman in Jordan, so
+ * neither ever folds into Oman.
  */
-const COUNTRY_ALIAS_GROUPS: string[][] = [
-    ["سلطنه عمان", "عمان"],
-    ["السعوديه", "المملكه العربيه السعوديه"],
-    ["الامارات", "الامارات العربيه المتحده", "دوله الامارات"],
-    ["الكويت", "دوله الكويت"],
-    ["قطر", "دوله قطر"],
-    ["البحرين", "مملكه البحرين"],
-    ["الاردن", "المملكه الاردنيه الهاشميه"],
-    ["مصر", "جمهوريه مصر العربيه"],
+const COUNTRY_ALIAS_GROUPS: { match: (part: string) => boolean }[] = [
+    {
+        match: (part) => {
+            const text = stripDecor(part);
+            return ["عُمان", "سلطنه عمان", "سلطنة عمان", "سلطنه عُمان", "سلطنة عُمان"].includes(text);
+        },
+    },
+    { match: (part) => ["السعوديه", "المملكه العربيه السعوديه"].includes(normalizePlace(part)) },
+    { match: (part) => ["الامارات", "الامارات العربيه المتحده", "دوله الامارات"].includes(normalizePlace(part)) },
+    { match: (part) => ["الكويت", "دوله الكويت"].includes(normalizePlace(part)) },
+    { match: (part) => ["قطر", "دوله قطر"].includes(normalizePlace(part)) },
+    { match: (part) => ["البحرين", "مملكه البحرين"].includes(normalizePlace(part)) },
+    { match: (part) => ["الاردن", "المملكه الاردنيه الهاشميه"].includes(normalizePlace(part)) },
+    { match: (part) => ["مصر", "جمهوريه مصر العربيه"].includes(normalizePlace(part)) },
 ];
 
 function countryGroupOf(part: string): number {
-    const normalized = normalizePlace(part);
-    return COUNTRY_ALIAS_GROUPS.findIndex((group) => group.includes(normalized));
+    return COUNTRY_ALIAS_GROUPS.findIndex((group) => group.match(part));
 }
 
 /**
