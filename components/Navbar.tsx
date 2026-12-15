@@ -26,6 +26,7 @@ import { DrawerBadge, DrawerHeader, drawerIconClass, drawerIdleRowClass, drawerL
 import NotificationBell from "@/components/NotificationBell";
 import { useOfficeNotifications } from "@/components/useOfficeNotifications";
 import { fromNow } from "@/lib/date-utils";
+import { cn } from "@/lib/utils";
 
 interface NavItem {
     key: string;
@@ -567,16 +568,16 @@ function MobileAdminAccordion({ counts: adminCounts, onNavigate, activeAdminSect
                 aria-expanded={adminExpanded}
                 aria-controls="admin-sections-accordion"
                 onClick={() => setAdminExpanded((expanded) => !expanded)}
-                className={`${drawerRowClass} cursor-pointer ${isAdminRoute ? "bg-primary-deep text-white" : drawerIdleRowClass}`}
+                className={cn(drawerRowClass, drawerIdleRowClass, "cursor-pointer font-bold")}
             >
-                <ShieldCheck className={isAdminRoute ? "size-5 shrink-0 text-white" : drawerIconClass} aria-hidden="true" />
+                <ShieldCheck className={drawerIconClass} aria-hidden="true" />
                 <span>الإدارة</span>
                 {adminPending > 0 && (
                     <DrawerBadge count={adminPending} />
                 )}
-                <ChevronDown className={`size-4 shrink-0 transition-transform ${adminExpanded ? "rotate-180" : ""} ${adminPending > 0 ? "" : "ms-auto"} ${isAdminRoute ? "text-white" : "text-slate-400"}`} aria-hidden="true" />
+                <ChevronDown className={`size-4 shrink-0 transition-transform ${adminExpanded ? "rotate-180" : ""} ${adminPending > 0 ? "" : "ms-auto"} text-slate-500`} aria-hidden="true" />
             </button>
-            <ul id="admin-sections-accordion" hidden={!adminExpanded} aria-label="أقسام الإدارة" className={adminExpanded ? "mt-1 flex flex-col gap-1" : "hidden"}>
+            <ul id="admin-sections-accordion" hidden={!adminExpanded} aria-label="أقسام الإدارة" className={adminExpanded ? "ms-4 flex flex-col" : "hidden"}>
                 {adminSectionEntries.map((entry) => {
                     const active = entry.section === activeAdminSection;
                     const count = entry.countKey ? adminCounts?.[entry.countKey] ?? 0 : 0;
@@ -586,9 +587,9 @@ function MobileAdminAccordion({ counts: adminCounts, onNavigate, activeAdminSect
                                 href={adminSectionHref(entry.section)}
                                 aria-current={active ? "page" : undefined}
                                 onClick={onNavigate}
-                                className={`${drawerRowClass} ps-6 ${active ? "bg-primary-deep text-white" : drawerIdleRowClass}`}
+                                className={cn(drawerRowClass, "py-2.5 text-sm/6", active ? "bg-primary-deep/10 font-bold text-primary-deep" : drawerIdleRowClass)}
                             >
-                                <entry.icon className={active ? "size-5 shrink-0 text-white" : drawerIconClass} aria-hidden={true} />
+                                <entry.icon className={cn(drawerIconClass, active && "text-primary-deep")} aria-hidden={true} />
                                 <span>{entry.label}</span>
                                 {count > 0 && <DrawerBadge count={count} label="قيد المراجعة" />}
                             </Link>
