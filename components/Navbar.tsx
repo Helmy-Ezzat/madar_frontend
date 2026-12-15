@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import {
     Menu,
     Home,
@@ -11,9 +11,10 @@ import {
     LogOut,
     Bell,
 } from "lucide-react";
-import { LayoutDashboard, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, ShieldCheck, ChevronDown } from "lucide-react";
+import { adminSectionEntries, adminSectionHref, getAdminSection, type AdminSection } from "@/app/admin/_components/admin-sections";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { useAuth } from "@/contexts/AuthContext";
 import ConfirmDialog from "./ConfirmDialog";
@@ -59,7 +60,6 @@ export default function Navbar() {
 
     // Mobile home: nav blends into the hero at the top, navy appears on scroll
     const pathname = usePathname();
-    const adminDrawerCurrent = pathname === "/admin" ? "page" : pathname?.startsWith("/admin/") ? "location" : undefined;
     const router = useRouter();
     const logoutPending = useRef(false);
     const [scrolled, setScrolled] = useState(false);
@@ -71,7 +71,8 @@ export default function Navbar() {
     }, []);
     const blendTop = pathname === "/" && !scrolled;
 
-    const [adminPending, setAdminPending] = useState(0);
+    const [adminCounts, setAdminCounts] = useState<{ pendingOffices: number; pendingJobs: number } | null>(null);
+    const adminPending = (adminCounts?.pendingOffices ?? 0) + (adminCounts?.pendingJobs ?? 0);
     useEffect(() => {
         if (!isAdmin) return;
         let alive = true;
@@ -82,7 +83,7 @@ export default function Navbar() {
                 const d = res?.data;
                 // Only items the admin can act on inside /admin. newApplications (24h)
                 // belongs to each office's own dashboard, so it must not inflate this badge.
-                if (alive && d) setAdminPending((d.pendingOffices ?? 0) + (d.pendingJobs ?? 0));
+                if (alive && d) setAdminCounts({ pendingOffices: d.pendingOffices ?? 0, pendingJobs: d.pendingJobs ?? 0 });
             } catch {
                 // badge failure should never break the nav
             }
@@ -440,20 +441,9 @@ export default function Navbar() {
                             </li>
                         )}
                         {isAdmin && (
-                            <li>
-                                <Link
-                                    href="/admin"
-                                    aria-current={adminDrawerCurrent}
-                                    onClick={() => setIsOpen(false)}
-                                    className={`${drawerRowClass} ${adminDrawerCurrent ? "bg-primary-deep text-white" : drawerIdleRowClass}`}
-                                >
-                                    <ShieldCheck className={adminDrawerCurrent ? "size-5 shrink-0 text-white" : drawerIconClass} aria-hidden="true" />
-                                    <span>الإدارة</span>
-                                    {adminPending > 0 && (
-                                        <DrawerBadge count={adminPending} />
-                                    )}
-                                </Link>
-                            </li>
+                            <Suspense fallback={null}>
+                                <MobileAdminNavigation counts={adminCounts} onNavigate={() => setIsOpen(false)} />
+                            </Suspense>
                         )}
                         {/* من نحن stays last in the sidebar */}
                         <li>
@@ -547,5 +537,65 @@ export default function Navbar() {
                 onCancel={() => setShowLogoutConfirm(false)}
             />
         </>
+    );
+}
+
+
+type MobileAdminNavigationProps = {
+    counts: { pendingOffices: number; pendingJobs: number } | null;
+    onNavigate: () => void;
+};
+
+function MobileAdminNavigation(props: MobileAdminNavigationProps) {
+    const pathname = usePathname();
+    const params = useSearchParams();
+    const section = pathname === "/admin/telegram" ? "telegram" : pathname === "/admin" ? getAdminSection(params.get("section")) : null;
+    const isAdminRoute = pathname === "/admin" || Boolean(pathname?.startsWith("/admin/"));
+    return <MobileAdminAccordion key={`${pathname}:${section ?? ""}`} {...props} activeAdminSection={section} isAdminRoute={isAdminRoute} />;
+}
+
+function MobileAdminAccordion({ counts: adminCounts, onNavigate, activeAdminSection, isAdminRoute }: MobileAdminNavigationProps & {
+    activeAdminSection: AdminSection | "telegram" | null;
+    isAdminRoute: boolean;
+}) {
+    const [adminExpanded, setAdminExpanded] = useState(isAdminRoute);
+    const adminPending = (adminCounts?.pendingOffices ?? 0) + (adminCounts?.pendingJobs ?? 0);
+    return (
+        <li>
+            <button
+                type="button"
+                aria-expanded={adminExpanded}
+                aria-controls="admin-sections-accordion"
+                onClick={() => setAdminExpanded((expanded) => !expanded)}
+                className={`${drawerRowClass} cursor-pointer ${isAdminRoute ? "bg-primary-deep text-white" : drawerIdleRowClass}`}
+            >
+                <ShieldCheck className={isAdminRoute ? "size-5 shrink-0 text-white" : drawerIconClass} aria-hidden="true" />
+                <span>الإدارة</span>
+                {adminPending > 0 && (
+                    <DrawerBadge count={adminPending} />
+                )}
+                <ChevronDown className={`size-4 shrink-0 transition-transform ${adminExpanded ? "rotate-180" : ""} ${adminPending > 0 ? "" : "ms-auto"} ${isAdminRoute ? "text-white" : "text-slate-400"}`} aria-hidden="true" />
+            </button>
+            <ul id="admin-sections-accordion" hidden={!adminExpanded} aria-label="أقسام الإدارة" className={adminExpanded ? "mt-1 flex flex-col gap-1" : "hidden"}>
+                {adminSectionEntries.map((entry) => {
+                    const active = entry.section === activeAdminSection;
+                    const count = entry.countKey ? adminCounts?.[entry.countKey] ?? 0 : 0;
+                    return (
+                        <li key={entry.section}>
+                            <Link
+                                href={adminSectionHref(entry.section)}
+                                aria-current={active ? "page" : undefined}
+                                onClick={onNavigate}
+                                className={`${drawerRowClass} ps-6 ${active ? "bg-primary-deep text-white" : drawerIdleRowClass}`}
+                            >
+                                <entry.icon className={active ? "size-5 shrink-0 text-white" : drawerIconClass} aria-hidden={true} />
+                                <span>{entry.label}</span>
+                                {count > 0 && <DrawerBadge count={count} label="قيد المراجعة" />}
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ul>
+        </li>
     );
 }
