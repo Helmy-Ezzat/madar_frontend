@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import {
     Menu,
     Home,
@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
 interface NavItem {
     key: string;
     href: string;
-    icon: React.ComponentType<{ className?: string }>;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean }>;
 }
 
 // Essentials stay in the top bar; everything else lives in the sidebar.
@@ -391,55 +391,18 @@ export default function Navbar() {
                     {/* Links */}
                     <ul className={`${drawerListClass} flex-1`}>
                         {sidebarNavItems.map((item) => (
-                            <li key={item.key}>
-                                <Link
-                                    href={item.href}
-                                    onClick={() => setIsOpen(false)}
-                                    className={`${drawerRowClass} ${drawerIdleRowClass}`}
-                                >
-                                    <item.icon className={drawerIconClass} aria-hidden="true" />
-                                    <span>{item.key}</span>
-                                </Link>
-                            </li>
+                            <MobileDrawerLink key={item.href} item={item} pathname={pathname} onNavigate={() => setIsOpen(false)} />
                         ))}
                         {user && dbUser?.role !== "office" && (
-                            <li>
-                                <Link
-                                    href="/applications"
-                                    onClick={() => setIsOpen(false)}
-                                    className={`${drawerRowClass} ${drawerIdleRowClass}`}
-                                >
-                                    <FileText className={drawerIconClass} aria-hidden="true" />
-                                    <span>طلباتي</span>
-                                </Link>
-                            </li>
+                            <MobileDrawerLink item={{ key: "طلباتي", href: "/applications", icon: FileText }} pathname={pathname} onNavigate={() => setIsOpen(false)} />
                         )}
                         {user && (
-                            <li>
-                                <Link
-                                    href="/saved"
-                                    onClick={() => setIsOpen(false)}
-                                    className={`${drawerRowClass} ${drawerIdleRowClass}`}
-                                >
-                                    <Heart className={drawerIconClass} aria-hidden="true" />
-                                    <span>المحفوظة</span>
-                                    {savedCount > 0 && (
-                                        <DrawerBadge count={savedCount} />
-                                    )}
-                                </Link>
-                            </li>
+                            <MobileDrawerLink item={{ key: "المحفوظة", href: "/saved", icon: Heart }} pathname={pathname} onNavigate={() => setIsOpen(false)}>
+                                {savedCount > 0 && <DrawerBadge count={savedCount} />}
+                            </MobileDrawerLink>
                         )}
                         {dbUser?.role === "office" && (
-                            <li>
-                                <Link
-                                    href="/dashboard"
-                                    onClick={() => setIsOpen(false)}
-                                    className={`${drawerRowClass} ${drawerIdleRowClass}`}
-                                >
-                                    <LayoutDashboard className={drawerIconClass} aria-hidden="true" />
-                                    <span>لوحة المكتب</span>
-                                </Link>
-                            </li>
+                            <MobileDrawerLink item={{ key: "لوحة المكتب", href: "/dashboard", icon: LayoutDashboard }} pathname={pathname} onNavigate={() => setIsOpen(false)} />
                         )}
                         {isAdmin && (
                             <Suspense fallback={null}>
@@ -447,16 +410,7 @@ export default function Navbar() {
                             </Suspense>
                         )}
                         {/* من نحن stays last in the sidebar */}
-                        <li>
-                            <Link
-                                href="/about"
-                                onClick={() => setIsOpen(false)}
-                                className={`${drawerRowClass} ${drawerIdleRowClass}`}
-                            >
-                                <Info className={drawerIconClass} aria-hidden="true" />
-                                <span>من نحن</span>
-                            </Link>
-                        </li>
+                        <MobileDrawerLink item={{ key: "من نحن", href: "/about", icon: Info }} pathname={pathname} onNavigate={() => setIsOpen(false)} />
                     </ul>
 
                     {/* Guest welcome, pinned to the bottom */}
@@ -542,6 +496,28 @@ export default function Navbar() {
 }
 
 
+const mobileActiveLabel = "font-bold text-primary-deep";
+const mobileActiveIcon = "text-primary-deep";
+const mobileActiveStroke = 2.75;
+
+function MobileDrawerLink({ item, pathname, onNavigate, children }: {
+    item: NavItem;
+    pathname: string | null;
+    onNavigate: () => void;
+    children?: ReactNode;
+}) {
+    const current = pathname === item.href ? "page" : item.href !== "/" && pathname?.startsWith(`${item.href}/`) ? "location" : undefined;
+    return (
+        <li>
+            <Link href={item.href} onClick={onNavigate} aria-current={current} className={cn(drawerRowClass, drawerIdleRowClass, current && mobileActiveLabel)}>
+                <item.icon className={cn(drawerIconClass, current && mobileActiveIcon)} strokeWidth={current ? mobileActiveStroke : undefined} aria-hidden={true} />
+                <span>{item.key}</span>
+                {children}
+            </Link>
+        </li>
+    );
+}
+
 type MobileAdminNavigationProps = {
     counts: { pendingOffices: number; pendingJobs: number } | null;
     onNavigate: () => void;
@@ -568,9 +544,9 @@ function MobileAdminAccordion({ counts: adminCounts, onNavigate, activeAdminSect
                 aria-expanded={adminExpanded}
                 aria-controls="admin-sections-accordion"
                 onClick={() => setAdminExpanded((expanded) => !expanded)}
-                className={cn(drawerRowClass, drawerIdleRowClass, "cursor-pointer font-bold")}
+                className={cn(drawerRowClass, drawerIdleRowClass, "cursor-pointer", isAdminRoute && mobileActiveLabel)}
             >
-                <ShieldCheck className={drawerIconClass} aria-hidden="true" />
+                <ShieldCheck className={cn(drawerIconClass, isAdminRoute && mobileActiveIcon)} strokeWidth={isAdminRoute ? mobileActiveStroke : undefined} aria-hidden="true" />
                 <span>الإدارة</span>
                 {adminPending > 0 && (
                     <DrawerBadge count={adminPending} />
