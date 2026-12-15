@@ -18,7 +18,7 @@ export type AdminSidebarProps = {
  */
 export default function AdminSidebar({ section, onSelect, counts }: AdminSidebarProps) {
     return (
-        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+        <div className="hidden min-w-0 lg:sticky lg:top-24 lg:block lg:self-start">
             <aside className="hidden rounded-xl border border-border bg-white lg:block">
                 <h2 className="border-b border-border px-5 py-3.5 text-sm font-bold text-text-main">أقسام الإدارة</h2>
                 <nav aria-label="أقسام الإدارة" className="p-2.5 sm:p-3">

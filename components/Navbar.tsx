@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import {
     Menu,
     Home,
@@ -12,9 +12,9 @@ import {
     Bell,
 } from "lucide-react";
 import { LayoutDashboard, ShieldCheck, ChevronDown } from "lucide-react";
-import { adminSectionEntries, adminSectionHref, type AdminSection } from "@/app/admin/_components/admin-sections";
+import { adminSectionEntries, adminSectionHref, getAdminSection, type AdminSection } from "@/app/admin/_components/admin-sections";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { useAuth } from "@/contexts/AuthContext";
 import ConfirmDialog from "./ConfirmDialog";
@@ -60,7 +60,6 @@ export default function Navbar() {
 
     // Mobile home: nav blends into the hero at the top, navy appears on scroll
     const pathname = usePathname();
-    const adminDrawerCurrent = pathname === "/admin" ? "page" : pathname?.startsWith("/admin/") ? "location" : undefined;
     const router = useRouter();
     const logoutPending = useRef(false);
     const [scrolled, setScrolled] = useState(false);
@@ -93,23 +92,6 @@ export default function Navbar() {
         const t = setInterval(load, 60000);
         return () => { alive = false; clearInterval(t); };
     }, [isAdmin]);
-
-    // Mobile: admin sections open as an accordion under «الإدارة» in the site
-    // menu. It starts expanded inside /admin so the current section is always
-    // visible; a manual toggle wins until the next navigation.
-    const isAdminRoute = pathname === "/admin" || pathname?.startsWith("/admin/");
-    const [adminExpandedOverride, setAdminExpandedOverride] = useState<boolean | null>(null);
-    const [adminSectionParam, setAdminSectionParam] = useState<string | null>(null);
-    useEffect(() => {
-        setAdminExpandedOverride(null);
-        setAdminSectionParam(new URLSearchParams(window.location.search).get("section"));
-    }, [pathname]);
-    const adminExpanded = adminExpandedOverride ?? isAdminRoute ?? false;
-    const activeAdminSection: AdminSection | "telegram" | null = !isAdminRoute
-        ? null
-        : pathname === "/admin/telegram"
-            ? "telegram"
-            : (adminSectionEntries.find((e) => e.section !== "telegram" && e.section === (adminSectionParam ?? "offices"))?.section ?? "offices");
 
     const sendTestNotification = async () => {
         try {
@@ -459,44 +441,9 @@ export default function Navbar() {
                             </li>
                         )}
                         {isAdmin && (
-                            <li>
-                                <button
-                                    type="button"
-                                    aria-expanded={adminExpanded}
-                                    aria-controls="admin-sections-accordion"
-                                    onClick={() => setAdminExpandedOverride(!adminExpanded)}
-                                    className={`${drawerRowClass} cursor-pointer ${adminDrawerCurrent ? "bg-primary-deep text-white" : drawerIdleRowClass}`}
-                                >
-                                    <ShieldCheck className={adminDrawerCurrent ? "size-5 shrink-0 text-white" : drawerIconClass} aria-hidden="true" />
-                                    <span>الإدارة</span>
-                                    {adminPending > 0 && (
-                                        <DrawerBadge count={adminPending} />
-                                    )}
-                                    <ChevronDown className={`size-4 shrink-0 transition-transform ${adminExpanded ? "rotate-180" : ""} ${adminPending > 0 ? "" : "ms-auto"} ${adminDrawerCurrent ? "text-white" : "text-slate-400"}`} aria-hidden="true" />
-                                </button>
-                                {adminExpanded && (
-                                    <ul id="admin-sections-accordion" aria-label="أقسام الإدارة" className="mt-1 flex flex-col gap-1">
-                                        {adminSectionEntries.map((entry) => {
-                                            const active = entry.section === activeAdminSection;
-                                            const count = entry.countKey ? adminCounts?.[entry.countKey] ?? 0 : 0;
-                                            return (
-                                                <li key={entry.section}>
-                                                    <Link
-                                                        href={adminSectionHref(entry.section)}
-                                                        aria-current={active ? "page" : undefined}
-                                                        onClick={() => setIsOpen(false)}
-                                                        className={`${drawerRowClass} ps-6 ${active ? "bg-primary-deep text-white" : drawerIdleRowClass}`}
-                                                    >
-                                                        <entry.icon className={active ? "size-5 shrink-0 text-white" : drawerIconClass} aria-hidden={true} />
-                                                        <span>{entry.label}</span>
-                                                        {count > 0 && <DrawerBadge count={count} label="قيد المراجعة" />}
-                                                    </Link>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                )}
-                            </li>
+                            <Suspense fallback={null}>
+                                <MobileAdminNavigation counts={adminCounts} onNavigate={() => setIsOpen(false)} />
+                            </Suspense>
                         )}
                         {/* من نحن stays last in the sidebar */}
                         <li>
@@ -590,5 +537,65 @@ export default function Navbar() {
                 onCancel={() => setShowLogoutConfirm(false)}
             />
         </>
+    );
+}
+
+
+type MobileAdminNavigationProps = {
+    counts: { pendingOffices: number; pendingJobs: number } | null;
+    onNavigate: () => void;
+};
+
+function MobileAdminNavigation(props: MobileAdminNavigationProps) {
+    const pathname = usePathname();
+    const params = useSearchParams();
+    const section = pathname === "/admin/telegram" ? "telegram" : pathname === "/admin" ? getAdminSection(params.get("section")) : null;
+    const isAdminRoute = pathname === "/admin" || Boolean(pathname?.startsWith("/admin/"));
+    return <MobileAdminAccordion key={`${pathname}:${section ?? ""}`} {...props} activeAdminSection={section} isAdminRoute={isAdminRoute} />;
+}
+
+function MobileAdminAccordion({ counts: adminCounts, onNavigate, activeAdminSection, isAdminRoute }: MobileAdminNavigationProps & {
+    activeAdminSection: AdminSection | "telegram" | null;
+    isAdminRoute: boolean;
+}) {
+    const [adminExpanded, setAdminExpanded] = useState(isAdminRoute);
+    const adminPending = (adminCounts?.pendingOffices ?? 0) + (adminCounts?.pendingJobs ?? 0);
+    return (
+        <li>
+            <button
+                type="button"
+                aria-expanded={adminExpanded}
+                aria-controls="admin-sections-accordion"
+                onClick={() => setAdminExpanded((expanded) => !expanded)}
+                className={`${drawerRowClass} cursor-pointer ${isAdminRoute ? "bg-primary-deep text-white" : drawerIdleRowClass}`}
+            >
+                <ShieldCheck className={isAdminRoute ? "size-5 shrink-0 text-white" : drawerIconClass} aria-hidden="true" />
+                <span>الإدارة</span>
+                {adminPending > 0 && (
+                    <DrawerBadge count={adminPending} />
+                )}
+                <ChevronDown className={`size-4 shrink-0 transition-transform ${adminExpanded ? "rotate-180" : ""} ${adminPending > 0 ? "" : "ms-auto"} ${isAdminRoute ? "text-white" : "text-slate-400"}`} aria-hidden="true" />
+            </button>
+            <ul id="admin-sections-accordion" hidden={!adminExpanded} aria-label="أقسام الإدارة" className={adminExpanded ? "mt-1 flex flex-col gap-1" : "hidden"}>
+                {adminSectionEntries.map((entry) => {
+                    const active = entry.section === activeAdminSection;
+                    const count = entry.countKey ? adminCounts?.[entry.countKey] ?? 0 : 0;
+                    return (
+                        <li key={entry.section}>
+                            <Link
+                                href={adminSectionHref(entry.section)}
+                                aria-current={active ? "page" : undefined}
+                                onClick={onNavigate}
+                                className={`${drawerRowClass} ps-6 ${active ? "bg-primary-deep text-white" : drawerIdleRowClass}`}
+                            >
+                                <entry.icon className={active ? "size-5 shrink-0 text-white" : drawerIconClass} aria-hidden={true} />
+                                <span>{entry.label}</span>
+                                {count > 0 && <DrawerBadge count={count} label="قيد المراجعة" />}
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ul>
+        </li>
     );
 }
