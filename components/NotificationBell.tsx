@@ -69,7 +69,7 @@ export default function NotificationBell({
             {open && (
                 <>
                     <div className="fixed inset-0 z-40" onClick={close} />
-                    <div className="fixed md:absolute inset-x-3 md:inset-x-auto top-16 md:top-full md:end-0 md:mt-2 z-50 md:w-80 bg-white text-text-main rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+                    <div className="dropdown-enter fixed md:absolute inset-x-3 md:inset-x-auto top-16 md:top-full md:end-0 md:mt-2 z-50 md:w-80 bg-white text-text-main rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
                         {active ? (
                             <div className="p-4 flex flex-col gap-3">
                                 <button type="button" onClick={() => setActive(null)} className="self-start inline-flex items-center gap-1 text-xs text-text-muted cursor-pointer">
