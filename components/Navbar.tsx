@@ -225,7 +225,7 @@ export default function Navbar() {
                                     className="fixed inset-0 z-40 hidden md:block"
                                     onClick={() => setMenuOpen(false)}
                                 />
-                                <div className="absolute end-0 top-full mt-2 z-50 w-64 hidden md:block bg-white text-text-main rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+                                <div className="dropdown-enter absolute end-0 top-full mt-2 z-50 w-64 hidden md:block bg-white text-text-main rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
                                     {isOffice ? (
                                         <Link href="/dashboard" onClick={() => setMenuOpen(false)}
                                             className="flex items-center gap-3 p-4 border-b border-slate-100 hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
@@ -551,28 +551,30 @@ function MobileAdminAccordion({ counts: adminCounts, onNavigate, activeAdminSect
                 {adminPending > 0 && (
                     <DrawerBadge count={adminPending} />
                 )}
-                <ChevronDown className={`size-4 shrink-0 transition-transform ${adminExpanded ? "rotate-180" : ""} ${adminPending > 0 ? "" : "ms-auto"} text-slate-500`} aria-hidden="true" />
+                <ChevronDown className={`size-4 shrink-0 motion-safe:transition-transform ${adminExpanded ? "rotate-180" : ""} ${adminPending > 0 ? "" : "ms-auto"} text-slate-500`} aria-hidden="true" />
             </button>
-            <ul id="admin-sections-accordion" hidden={!adminExpanded} aria-label="أقسام الإدارة" className={adminExpanded ? "ms-4 flex flex-col" : "hidden"}>
-                {adminSectionEntries.map((entry) => {
-                    const active = entry.section === activeAdminSection;
-                    const count = entry.countKey ? adminCounts?.[entry.countKey] ?? 0 : 0;
-                    return (
-                        <li key={entry.section}>
-                            <Link
-                                href={adminSectionHref(entry.section)}
-                                aria-current={active ? "page" : undefined}
-                                onClick={onNavigate}
-                                className={cn(drawerRowClass, "py-2.5 text-sm/6", active ? "bg-primary-deep/10 font-bold text-primary-deep" : drawerIdleRowClass)}
-                            >
-                                <entry.icon className={cn(drawerIconClass, active && "text-primary-deep")} aria-hidden={true} />
-                                <span>{entry.label}</span>
-                                {count > 0 && <DrawerBadge count={count} label="قيد المراجعة" />}
-                            </Link>
-                        </li>
-                    );
-                })}
-            </ul>
+            <div hidden={!adminExpanded} className="disclosure-enter">
+                <ul id="admin-sections-accordion" aria-label="أقسام الإدارة" className="ms-4 flex flex-col">
+                    {adminSectionEntries.map((entry) => {
+                        const active = entry.section === activeAdminSection;
+                        const count = entry.countKey ? adminCounts?.[entry.countKey] ?? 0 : 0;
+                        return (
+                            <li key={entry.section}>
+                                <Link
+                                    href={adminSectionHref(entry.section)}
+                                    aria-current={active ? "page" : undefined}
+                                    onClick={onNavigate}
+                                    className={cn(drawerRowClass, "py-2.5 text-sm/6", active ? "bg-primary-deep/10 font-bold text-primary-deep" : drawerIdleRowClass)}
+                                >
+                                    <entry.icon className={cn(drawerIconClass, active && "text-primary-deep")} aria-hidden={true} />
+                                    <span>{entry.label}</span>
+                                    {count > 0 && <DrawerBadge count={count} label="قيد المراجعة" />}
+                                </Link>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
         </li>
     );
 }

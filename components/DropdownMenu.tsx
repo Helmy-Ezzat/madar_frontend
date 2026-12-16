@@ -99,7 +99,7 @@ export default function DropdownMenu({
                                 options[(current + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length]?.focus({ preventScroll: true });
                             }
                         }}
-                        className={`fixed w-44 bg-white rounded-xl shadow-xl border border-slate-100 grid gap-2 p-2 ${portal ? 'z-[71]' : 'z-50'}`}
+                        className={`dropdown-enter fixed w-44 bg-white rounded-xl shadow-xl border border-slate-100 grid gap-2 p-2 ${portal ? 'z-[71]' : 'z-50'}`}
                         style={{ top: pos.top, left: pos.left }}
                     >
                         {items.map((item) => (

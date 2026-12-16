@@ -175,3 +175,44 @@ body {
         animation-name: details-fade;
     }
 }
+
+/* Small dropdowns enter without moving surrounding content. Native details
+   keep their browser behavior, including where intrinsic sizes cannot animate. */
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes dropdown-enter {
+        from { opacity: 0; translate: 0 -3px; }
+        to { opacity: 1; translate: 0 0; }
+    }
+
+    .dropdown-enter {
+        animation: dropdown-enter 145ms ease-out;
+    }
+
+    @keyframes disclosure-enter {
+        from { grid-template-rows: 0fr; overflow: clip; }
+        to { grid-template-rows: 1fr; overflow: clip; }
+    }
+
+    .disclosure-enter:not([hidden]) {
+        display: grid;
+        grid-template-rows: 1fr;
+        animation: disclosure-enter 190ms ease-out;
+    }
+
+    .disclosure-enter > * {
+        min-block-size: 0;
+    }
+
+    @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+        .faq-disclosure::details-content {
+            interpolate-size: allow-keywords;
+            block-size: 0;
+            overflow: clip;
+            transition: block-size 190ms ease-out, content-visibility 190ms allow-discrete;
+        }
+
+        .faq-disclosure[open]::details-content {
+            block-size: auto;
+        }
+    }
+}

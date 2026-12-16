@@ -1,11 +1,12 @@
 'use client';
 import { ChevronDown } from "lucide-react";
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 interface FilterAccordionProps { title: string, children: React.ReactNode, defaultOpen?: boolean }
 
 export default function FilterAccordion({ title, children, defaultOpen = false }: FilterAccordionProps) {
+    const reduceMotion = useReducedMotion();
     const [isOpen, setIsOpen] = useState(defaultOpen);
     const [showAll, setShowAll] = useState(false);
 
@@ -22,14 +23,14 @@ export default function FilterAccordion({ title, children, defaultOpen = false }
                 <div className="text-sm group-data-[state=open]:font-bold">{title}</div>
 
                 <ChevronDown
-                    className="duration-300 ease-in-out w-6 h-6 -rotate-90 group-data-[state=open]:rotate-0 text-[#828A93]"
+                    className="motion-reduce:transition-none duration-300 ease-in-out w-6 h-6 -rotate-90 group-data-[state=open]:rotate-0 text-[#828A93]"
                 />
             </div>
 
             <motion.div
                 initial={false}
                 animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
+                transition={{ duration: reduceMotion ? 0 : 0.3, ease: "easeInOut" }}
                 className="overflow-hidden"
             >
                 <div>

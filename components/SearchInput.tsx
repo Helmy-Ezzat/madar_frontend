@@ -256,7 +256,7 @@ export default function SearchInput(props: React.ComponentProps<typeof Input> & 
                     <ul
                         id={listboxId}
                         role="listbox"
-                        className="absolute top-full mt-1.5 inset-x-0 z-50 bg-white rounded-xl shadow-lg border border-slate-100 overflow-hidden py-1 max-h-72 overflow-y-auto"
+                        className="dropdown-enter absolute top-full mt-1.5 inset-x-0 z-50 bg-white rounded-xl shadow-lg border border-slate-100 overflow-hidden py-1 max-h-72 overflow-y-auto"
                     >
                         {suggestions.titles.length > 0 && (
                             <>
