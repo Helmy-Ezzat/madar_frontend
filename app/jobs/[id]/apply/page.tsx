@@ -16,6 +16,7 @@ import VerifiedTick from "@/components/VerifiedTick";
 import BackLink from "@/components/BackLink";
 import JobSourceChip from "@/components/JobSourceChip";
 import { isOwnOfficeJob } from "@/lib/job-application-owner";
+import { getApplicationAccountAccess, JOBSEEKER_ONLY_MESSAGE } from "@/lib/job-application-role";
 import { APPLICATION_CV_MAX_BYTES, applyToJob, getAppliedState } from "@/services/officeDashboardService";
 import type { Job } from "@/types";
 import { ArrowRight, Building2, CheckCircle2, LogIn, FileText, MapPin, Paperclip, Send, X } from "lucide-react";
@@ -31,7 +32,10 @@ export default function ApplyPage() {
     const [job, setJob] = useState<Job | null>(null);
     const ownJob = isOwnOfficeJob(job?.posted_by, user?.uid);
     const [notFound, setNotFound] = useState(false);
-    const [applied, setApplied] = useState(false);
+    const accountAccess = getApplicationAccountAccess(user?.uid, dbUser);
+    const applicationKey = user && jobId ? `${user.uid}:${jobId}` : null;
+    const [appliedKey, setAppliedKey] = useState<string | null>(null);
+    const applied = applicationKey !== null && appliedKey === applicationKey;
     const [sending, setSending] = useState(false);
     const [successOpen, setSuccessOpen] = useState(false);
     const closeSuccess = useCallback(() => setSuccessOpen(false), []);
@@ -55,15 +59,19 @@ export default function ApplyPage() {
     }, [jobId]);
 
     useEffect(() => {
-        if (!user || !job || ownJob || job._id !== jobId) return;
+        if (!applicationKey || !job || ownJob || job._id !== jobId) return;
+        let current = true;
         getAppliedState(jobId)
-            .then((res) => setApplied(!!res.data?.applied))
+            .then((res) => {
+                if (current) setAppliedKey(res.data?.applied ? applicationKey : null);
+            })
             .catch(() => {});
-    }, [user, jobId, job, ownJob]);
+        return () => { current = false; };
+    }, [applicationKey, jobId, job, ownJob]);
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (ownJob) return;
+        if (ownJob || accountAccess !== "jobseeker" || !applicationKey) return;
         const normalizedPhone = normalizeApplicantPhone(phone, country);
         const v = validateFields(applySchema, { name, phone: normalizedPhone ?? "", note: note.trim() || undefined });
         if (cvError) {
@@ -81,7 +89,7 @@ export default function ApplyPage() {
             if (result?.success !== true || result?.data?.applied !== true) {
                 throw new Error("الرد ما أكدش وصول الطلب. راجع طلباتي قبل ما تعيد التقديم.");
             }
-            setApplied(true);
+            setAppliedKey(applicationKey);
             setSuccessOpen(true);
         } catch (err) {
             const message = err instanceof Error ? err.message : "حصل خطأ، حاول تاني";
@@ -189,6 +197,15 @@ export default function ApplyPage() {
                             <LogIn aria-hidden="true" className="size-4 shrink-0" />
                             تسجيل الدخول
                         </Link>
+                    </div>
+                ) : accountAccess !== "jobseeker" ? (
+                    <div className="bg-white border border-border rounded-2xl p-8 flex flex-col gap-2 text-center">
+                        <h1 className="text-lg font-bold text-text-main">التقديم مش متاح حاليًا</h1>
+                        <p className="text-text-body">
+                            {accountAccess === "unverified"
+                                ? "ما قدرناش نتحقق من نوع حسابك. حدّث الصفحة وحاول تاني."
+                                : JOBSEEKER_ONLY_MESSAGE}
+                        </p>
                     </div>
                 ) : (
                     <form noValidate onSubmit={submit} className="bg-white border border-border rounded-2xl p-5 flex flex-col gap-4">
