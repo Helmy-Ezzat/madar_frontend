@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { countSelectedJobFilters, getTrustSource, trustSourceFromQuery, clearInactiveTrustSource, trustJobDisplayName, trustTelegramDisplayTitle, TRUST_OFFICE_NAME, TRUST_OFFICE_SLUG, TRUST_DISPLAY_TITLES } from '../lib/trust-job-display-name.ts';
+import { countSelectedJobFilters, getTrustSource, trustSourceFromQuery, clearInactiveTrustSource, trustCardChannelLabel, trustJobDisplayName, trustTelegramDisplayTitle, TRUST_OFFICE_NAME, TRUST_OFFICE_SLUG, TRUST_DISPLAY_TITLES } from '../lib/trust-job-display-name.ts';
 
 const job = { company_name: TRUST_OFFICE_NAME, license_number: '878' };
 
@@ -57,4 +57,12 @@ test('admin source captions use the same exact public names', () => {
     assert.equal(trustTelegramDisplayTitle('jobWayEgypt'), TRUST_DISPLAY_TITLES.medical);
     assert.equal(trustTelegramDisplayTitle('@SaudiaJobsChannel'), undefined);
     assert.equal(trustTelegramDisplayTitle('jobWayEgypt-extra'), undefined);
+});
+
+test('cards show only the sub-label for known Trust sources, not the company prefix', () => {
+    assert.equal(trustCardChannelLabel(TRUST_DISPLAY_TITLES.transfer), 'نقل خدمات');
+    assert.equal(trustCardChannelLabel(TRUST_DISPLAY_TITLES.medical), 'توظيف طبي (جوب واي)');
+    for (const unknown of [undefined, null, TRUST_OFFICE_NAME, 'القناة العامة', 'شركة تانية | توظيف طبي']) {
+        assert.equal(trustCardChannelLabel(unknown), undefined);
+    }
 });

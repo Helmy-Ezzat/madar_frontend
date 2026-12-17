@@ -11,7 +11,8 @@ import { Building2, MapPin, Wallet } from "lucide-react";
 import type { Job } from "@/types";
 import { JobCardTitle } from "@/app/jobs/_components/JobCardTitle";
 import MarkerHighlight from "../MarkerHighlight";
-import { trustJobDisplayName } from "@/lib/trust-job-display-name";
+import JobCardChannelLabel from "@/app/jobs/_components/JobCardChannelLabel";
+import { trustCardChannelLabel, trustJobDisplayName } from "@/lib/trust-job-display-name";
 
 function jobTitles(job: Job): string[] {
     return (job.job_info?.job_titles ?? []).map((title: string | { text: string }) =>
@@ -37,7 +38,7 @@ export default async function LatestJobs() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
                     {jobs.map((job) => {
-                        const sourceTitle = trustJobDisplayName(job);
+                        const channelLabel = trustCardChannelLabel(trustJobDisplayName(job));
                         const titles = jobTitles(job);
                         return (
                             <article
@@ -57,14 +58,16 @@ export default async function LatestJobs() {
                                     <JobCardTitle titles={titles} />
                                 </div>
 
-                                <div className="flex items-center gap-2">
-                                    <Building2 className="w-4 h-4 text-text-light shrink-0" />
-                                    <span className={`text-sm text-text-main ${sourceTitle ? "font-bold min-w-0" : "font-semibold truncate"}`}>
-                                        {sourceTitle ?? job.company_name}
-                                    </span>
-                                    {job.office_verified && <VerifiedTick className="w-4 h-4" />}
+                                <div className="flex items-start gap-2">
+                                    <Building2 className="mt-0.5 w-4 h-4 text-text-light shrink-0" />
+                                    <div className="flex min-w-0 flex-col">
+                                        <div className="flex min-w-0 items-center gap-2">
+                                            <span className="truncate text-sm font-semibold text-text-main">{job.company_name}</span>
+                                            {job.office_verified && <VerifiedTick className="w-4 h-4 shrink-0" />}
+                                        </div>
+                                        {channelLabel && <JobCardChannelLabel>{channelLabel}</JobCardChannelLabel>}
+                                    </div>
                                 </div>
-
 
                                 <div className="flex flex-col gap-1.5 text-sm text-text-muted">
                                     {job.job_info?.location && (
