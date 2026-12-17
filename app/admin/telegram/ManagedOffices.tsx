@@ -2,7 +2,7 @@
 
 import { displayDigits } from "@/lib/display-digits";
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { Loader2, Pause, Play, Plus } from "lucide-react";
 import DropdownMenu from "@/components/DropdownMenu";
 import StatusBadge from "@/components/StatusBadge";
@@ -156,7 +156,7 @@ export default function ManagedOffices() {
                             {offices.map((o) => (
                                 <tr key={o._id} className={TABLE_ROW}>
                                     <th scope="row" title={o.name} className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`}>
-                                        <Link href={`/offices/${o.slug}`} className="block min-w-0 hover:text-primary hover:underline"><StickyLabel>{displayDigits(o.name)}</StickyLabel></Link>
+                                        <BackOriginLink href={`/offices/${o.slug}`} className="block min-w-0 hover:text-primary hover:underline"><StickyLabel>{displayDigits(o.name)}</StickyLabel></BackOriginLink>
                                         <span className="mt-1 block w-fit rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-text-muted">غير مسجل · مصدره تليجرام</span>
                                     </th>
                                     <td className={`${TD} break-words`}><bdi dir="ltr">{displayDigits(o.licenseNumber || "—")}</bdi></td>

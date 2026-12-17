@@ -1,7 +1,7 @@
 "use client";
 import { displayDigits } from "@/lib/display-digits";
 import { memo, useMemo } from "react";
-import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { fromNow } from "@/lib/date-utils";
 import { Job } from "@/types";
 import { useSearchParams } from "next/navigation";
@@ -31,7 +31,7 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
       ? `/offices/registered/${job.posted_by}`
       : null;
   return (
-    <Link
+    <BackOriginLink
       href={href}
       scroll={false}
       onClick={() => setActiveJob(job)}
@@ -58,11 +58,11 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
           </div>
           <div className="flex items-center gap-1">
             {officeHref ? (
-              <Link href={officeHref} onClick={(e) => e.stopPropagation()} className="pointer-events-auto shrink-0" aria-label={`صفحة ${job.company_name}`}>
+              <BackOriginLink href={officeHref} onClick={(e) => e.stopPropagation()} className="pointer-events-auto shrink-0" aria-label={`صفحة ${job.company_name}`}>
                 <div className={`${compact ? "w-10" : "w-14"} aspect-square rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100 hover:text-primary hover:border-primary transition-colors`}>
                   <Building2 size={compact ? 20 : 24} strokeWidth={1.5} />
                 </div>
-              </Link>
+              </BackOriginLink>
             ) : (
               <div className={`${compact ? "w-10" : "w-14"} aspect-square shrink-0 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100`}>
                 <Building2 size={compact ? 20 : 24} strokeWidth={1.5} />
@@ -71,7 +71,7 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
             <div className="flex flex-col">
               <div className="flex flex-row items-center gap-1 sm:flex-row">
                 {officeHref ? (
-                  <Link
+                  <BackOriginLink
                     href={officeHref}
                     onClick={(e) => e.stopPropagation()}
                     className="pointer-events-auto hover:text-primary transition-colors truncate max-w-[240px] sm:max-w-none"
@@ -79,7 +79,7 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
                     <strong className="text-base font-bold">
                       {job.company_name}
                     </strong>
-                  </Link>
+                  </BackOriginLink>
                 ) : (
                   <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">
                     {job.company_name}
@@ -128,7 +128,7 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
           </div>
         </div>
       </article>
-    </Link>
+    </BackOriginLink>
   );
 };
 

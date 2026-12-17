@@ -3,10 +3,12 @@
 import { memo, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useMadarBack } from "@/lib/use-madar-back";
 import { useJobContext } from "../_context/JobContext";
 
 function JobDetailsCloseButtonComponent({ onClose }: { onClose?: () => void }) {
   const searchParams = useSearchParams();
+  const goBack = useMadarBack();
   const { setActiveJob } = useJobContext();
 
   // Back to the list with the active filters preserved.
@@ -35,7 +37,7 @@ function JobDetailsCloseButtonComponent({ onClose }: { onClose?: () => void }) {
       href={href}
       scroll={false}
       replace
-      onClick={() => setActiveJob(null)}
+      onNavigate={event => { setActiveJob(null); goBack(event); }}
       className="text-[#828A93] hover:bg-gray-100 rounded-full transition-colors"
       aria-label="إغلاق"
     >

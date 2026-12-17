@@ -60,7 +60,7 @@ export default async function RegisteredOfficePage({ params, searchParams }: Pro
 
     return (
         <main className="max-w-7xl mx-auto px-4 py-8 flex flex-col gap-6">
-            <BackLink href="/jobs" label="رجوع للوظائف" />
+            <BackLink href="/jobs" />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd) }} />
 
             <OfficeProfileHeader

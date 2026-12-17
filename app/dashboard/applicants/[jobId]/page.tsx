@@ -13,7 +13,7 @@ export default function OfficeApplicantsPage() {
     const approved = dbUser?.role === "office" && dbUser.officeStatus === "approved";
     return (
         <main className="mx-auto min-h-[60vh] max-w-4xl space-y-3 px-4 py-5 sm:py-8">
-            <BackLink href="/dashboard" label="لوحة المكتب" />
+            <BackLink href="/dashboard" />
             <h1 className="text-2xl font-bold text-text-main">المتقدمين للوظيفة</h1>
             {loading ? <p role="status" className="text-sm text-text-muted">جاري التحقق من الحساب...</p>
                 : !user ? <p className="text-sm text-text-body"><Link href="/login" className="font-bold text-primary">سجّل دخولك</Link> بحساب المكتب عشان تشوف المتقدمين.</p>

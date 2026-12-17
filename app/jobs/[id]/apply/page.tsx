@@ -104,7 +104,7 @@ export default function ApplyPage() {
         return (
             <main className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
                 <p className="text-text-main font-bold">الوظيفة دي مش موجودة.</p>
-                <BackLink href="/jobs" label="ارجع للوظائف" />
+                <BackLink href="/jobs" />
             </main>
         );
     }
@@ -113,7 +113,7 @@ export default function ApplyPage() {
         return (
             <main className="bg-background min-h-screen py-10 px-4">
                 <div className="max-w-xl mx-auto flex flex-col gap-6">
-                    <BackLink href={`/jobs/${jobId}`} label="رجوع للوظيفة" />
+                    <BackLink href={`/jobs/${jobId}`} />
                     <div className="flex flex-col gap-6 animate-pulse" aria-hidden="true">
                         <div className="bg-white border border-border rounded-2xl p-5 flex items-start gap-3">
                             <div className="w-11 h-11 rounded-full bg-gray-200 shrink-0" />
@@ -142,7 +142,7 @@ export default function ApplyPage() {
     return (
         <main className="bg-background min-h-screen py-10 px-4">
             <div inert={successOpen} className="max-w-xl mx-auto flex flex-col gap-6">
-                <BackLink href={`/jobs/${jobId}`} label="رجوع للوظيفة" />
+                <BackLink href={`/jobs/${jobId}`} />
                 {/* Job summary */}
                 <div className="bg-white border border-border rounded-2xl p-5 flex items-start gap-3">
                     <div className="w-11 h-11 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">

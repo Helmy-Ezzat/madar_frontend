@@ -3,6 +3,7 @@
 import { displayDigits } from "@/lib/display-digits";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { BriefcaseBusiness, Building2, FileText, LogIn, MapPin } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getMyApplications, type MyApplication } from "@/services/applicationsService";
@@ -103,7 +104,7 @@ export default function MyApplicationsPage() {
             </div>
           );
           return hasDetails ? (
-            <Link key={a.id} href={`/jobs/${a.jobId}`}>{card}</Link>
+            <BackOriginLink key={a.id} href={`/jobs/${a.jobId}`}>{card}</BackOriginLink>
           ) : (
             <div key={a.id}>{card}</div>
           );
