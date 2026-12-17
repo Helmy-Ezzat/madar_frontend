@@ -32,6 +32,7 @@ export default async function Filters() {
                                 count={office.jobCount}
                                 value={office.name}
                                 paramName="company"
+                                highlightSelection={office.name !== TRUST_OFFICE_NAME}
                             />
                             {office.name === TRUST_OFFICE_NAME && office.license_number === TRUST_OFFICE_LICENSE && <TrustSourceFilter />}
                         </Fragment>

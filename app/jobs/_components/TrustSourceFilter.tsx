@@ -12,7 +12,7 @@ export default function TrustSourceFilter() {
     if (query.get('company') !== TRUST_OFFICE_NAME) return null;
 
     return (
-        <label className="mx-5 mb-2 mt-1 block rounded-lg bg-primary/5 px-3 py-2 max-[359px]:mx-4 max-[359px]:px-2">
+        <label className="mx-5 mb-2 mt-1 block px-3 py-2 max-[359px]:mx-4 max-[359px]:px-2">
             <span className="block pb-1 text-sm font-semibold text-primary">المصدر</span>
             <span className="relative block">
                 <select

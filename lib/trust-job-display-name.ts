@@ -43,3 +43,10 @@ export function trustSourceFromQuery(query: Pick<URLSearchParams, 'getAll'>): Tr
 export function clearInactiveTrustSource(query: URLSearchParams, officeChanged = false) {
     if (officeChanged || !trustSourceFromQuery(query)) query.delete(TRUST_SOURCE_PARAM);
 }
+
+/** Count selected filters, not search text, pagination or the default date. */
+export function countSelectedJobFilters(query: Pick<URLSearchParams, 'get' | 'getAll'>): number {
+    const facets = ['company', 'location', 'specialization'].filter(key => !!query.get(key)).length;
+    const date = ['24h', '7d', '30d'].includes(query.get('date_posted') ?? '') ? 1 : 0;
+    return facets + date + (trustSourceFromQuery(query) ? 1 : 0);
+}
