@@ -12,6 +12,8 @@ export interface Job {
     channel_title: string;
     channel_username: string;
     company_name: string;
+    /** Optional job-specific label on saved-job responses; company_name is the official identity. */
+    officeDisplayName?: string;
     license_number: string;
     source_link: string;
     message_id: number;

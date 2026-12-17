@@ -1,5 +1,6 @@
 "use client";
 
+import { trustJobDisplayName } from "@/lib/trust-job-display-name";
 import { displayDigits } from "@/lib/display-digits";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -152,7 +153,7 @@ export default function ApplyPage() {
                     <div className="flex flex-col gap-1">
                         <p className="font-bold text-text-main">{displayDigits(job.job_info?.job_titles?.[0])}</p>
                         <div className="text-text-body text-sm flex items-center gap-2 flex-wrap">
-                            {job.company_name}
+                            {trustJobDisplayName(job) ?? job.company_name}
                             {job.office_verified && <VerifiedTick />}
                             <div className="flex flex-wrap items-center gap-1.5 mt-1">
                                 

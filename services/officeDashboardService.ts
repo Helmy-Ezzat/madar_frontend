@@ -207,6 +207,7 @@ export const adminRejectOffice = (id: string, reason?: string) =>
 export interface AdminJob {
     _id: string;
     company_name: string;
+    officeDisplayName?: string;
     license_number?: string;
     approval_status: string;
     review_revision?: NonNullable<import("@/types").Job["office_revision"]>;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { countSelectedJobFilters, getTrustSource, trustSourceFromQuery, clearInactiveTrustSource, trustJobDisplayName, TRUST_OFFICE_NAME, TRUST_OFFICE_SLUG, TRUST_DISPLAY_TITLES } from '../lib/trust-job-display-name.ts';
+import { countSelectedJobFilters, getTrustSource, trustSourceFromQuery, clearInactiveTrustSource, trustJobDisplayName, trustTelegramDisplayTitle, TRUST_OFFICE_NAME, TRUST_OFFICE_SLUG, TRUST_DISPLAY_TITLES } from '../lib/trust-job-display-name.ts';
 
 const job = { company_name: TRUST_OFFICE_NAME, license_number: '878' };
 
@@ -50,4 +50,11 @@ test('counts the draft categories and exact Trust source, not q, page or default
     query.set('company', 'مكتب آخر');
     query.set('trust_source', 'general');
     assert.equal(countSelectedJobFilters(query), 3);
+});
+
+test('admin source captions use the same exact public names', () => {
+    assert.equal(trustTelegramDisplayTitle(' @TrustGroupKSA '), TRUST_DISPLAY_TITLES.transfer);
+    assert.equal(trustTelegramDisplayTitle('jobWayEgypt'), TRUST_DISPLAY_TITLES.medical);
+    assert.equal(trustTelegramDisplayTitle('@SaudiaJobsChannel'), undefined);
+    assert.equal(trustTelegramDisplayTitle('jobWayEgypt-extra'), undefined);
 });
