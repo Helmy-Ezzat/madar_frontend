@@ -1,3 +1,4 @@
+import OfficeFollowButton from "@/app/offices/_components/OfficeFollowButton";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -113,7 +114,9 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 description={office.description}
                 unclaimedMobile={office.claimStatus === "unclaimed"}
                 chips={office.claimStatus === "unclaimed" ? <UnclaimedOfficeChip /> : undefined}
-            />
+            >
+                <OfficeFollowButton kind="telegram" officeKey={office.slug} />
+            </OfficeProfileHeader>
 
             <section aria-labelledby="office-jobs-heading">
                 <h2 id="office-jobs-heading" className="mb-4 text-xl font-bold text-text-main md:text-2xl">وظائف المكتب</h2>
