@@ -9,6 +9,7 @@ import { Building2, MapPin, Wallet } from "lucide-react";
 import { useJobContext } from "../_context/JobContext";
 import { JobCardTitle } from "./JobCardTitle";
 import SaveJobButton from "@/components/SaveJobButton";
+import ShareJobButton from "@/components/ShareJobButton";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
 import { trustJobDisplayName } from "@/lib/trust-job-display-name";
@@ -34,105 +35,105 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
     : job.posted_by && job.posted_by !== "madar"
       ? `/offices/registered/${job.posted_by}`
       : null;
+  const titles = job.job_info.job_titles?.map((title: string | { text: string }) =>
+    typeof title === "object" ? title.text : title
+  ) ?? [];
   return (
-    <BackOriginLink
-      href={href}
-      scroll={false}
-      onClick={() => setActiveJob(job)}
-      className={compact ? "block h-full" : "block"}
-    >
-      <article
-        className={`
+    <article
+      className={`
         relative group ${compact ? "px-4 py-3 h-full" : "px-5 py-2.5"} flex flex-col gap-2.5 bg-white
         shadow-sm rounded-2xl transition-all duration-200 cursor-pointer
         hover:shadow-md hover:bg-[#F5F6F7]
         ${isActive ? "lg:border-r-4 lg:border-r-primary bg-[#F5F6F7] shadow-md" : ""}
       `}
-      >
-        <div className="absolute top-3 end-3 z-20">
-          <SaveJobButton jobId={job._id} />
+    >
+      <BackOriginLink
+        href={href}
+        scroll={false}
+        onClick={() => setActiveJob(job)}
+        aria-label={titles[0] ? `عرض تفاصيل ${titles[0]}` : "عرض تفاصيل الوظيفة"}
+        className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-primary"
+      />
+      <div className="absolute top-3 end-3 z-20 flex items-center gap-1">
+        <ShareJobButton jobId={job._id} title={titles[0]} />
+        <SaveJobButton jobId={job._id} />
+      </div>
+      <div className={`flex flex-col gap-2.5 relative z-10 pointer-events-none ${compact ? "flex-1" : ""}`}>
+        <div className="pe-24 min-h-11">
+          <JobCardTitle titles={titles} />
         </div>
-        <div className={`flex flex-col gap-2.5 relative z-10 pointer-events-none ${compact ? "flex-1" : ""}`}>
-          {/* Reserve the inline-end gutter so a long title never runs
-              under the floating save button. */}
-          <div className="pe-12">
-            <JobCardTitle titles={job.job_info.job_titles?.map((title: string | { text: string }) =>
-              typeof title === 'object' ? title.text : title
-            )} />
-          </div>
-          <div className="flex items-center gap-1">
-            {officeHref ? (
-              <BackOriginLink href={officeHref} onClick={(e) => e.stopPropagation()} className="pointer-events-auto shrink-0" aria-label={`صفحة ${job.company_name}`}>
-                <div className={`${compact ? "w-10" : "w-14"} aspect-square rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100 hover:text-primary hover:border-primary transition-colors`}>
-                  <Building2 size={compact ? 20 : 24} strokeWidth={1.5} />
-                </div>
-              </BackOriginLink>
-            ) : (
-              <div className={`${compact ? "w-10" : "w-14"} aspect-square shrink-0 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100`}>
+        <div className="flex items-center gap-1">
+          {officeHref ? (
+            <BackOriginLink href={officeHref} onClick={(e) => e.stopPropagation()} className="pointer-events-auto shrink-0" aria-label={`صفحة ${job.company_name}`}>
+              <div className={`${compact ? "w-10" : "w-14"} aspect-square rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100 hover:text-primary hover:border-primary transition-colors`}>
                 <Building2 size={compact ? 20 : 24} strokeWidth={1.5} />
               </div>
-            )}
-            <div className="flex flex-col">
-              <div className="flex flex-row items-center gap-1 sm:flex-row">
-                {officeHref ? (
-                  <BackOriginLink
-                    href={officeHref}
-                    onClick={(e) => e.stopPropagation()}
-                    className={`pointer-events-auto hover:text-primary transition-colors ${officeTitleClass}`}
-                  >
-                    <strong className="text-base font-bold">
-                      {officeTitle}
-                    </strong>
-                  </BackOriginLink>
-                ) : (
-                  <strong className={`text-base font-bold ${officeTitleClass}`}>
+            </BackOriginLink>
+          ) : (
+            <div className={`${compact ? "w-10" : "w-14"} aspect-square shrink-0 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100`}>
+              <Building2 size={compact ? 20 : 24} strokeWidth={1.5} />
+            </div>
+          )}
+          <div className="flex flex-col">
+            <div className="flex flex-row items-center gap-1 sm:flex-row">
+              {officeHref ? (
+                <BackOriginLink
+                  href={officeHref}
+                  onClick={(e) => e.stopPropagation()}
+                  className={`pointer-events-auto hover:text-primary transition-colors ${officeTitleClass}`}
+                >
+                  <strong className="text-base font-bold">
                     {officeTitle}
                   </strong>
-                )}
-                {job.office_verified && <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
-              </div>
-              {!compact && job.license_number && (
-                <span className="text-[#828A93] text-xs">(ترخيص رقم {job.license_number})</span>
+                </BackOriginLink>
+              ) : (
+                <strong className={`text-base font-bold ${officeTitleClass}`}>
+                  {officeTitle}
+                </strong>
               )}
-              <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                <JobSourceChip postedBy={job.posted_by} />
-                {job.office?.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}
-              </div>
+              {job.office_verified && <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
+            </div>
+            {!compact && job.license_number && (
+              <span className="text-[#828A93] text-xs">(ترخيص رقم {job.license_number})</span>
+            )}
+            <div className="flex flex-wrap items-center gap-1.5 mt-1">
+              <JobSourceChip postedBy={job.posted_by} />
+              {job.office?.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}
             </div>
           </div>
-          {!compact && job.job_info.summary && (
-            <p className="text-sm text-slate-600 line-clamp-3">
-              {displayDigits(typeof job.job_info.summary === 'object'
-                ? (job.job_info.summary as unknown as { text: string }).text
-                : job.job_info.summary)}
-            </p>
-          )}
-          <div className="flex items-center gap-1">
-            <Wallet className="w-4 h-4 text-slate-400" />
-            <p className="text-sm text-slate-600 font-bold">الراتب: </p>
-            <span className="text-[#828A93] text-xs">{displayDigits(job.job_info.salary)}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <MapPin className="w-4 h-4 text-slate-400" />
-            <p className="text-sm text-slate-600 font-bold">الموقع: </p>
-            <span className="text-[#828A93] text-xs">{job.job_info.location}</span>
-          </div>
-          <div className={`flex items-center justify-between ${compact ? "mt-auto" : ""}`}>
-            <time
-              dateTime={job.published_at}
-              className="text-sm text-[#27AA40] font-bold"
-            >
-              {fromNow(job.published_at)}
-            </time>
-            <span
-              className="inline-flex items-center gap-2 py-2 px-3.5 bg-primary text-white rounded-lg text-xs font-semibold transition-all shadow-sm pointer-events-auto group-hover:bg-primary/90"
-            >
-              <span>عرض التفاصيل</span>
-            </span>
-          </div>
         </div>
-      </article>
-    </BackOriginLink>
+        {!compact && job.job_info.summary && (
+          <p className="text-sm text-slate-600 line-clamp-3">
+            {displayDigits(typeof job.job_info.summary === 'object'
+              ? (job.job_info.summary as unknown as { text: string }).text
+              : job.job_info.summary)}
+          </p>
+        )}
+        <div className="flex items-center gap-1">
+          <Wallet className="w-4 h-4 text-slate-400" />
+          <p className="text-sm text-slate-600 font-bold">الراتب: </p>
+          <span className="text-[#828A93] text-xs">{displayDigits(job.job_info.salary)}</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <MapPin className="w-4 h-4 text-slate-400" />
+          <p className="text-sm text-slate-600 font-bold">الموقع: </p>
+          <span className="text-[#828A93] text-xs">{job.job_info.location}</span>
+        </div>
+        <div className={`flex items-center justify-between ${compact ? "mt-auto" : ""}`}>
+          <time
+            dateTime={job.published_at}
+            className="text-sm text-[#27AA40] font-bold"
+          >
+            {fromNow(job.published_at)}
+          </time>
+          <span
+            className="inline-flex items-center gap-2 py-2 px-3.5 bg-primary text-white rounded-lg text-xs font-semibold transition-all shadow-sm group-hover:bg-primary/90"
+          >
+            <span>عرض التفاصيل</span>
+          </span>
+        </div>
+      </div>
+    </article>
   );
 };
 

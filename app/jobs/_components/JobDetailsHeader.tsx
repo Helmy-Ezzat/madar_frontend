@@ -5,6 +5,7 @@ import { Building2 } from "lucide-react";
 import { Job } from "@/types";
 import { fromNow } from "@/lib/date-utils";
 import JobDetailsCloseButton from "./JobDetailsCloseButton";
+import ShareJobButton from "@/components/ShareJobButton";
 import SaveJobButton from "@/components/SaveJobButton";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
@@ -125,6 +126,7 @@ export default function JobDetailsHeader({ job, onClose, statusCheck = "current"
                     </a>
                     )}
                     {!ownJob && !waitingForOwner && <SaveJobButton jobId={job._id} variant="labeled" />}
+                    <ShareJobButton jobId={job._id} title={primaryTitle} variant="labeled" />
                 </div>
             </div>
         </header>

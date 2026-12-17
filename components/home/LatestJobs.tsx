@@ -1,4 +1,5 @@
 import { displayDigits } from "@/lib/display-digits";
+import ShareJobButton from "@/components/ShareJobButton";
 import VerifiedTick from "@/components/VerifiedTick";
 import Link from "next/link";
 import BackOriginLink from "@/components/BackOriginLink";
@@ -35,13 +36,23 @@ export default async function LatestJobs() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
                     {jobs.map((job) => {
                         const sourceTitle = trustJobDisplayName(job);
+                        const titles = jobTitles(job);
                         return (
-                            <BackOriginLink
+                            <article
                                 key={job._id}
-                                href={`/jobs/${job._id}`}
-                                className="bg-surface border border-border rounded-2xl p-5 flex flex-col gap-3 shadow-sm hover:shadow-md hover:border-primary transition-all duration-200"
+                                className="relative bg-surface border border-border rounded-2xl p-5 flex flex-col gap-3 shadow-sm hover:shadow-md hover:border-primary transition-all duration-200"
                             >
-                                <JobCardTitle titles={jobTitles(job)} />
+                                <BackOriginLink
+                                    href={`/jobs/${job._id}`}
+                                    aria-label={titles[0] ? `عرض تفاصيل ${titles[0]}` : "عرض تفاصيل الوظيفة"}
+                                    className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-primary"
+                                />
+                                <div className="absolute top-3 end-3 z-10">
+                                    <ShareJobButton jobId={job._id} title={titles[0]} />
+                                </div>
+                                <div className="pe-12 min-h-9">
+                                    <JobCardTitle titles={titles} />
+                                </div>
 
                                 <div className="flex items-center gap-2">
                                     <Building2 className="w-4 h-4 text-text-light shrink-0" />
@@ -70,7 +81,7 @@ export default async function LatestJobs() {
                                 <time dateTime={job.published_at} className="text-xs text-[#18752C] font-bold mt-auto">
                                     {fromNow(job.published_at)}
                                 </time>
-                            </BackOriginLink>
+                            </article>
                         );
                     })}
                 </div>
