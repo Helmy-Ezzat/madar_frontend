@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import BackLink from "@/components/BackLink";
 import { useAuth } from "@/contexts/AuthContext";
 import ApplicantResults from "../../_components/ApplicantResults";
@@ -16,7 +16,7 @@ export default function OfficeApplicantsPage() {
             <BackLink href="/dashboard" />
             <h1 className="text-2xl font-bold text-text-main">المتقدمين للوظيفة</h1>
             {loading ? <p role="status" className="text-sm text-text-muted">جاري التحقق من الحساب...</p>
-                : !user ? <p className="text-sm text-text-body"><Link href="/login" className="font-bold text-primary">سجّل دخولك</Link> بحساب المكتب عشان تشوف المتقدمين.</p>
+                : !user ? <p className="text-sm text-text-body"><BackOriginLink href="/login" className="font-bold text-primary">سجّل دخولك</BackOriginLink> بحساب المكتب عشان تشوف المتقدمين.</p>
                 : dbUserError ? <p role="alert" className="text-sm text-text-muted">معرفناش نتحقق من الحساب. حدّث الصفحة وحاول تاني.</p>
                 : !approved ? <p className="text-sm text-text-muted">القائمة متاحة للمكتب المعتمد صاحب الوظيفة.</p>
                 : !valid ? <p className="text-sm text-text-muted">الوظيفة مش متاحة.</p>

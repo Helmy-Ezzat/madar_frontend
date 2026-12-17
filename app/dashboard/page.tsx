@@ -10,7 +10,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import ApplicantResults from "./_components/ApplicantResults";
 import OfficeProfileEditor from "./_components/OfficeProfileEditor";
 import DashboardJobsSkeleton from "./_components/DashboardJobsSkeleton";
-import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
@@ -141,7 +141,7 @@ export default function OfficeDashboardPage() {
             <main className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
                 <p className="text-text-main font-bold text-lg">لوحة مكتب إلحاق العمالة</p>
                 <p className="text-text-body text-sm">سجّل دخولك بحساب المكتب عشان تدخل لوحتك.</p>
-                <Link href="/login" className="inline-flex items-center gap-1.5 bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-bold"><LogIn aria-hidden="true" className="size-4 shrink-0" /> تسجيل الدخول</Link>
+                <BackOriginLink href="/login" className="inline-flex items-center gap-1.5 bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-bold"><LogIn aria-hidden="true" className="size-4 shrink-0" /> تسجيل الدخول</BackOriginLink>
             </main>
         );
     }

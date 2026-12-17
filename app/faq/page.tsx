@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import MarkerHighlight from "@/components/MarkerHighlight";
 import FaqAccordion from "@/components/FaqAccordion";
 import faqs from "@/lib/faq";
@@ -16,6 +17,7 @@ export default function FaqPage() {
             {/* Hero */}
             <section className="py-16 px-4 bg-gradient-to-b from-primary/10 via-primary/5 to-background">
                 <div className="max-w-4xl mx-auto text-center">
+                    <div className="mb-3 text-start"><BackLink href="/" /></div>
                     <h1 className="text-3xl md:text-5xl font-bold text-text-main mb-6">
                         الأسئلة <MarkerHighlight>الشائعة</MarkerHighlight>
                     </h1>

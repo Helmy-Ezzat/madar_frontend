@@ -3,6 +3,7 @@
 import { displayDigits } from "@/lib/display-digits";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/Toast";
@@ -190,13 +191,13 @@ export default function ApplyPage() {
                 ) : !user ? (
                     <div className="bg-white border border-border rounded-2xl p-8 flex flex-col items-center gap-3 text-center">
                         <p className="text-text-main font-bold">سجّل دخولك الأول عشان تقدّم على الوظيفة.</p>
-                        <Link
+                        <BackOriginLink
                             href="/login"
                             className={`inline-flex items-center gap-1.5 ${BUTTON_VARIANTS.primary} font-bold text-sm px-6 py-2.5 rounded-lg transition`}
                         >
                             <LogIn aria-hidden="true" className="size-4 shrink-0" />
                             تسجيل الدخول
-                        </Link>
+                        </BackOriginLink>
                     </div>
                 ) : accountAccess !== "jobseeker" ? (
                     <div className="bg-white border border-border rounded-2xl p-8 flex flex-col gap-2 text-center">

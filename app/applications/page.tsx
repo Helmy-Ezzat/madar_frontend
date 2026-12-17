@@ -51,10 +51,10 @@ export default function MyApplicationsPage() {
         <FileText className="w-10 h-10 text-slate-300" />
         <h1 className="text-2xl font-bold">طلباتي</h1>
         <p className="text-slate-500">سجّل دخولك الأول عشان تشوف الوظايف اللي قدّمت عليها.</p>
-        <Link href="/login" className="inline-flex items-center gap-1.5 bg-primary text-white font-bold px-6 py-2.5 rounded-xl hover:bg-primary-deep transition">
+        <BackOriginLink href="/login" className="inline-flex items-center gap-1.5 bg-primary text-white font-bold px-6 py-2.5 rounded-xl hover:bg-primary-deep transition">
           <LogIn aria-hidden="true" className="size-4 shrink-0" />
           تسجيل الدخول
-        </Link>
+        </BackOriginLink>
       </main>
     );
   }
