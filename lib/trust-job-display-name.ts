@@ -17,7 +17,11 @@ export function trustJobDisplayName(job: {
 }): string | undefined {
     if (job.posted_by || job.company_name !== TRUST_OFFICE_NAME) return undefined;
     if (job.office ? job.office.slug !== TRUST_OFFICE_SLUG : job.license_number !== TRUST_OFFICE_LICENSE) return undefined;
-    switch (job.channel_username?.trim().replace(/^@/, '').toLowerCase()) {
+    return trustTelegramDisplayTitle(job.channel_username);
+}
+
+export function trustTelegramDisplayTitle(username?: string | null): string | undefined {
+    switch (username?.trim().replace(/^@/, '').toLowerCase()) {
         case 'trustgroupksa': return TRUST_DISPLAY_TITLES.transfer;
         case 'jobwayegypt': return TRUST_DISPLAY_TITLES.medical;
         default: return undefined;

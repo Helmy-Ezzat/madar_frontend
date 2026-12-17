@@ -125,7 +125,7 @@ export default function SavedJobsPage() {
                   <div className="flex flex-col">
                     <div className="flex flex-row items-center gap-1">
                       <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">
-                        {job.company_name}
+                        {job.officeDisplayName ?? job.company_name}
                       </strong>
                       {job.office_verified && <VerifiedTick className="w-4 h-4" />}
                     </div>

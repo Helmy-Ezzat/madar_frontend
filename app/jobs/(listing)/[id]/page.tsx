@@ -2,6 +2,7 @@ import { publicJobUrl } from "@/lib/job-share";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getJobById } from "@/services/jobService";
+import { trustJobDisplayName } from "@/lib/trust-job-display-name";
 import { getJobTitleLocation } from "@/lib/job-location";
 
 type Props = {
@@ -20,6 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const jobTitle = job.job_info.job_titles[0] || "وظيفة شاغرة";
   const text = (job.raw_text || job.job_info.summary || "").replace(/\s+/g, " ").trim();
+  const officeTitle = trustJobDisplayName(job);
+  const previewText = officeTitle ? [officeTitle, text].filter(Boolean).join(" · ") : text;
   const url = publicJobUrl(job._id);
 
   // Searchers look for «وظائف + المدينة», so a real location goes into the
@@ -31,12 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: titleLocation
       ? { absolute: `${jobTitle} في ${titleLocation} | مدار` }
       : `${jobTitle}`,
-    description: text.substring(0, 160),
+    description: previewText.substring(0, 160),
     alternates: { canonical: url },
     robots: job.approval_status === "closed" ? { index: false, follow: true } : undefined,
     openGraph: {
       title: jobTitle,
-      description: text.substring(0, 100),
+      description: previewText.substring(0, 100),
       url,
       type: "article",
       locale: "ar_EG",
@@ -44,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: jobTitle,
-      description: text.substring(0, 100),
+      description: previewText.substring(0, 100),
     },
   };
 }

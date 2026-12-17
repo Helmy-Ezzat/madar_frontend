@@ -77,7 +77,7 @@ const JobRow = memo(function JobRow({ job, selected, busy, onSelect, onOpen, onA
             <th scope="row" title={title} className={`${STICKY_BODY} ${STICKY_CELL_OFFSET} sticky-cell-edge`}><StickyLabel>{displayDigits(title)}</StickyLabel></th>
             <td className={TD}>
                 <span className="inline-flex items-center gap-2 flex-nowrap md:flex-wrap whitespace-nowrap">
-                    {displayDigits(job.company_name)}
+                    {displayDigits(job.officeDisplayName ?? job.company_name)}
                     {job.office_verified === true && <VerifiedTick />}
                 </span>
                 {job.license_number && <span className="block text-text-muted text-xs">ترخيص {displayDigits(job.license_number)}</span>}

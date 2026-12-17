@@ -1,7 +1,7 @@
 "use client";
 
 import { displayDigits } from "@/lib/display-digits";
-import { telegramSourceLabel } from "@/lib/telegram-source-label";
+import { trustTelegramDisplayTitle, TRUST_OFFICE_SLUG } from "@/lib/trust-job-display-name";
 import { useCallback, useEffect, useState } from "react";
 import BackOriginLink from "@/components/BackOriginLink";
 import { Loader2, Pause, Play, Plus } from "lucide-react";
@@ -166,7 +166,7 @@ export default function ManagedOffices() {
                                             {o.channels.map((c) => {
                                                 const ch = channelByUsername(c.username);
                                                 const busy = ch ? busyId === ch._id : false;
-                                                const label = telegramSourceLabel(c.username);
+                                                const label = o.slug === TRUST_OFFICE_SLUG ? trustTelegramDisplayTitle(c.username) : undefined;
                                                 return (
                                                     <span key={c.username} className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${c.enabled ? "border-border text-text-body" : "border-red-200 bg-red-50 text-red-500"}`}>
                                                         {label && <span>{label}</span>}

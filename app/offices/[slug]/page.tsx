@@ -8,6 +8,7 @@ import OfficeJobsGrid from "../_components/OfficeJobsGrid";
 import OfficeProfileHeader from "../_components/OfficeProfileHeader";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 import BackLink from "@/components/BackLink";
+import { TRUST_DISPLAY_TITLES, TRUST_OFFICE_LICENSE, TRUST_OFFICE_SLUG } from "@/lib/trust-job-display-name";
 import Pagination from "@/app/jobs/_components/Pagination";
 
 const BASE = "https://madar-jobs.vercel.app";
@@ -100,6 +101,12 @@ export default async function OfficePage({ params, searchParams }: Props) {
             {/* TODO: Add office claims only with license and ownership verification. Generic registration does not link this Telegram page. */}
             <OfficeProfileHeader
                 name={office.name}
+                subtitle={office.slug === TRUST_OFFICE_SLUG && office.licenseNumber === TRUST_OFFICE_LICENSE ? (
+                    <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs leading-relaxed text-slate-600" aria-label="القنوات المتخصصة">
+                        <bdi>{TRUST_DISPLAY_TITLES.transfer}</bdi>
+                        <bdi>{TRUST_DISPLAY_TITLES.medical}</bdi>
+                    </p>
+                ) : undefined}
                 licenseNumber={office.licenseNumber}
                 jobCount={office.jobCount}
                 lastPublishedAt={jobs[0]?.published_at}
