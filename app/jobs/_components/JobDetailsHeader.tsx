@@ -8,7 +8,7 @@ import JobDetailsCloseButton from "./JobDetailsCloseButton";
 import SaveJobButton from "@/components/SaveJobButton";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
-import TelegramJobSource from "@/components/TelegramJobSource";
+import { trustJobDisplayName } from "@/lib/trust-job-display-name";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 import BackOriginLink from "@/components/BackOriginLink";
 import ApplyButton from "./ApplyButton";
@@ -26,6 +26,8 @@ export default function JobDetailsHeader({ job, onClose, statusCheck = "current"
     statusCheck?: "current" | "checking" | "unavailable";
 }) {
     const { user, loading } = useAuth();
+    const sourceOfficeTitle = trustJobDisplayName(job);
+    const officeTitle = displayDigits(sourceOfficeTitle ?? job.office?.name ?? job.company_name);
     const ownJob = isOwnOfficeJob(job.posted_by, user?.uid);
     const waitingForOwner = loading && !user && !!job.posted_by && job.posted_by !== "madar";
 
@@ -70,13 +72,13 @@ export default function JobDetailsHeader({ job, onClose, statusCheck = "current"
                 </div>
                 <div className="flex flex-col">
                     <div className="flex flex-row items-center gap-1 sm:flex-row">
-                        <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">
+                        <strong className={`text-base font-bold ${sourceOfficeTitle ? "min-w-0" : "truncate max-w-[240px] sm:max-w-none"}`}>
                             {job.office ? (
                                 <BackOriginLink href={`/offices/${job.office.slug}`} className="hover:text-primary hover:underline">
-                                    {displayDigits(job.office.name)}
+                                    {officeTitle}
                                 </BackOriginLink>
                             ) : (
-                                displayDigits(job.company_name)
+                                officeTitle
                             )}
                         </strong>
                         {job.office_verified && <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
@@ -84,7 +86,6 @@ export default function JobDetailsHeader({ job, onClose, statusCheck = "current"
                     {job.license_number && (
                         <span className="text-[#828A93] text-xs">(ترخيص رقم {displayDigits(job.license_number)})</span>
                     )}
-                    <TelegramJobSource username={job.channel_username} postedBy={job.posted_by} />
                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
                         <JobSourceChip postedBy={job.posted_by} />
                         {job.office?.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}
