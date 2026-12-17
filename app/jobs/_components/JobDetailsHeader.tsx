@@ -6,6 +6,8 @@ import { Job } from "@/types";
 import { fromNow } from "@/lib/date-utils";
 import JobDetailsCloseButton from "./JobDetailsCloseButton";
 import ShareJobButton from "@/components/ShareJobButton";
+import JobImageButton from "@/components/JobImageButton";
+import { jobImageData } from "@/lib/job-image-data";
 import SaveJobButton from "@/components/SaveJobButton";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
@@ -127,6 +129,7 @@ export default function JobDetailsHeader({ job, onClose, statusCheck = "current"
                     )}
                     {!ownJob && !waitingForOwner && <SaveJobButton jobId={job._id} variant="labeled" />}
                     <ShareJobButton jobId={job._id} title={primaryTitle} variant="labeled" />
+                    <JobImageButton data={jobImageData(job, primaryTitle)} variant="labeled" />
                 </div>
             </div>
         </header>
