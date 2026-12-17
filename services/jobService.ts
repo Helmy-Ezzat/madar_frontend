@@ -1,5 +1,6 @@
 // @/services/jobService.ts
 import { Job, JobsResponse, GetJobsArgs } from "@/types";
+import { TRUST_SOURCE_PARAM } from "@/lib/trust-job-display-name";
 import { publicJobsTag, registeredOfficeJobsTag } from "@/lib/public-cache-tags";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -17,6 +18,7 @@ export const getJobs = async (args: GetJobsArgs): Promise<JobsResponse> => {
         if (args.company) params.set("company", args.company);
         if (args.specialization) params.set("specialization", args.specialization);
         if (args.date_posted) params.set("date_posted", args.date_posted);
+        if (args.trustSource) params.set(TRUST_SOURCE_PARAM, args.trustSource);
         if (args.office) params.set("office", args.office);
         if (args.postedBy) params.set("posted_by", args.postedBy);
 

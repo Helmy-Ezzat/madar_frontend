@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Bookmark, BookmarkCheck, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { trustSourceFromQuery } from "@/lib/trust-job-display-name";
 import { useToast } from "@/components/Toast";
 import {
     createSavedSearch,
@@ -26,6 +27,8 @@ export default function SaveSearchButton() {
     const location = searchParams.get("location") ?? "";
     const hasUnsupported = !!(searchParams.get("company") || searchParams.get("date_posted"));
 
+    // The saved-search API cannot preserve Telegram source restrictions.
+    if (trustSourceFromQuery(searchParams)) return null;
     if (!q && !specialization && !location) return null;
 
     const save = async () => {

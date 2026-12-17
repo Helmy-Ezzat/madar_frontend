@@ -2,14 +2,16 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
+import { trustSourceFromQuery, TRUST_SOURCE_PARAM, TRUST_SOURCES } from "@/lib/trust-job-display-name";
 
 export default function ActiveFilters({ minimal = false }: { minimal?: boolean }) {
     const router = useRouter();
     const searchParams = useSearchParams();
 
-    // ... (rest of the logic remains same)
+    const trustSource = trustSourceFromQuery(searchParams);
     const filters = [
         { key: 'company', label: 'الشركة' },
+        { key: TRUST_SOURCE_PARAM, label: 'المصدر' },
         { key: 'location', label: 'الموقع' },
         { key: 'specialization', label: 'التخصص' },
         { key: 'date_posted', label: 'تاريخ النشر' },
@@ -23,19 +25,21 @@ export default function ActiveFilters({ minimal = false }: { minimal?: boolean }
 
     const activeFilters = filters.flatMap(({ key, label }) => {
         const value = searchParams.get(key);
-        if (!value) return [];
+        if (!value || (key === TRUST_SOURCE_PARAM && !trustSource)) return [];
 
         return [{
             key,
             label,
             value,
-            displayValue: key === 'date_posted' ? dateLabels[value] || value : value
+            displayValue: key === 'date_posted' ? dateLabels[value] || value
+                : key === TRUST_SOURCE_PARAM && trustSource ? `${label}: ${TRUST_SOURCES[trustSource]}` : value
         }];
     });
 
     const removeFilter = (key: string) => {
         const params = new URLSearchParams(searchParams.toString());
         params.delete(key);
+        if (key === 'company') params.delete(TRUST_SOURCE_PARAM);
         params.set('page', '1'); // Reset pagination
         router.push(`/jobs?${params.toString()}`);
     };

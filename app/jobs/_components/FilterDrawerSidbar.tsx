@@ -7,6 +7,7 @@ import { bottomSheetMotion } from "@/components/bottomSheetMotion";
 import ActiveFilters from "./ActiveFilters";
 import { FilterCheckboxStatus } from "./FilterCheckboxNavigation";
 import { MobileFilterDraft } from "./MobileFilterDraft";
+import { clearInactiveTrustSource } from "@/lib/trust-job-display-name";
 import { applyMobileFilterDraft, updateMobileFilterDraft } from "@/lib/mobile-filter-query";
 
 export default function FilterDrawerSidbar({ children }: { children: React.ReactNode }) {
@@ -27,7 +28,12 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
     const sheetId = useId();
 
     const updateDraft = (key: string, value: string, toggle = false) => {
-        setSession((current) => current && { ...current, query: updateMobileFilterDraft(current.query, key, value, toggle) });
+        setSession((current) => {
+            if (!current) return current;
+            const next = new URLSearchParams(updateMobileFilterDraft(current.query, key, value, toggle));
+            clearInactiveTrustSource(next, key === 'company');
+            return { ...current, query: next.toString() };
+        });
     };
 
     const applyDraft = () => {

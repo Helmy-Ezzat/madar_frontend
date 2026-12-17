@@ -23,3 +23,23 @@ export function trustJobDisplayName(job: {
         default: return undefined;
     }
 }
+
+// Share the exact public display titles between job cards and filter choices.
+export const TRUST_SOURCE_PARAM = 'trust_source';
+export const TRUST_SOURCES = { ...TRUST_DISPLAY_TITLES, general: 'القناة العامة' } as const;
+export type TrustSource = keyof typeof TRUST_SOURCES;
+
+export function getTrustSource(company: unknown, source: unknown): TrustSource | undefined {
+    if (company !== TRUST_OFFICE_NAME || typeof source !== 'string') return undefined;
+    return Object.hasOwn(TRUST_SOURCES, source) ? source as TrustSource : undefined;
+}
+
+export function trustSourceFromQuery(query: Pick<URLSearchParams, 'getAll'>): TrustSource | undefined {
+    const companies = query.getAll('company');
+    const sources = query.getAll(TRUST_SOURCE_PARAM);
+    return companies.length === 1 && sources.length === 1 ? getTrustSource(companies[0], sources[0]) : undefined;
+}
+
+export function clearInactiveTrustSource(query: URLSearchParams, officeChanged = false) {
+    if (officeChanged || !trustSourceFromQuery(query)) query.delete(TRUST_SOURCE_PARAM);
+}

@@ -11,11 +11,12 @@ type Props = {
     company?: string;
     specialization?: string;
     date_posted?: string;
+    trust_source?: string | string[];
   }>;
 };
 
 export default async function JobsListSlot({ searchParams }: Props) {
-  const { page, q, search, location, company, specialization, date_posted } = await searchParams;
+  const { page, q, search, location, company, specialization, date_posted, trust_source } = await searchParams;
 
   return (
     <Suspense fallback={<JobsListSkeleton />}>
@@ -26,6 +27,7 @@ export default async function JobsListSlot({ searchParams }: Props) {
         company={company}
         specialization={specialization}
         date_posted={date_posted}
+        trust_source={trust_source}
       />
     </Suspense>
   );

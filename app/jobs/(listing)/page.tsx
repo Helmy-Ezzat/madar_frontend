@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { getTrustSource } from "@/lib/trust-job-display-name";
 
 const CITY_NAMES = ["الدمام", "الخبر", "جبيل", "الرياض", "جدة"];
 
@@ -10,15 +11,24 @@ type Props = {
     company?: string;
     specialization?: string;
     date_posted?: string;
+    trust_source?: string | string[];
   }>;
 };
 
 const BASE = "https://madar-jobs.vercel.app";
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { page, q, location, company, specialization, date_posted } = await searchParams;
+  const { page, q, location, company, specialization, date_posted, trust_source } = await searchParams;
   const pageNum = Math.max(1, Number(page) || 1);
   const pageSuffix = pageNum > 1 ? ` - صفحة ${pageNum}` : "";
+
+  if (getTrustSource(company, trust_source)) {
+    return {
+      title: { absolute: `نتائج البحث في الوظائف${pageSuffix} | مدار` },
+      robots: { index: false, follow: true },
+      alternates: { canonical: `${BASE}/jobs` },
+    };
+  }
 
   const loc = location?.trim();
   const region = loc && /الشرقية/.test(loc);
