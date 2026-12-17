@@ -1,3 +1,4 @@
+import type { TrustSource } from "@/lib/trust-job-display-name";
 export interface JobInfo {
     job_titles: string[];
     location: string;
@@ -50,6 +51,7 @@ export interface GetJobsArgs {
     company?: string;
     specialization?: string;
     date_posted?: string;
+    trustSource?: TrustSource;
     office?: string;
     postedBy?: string;
 }

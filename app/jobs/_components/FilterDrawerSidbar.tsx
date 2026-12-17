@@ -7,6 +7,7 @@ import { bottomSheetMotion } from "@/components/bottomSheetMotion";
 import ActiveFilters from "./ActiveFilters";
 import { FilterCheckboxStatus } from "./FilterCheckboxNavigation";
 import { MobileFilterDraft } from "./MobileFilterDraft";
+import { clearInactiveTrustSource, countSelectedJobFilters } from "@/lib/trust-job-display-name";
 import { applyMobileFilterDraft, updateMobileFilterDraft } from "@/lib/mobile-filter-query";
 
 export default function FilterDrawerSidbar({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
     if (session && session.base !== committed) setSession(null);
     const draft = session?.base === committed ? session.query : null;
     const isOpen = draft !== null;
+    const filterCount = draft === null ? 0 : countSelectedJobFilters(new URLSearchParams(draft));
     const triggerRef = useRef<HTMLButtonElement>(null);
     const sheetRef = useRef<HTMLElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
@@ -27,7 +29,12 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
     const sheetId = useId();
 
     const updateDraft = (key: string, value: string, toggle = false) => {
-        setSession((current) => current && { ...current, query: updateMobileFilterDraft(current.query, key, value, toggle) });
+        setSession((current) => {
+            if (!current) return current;
+            const next = new URLSearchParams(updateMobileFilterDraft(current.query, key, value, toggle));
+            clearInactiveTrustSource(next, key === 'company');
+            return { ...current, query: next.toString() };
+        });
     };
 
     const applyDraft = () => {
@@ -204,7 +211,7 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
                                         onClick={applyDraft}
                                         className="w-full min-h-11 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                                     >
-                                        عرض النتائج
+                                        عرض النتائج{filterCount > 0 && <> <bdi className="tabular-nums" dir="ltr">({filterCount})</bdi></>}
                                     </button>
                                 </div>
                             </motion.aside>

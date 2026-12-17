@@ -1,3 +1,6 @@
+import { Fragment } from "react";
+import TrustSourceFilter from "./TrustSourceFilter";
+import { TRUST_OFFICE_LICENSE, TRUST_OFFICE_NAME } from "@/lib/trust-job-display-name";
 import FilterAccordion from "./FilterAccordion";
 import { getOffices } from '@/services/officeService';
 import { getLocations } from '@/services/locationService';
@@ -23,13 +26,16 @@ export default async function Filters() {
                 </FilterAccordion>
                 <FilterAccordion title="مكاتب إلحاق العمالة" defaultOpen={true}>
                     {offices.map((office) => (
-                        <FilterCheckbox
-                            key={office.name}
-                            label={office.name}
-                            count={office.jobCount}
-                            value={office.name}
-                            paramName="company"
-                        />
+                        <Fragment key={office.name}>
+                            <FilterCheckbox
+                                label={office.name}
+                                count={office.jobCount}
+                                value={office.name}
+                                paramName="company"
+                                highlightSelection={office.name !== TRUST_OFFICE_NAME}
+                            />
+                            {office.name === TRUST_OFFICE_NAME && office.license_number === TRUST_OFFICE_LICENSE && <TrustSourceFilter />}
+                        </Fragment>
                     ))}
                 </FilterAccordion>
 
