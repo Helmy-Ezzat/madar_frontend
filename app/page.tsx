@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic';
 import { Suspense } from "react";
 import Hero from "@/components/Hero";
 import StatsStrip from "@/components/home/StatsStrip";
+import JobsMapSection, { JobsMapSkeleton } from "@/components/home/JobsMapSection";
 import LatestJobs from "@/components/home/LatestJobs";
 import BrowseSections from "@/components/home/BrowseSections";
 import WhyMadar from "@/components/home/WhyMadar";
@@ -28,6 +29,9 @@ export default function Home() {
          </section>
          <Suspense fallback={<LatestJobsSkeleton />}>
             <LatestJobs />
+         </Suspense>
+         <Suspense fallback={<JobsMapSkeleton />}>
+            <JobsMapSection />
          </Suspense>
          <Suspense fallback={<BrowseSectionsSkeleton />}>
             <BrowseSections />
