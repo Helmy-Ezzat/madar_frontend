@@ -1,11 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useId, useState } from 'react';
 import { MapPin, RotateCcw } from 'lucide-react';
 import { neighborOutlines, saudiOutline, type CityRegion } from './saudi-map-data';
 import type { SaudiCityCount } from './saudi-map-counts';
-import { cityJobsUrl } from './city-jobs-url';
+import { cityDensityBand, densityBands } from './map-density';
 
 const format = new Intl.NumberFormat('en-US');
 const overview = [0, 0, 680, 500] as const;
@@ -21,7 +20,7 @@ const spread: Record<string, [number, number]> = {
     arar: [236, 52], sakaka: [178, 92],
 };
 
-export default function SaudiJobsMap({ cities }: { cities: SaudiCityCount[] }) {
+export default function SaudiJobsMap({ cities, selected, onSelect, previewId }: { cities: SaudiCityCount[]; selected?: string; previewId: string; onSelect: (city: SaudiCityCount, button: HTMLButtonElement) => void }) {
     const [region, setRegion] = useState<CityRegion | null>(null);
     const view = region ? areas[region].view : overview;
     const [left, top, width, height] = view;
@@ -44,11 +43,19 @@ export default function SaudiJobsMap({ cities }: { cities: SaudiCityCount[] }) {
                 <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" viewBox={view.join(' ')} preserveAspectRatio="none">
                     <defs>
                         <pattern id={`${id}-grid`} width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#74adf3" strokeOpacity=".13" strokeWidth=".7" /></pattern>
+                        <clipPath id={`${id}-land-clip`}><path d={saudiOutline} /></clipPath>
+                        {densityBands.map(band => <radialGradient key={band.minimum} id={`${id}-heat-${band.minimum}`}><stop stopColor={band.color} stopOpacity={band.opacity} /><stop offset=".52" stopColor={band.color} stopOpacity={band.opacity * .55} /><stop offset="1" stopColor={band.color} stopOpacity="0" /></radialGradient>)}
                         <linearGradient id={`${id}-land`} x1="0" x2="1" y1="0" y2="1"><stop stopColor="#305c9a" /><stop offset="1" stopColor="#153764" /></linearGradient>
                     </defs>
                     <rect x={left} y={top} width={width} height={height} fill={`url(#${id}-grid)`} />
                     {neighborOutlines.map((path, index) => <path key={index} d={path} fill="#102642" fillOpacity=".85" stroke="#264467" strokeWidth=".85" />)}
                     <path d={saudiOutline} fill={`url(#${id}-land)`} stroke="#80d5f5" strokeOpacity=".82" strokeWidth={region ? 1 : 1.6} />
+                    <g clipPath={`url(#${id}-land-clip)`} data-city-density>
+                        {(region ? markers : [...cities].reverse()).map(city => {
+                            const band = cityDensityBand(city.count);
+                            return <circle key={city.id} cx={city.x} cy={city.y} r={region ? band.radius * .56 : band.radius} fill={`url(#${id}-heat-${band.minimum})`} data-density-band={band.minimum} />;
+                        })}
+                    </g>
                     {region && markers.map(city => spread[city.id] && <path key={city.id} d={`M${city.x},${city.y}L${spread[city.id].join(',')}`} fill="none" stroke="#b7e8ff" strokeDasharray="2 2" strokeWidth=".7" />)}
                 </svg>
                 {!region && clusters.map(area => {
@@ -60,17 +67,22 @@ export default function SaudiJobsMap({ cities }: { cities: SaudiCityCount[] }) {
                 })}
                 {markers.map(city => {
                     const [x, y] = region && spread[city.id] ? spread[city.id] : [city.x, city.y];
+                    const band = cityDensityBand(city.count);
                     const dot = Math.min(56, Math.max(19, 15 + Math.sqrt(city.count) * 1.2));
-                    return <Link key={city.id} href={cityJobsUrl(city.name)} aria-label={`${city.name}: ${format.format(city.count)} وظيفة`} style={position(x,y)} className="group absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-3 focus-visible:outline-2 focus-visible:outline-white z-10 hover:z-20">
-                        <span className="absolute rounded-full border border-cyan-100/80 transition-transform motion-safe:group-hover:scale-110 bg-[#145ca1] shadow-[0_0_15px_#4edaff9c]" style={{ width: dot, height: dot }} />
+                    return <button key={city.id} type="button" onClick={event => onSelect(city, event.currentTarget)} aria-expanded={selected === city.id} aria-controls={selected === city.id ? previewId : undefined} aria-label={`${city.name}: ${format.format(city.count)} وظيفة`} style={position(x,y)} className="group absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-3 focus-visible:outline-2 focus-visible:outline-white z-10 hover:z-20 aria-expanded:z-20 aria-expanded:outline-2 aria-expanded:outline-cyan-200">
+                        <span className="absolute rounded-full border transition-transform motion-safe:group-hover:scale-110 bg-[#104576]" style={{ width: dot, height: dot, borderColor: band.color, boxShadow: `0 0 14px ${band.color}9c` }} />
                         <span className="relative font-bold tabular-nums text-[10px] sm:text-xs" dir="ltr">{format.format(city.count)}</span>
                         <span className="absolute top-full mt-0.5 whitespace-nowrap rounded bg-[#081732]/90 px-1.5 py-0.5 text-[10px] font-semibold sm:text-xs">{city.name}</span>
-                    </Link>;
+                    </button>;
                 })}
                 {!region && <span aria-hidden="true" className="pointer-events-none absolute bottom-3 start-3 text-[10px] tracking-[.18em] text-blue-200/60" dir="ltr">MADAR / KSA</span>}
             </div>
             <div className="border-t border-blue-300/15 px-4 py-3 text-xs leading-relaxed text-blue-100 sm:px-5">
-                <p><span aria-hidden className="me-1.5 inline-block size-2 rounded-full bg-cyan-300" /> حجم النقطة حسب عدد الوظائف. اضغط على المدينة أو كبّر مجموعة.</p>
+                <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-blue-300/15 pb-2" aria-label="مقياس كثافة الوظائف">
+                    <span className="font-semibold text-white">عدد الوظائف في المدينة</span>
+                    <ul className="flex flex-wrap gap-x-3 gap-y-1" dir="ltr">{densityBands.map(band => <li key={band.minimum} className="flex items-center gap-1"><span aria-hidden className="size-2.5 rounded-full border border-white/30" style={{ backgroundColor: band.color }} />{band.label}</li>)}</ul>
+                </div>
+                <p>حجم النقطة وتدرّج اللون حسب عدد الوظائف. اختار مدينة للمعاينة أو كبّر مجموعة.</p>
                 <p className="mt-1 text-blue-200">خريطة المدن وليست عناوين العمل. البيانات الجغرافية: <a className="underline" href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a> و<a className="underline" href="https://www.geonames.org/export/">GeoNames</a> (<a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
             </div>
         </div>
