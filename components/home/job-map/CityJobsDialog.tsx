@@ -6,12 +6,13 @@ import { ArrowLeft, Building2, X } from 'lucide-react';
 import { JobCardTitle } from '@/app/jobs/_components/JobCardTitle';
 import MarkerHighlight from '@/components/MarkerHighlight';
 import JobCardChannelLabel from '@/app/jobs/_components/JobCardChannelLabel';
+import { morphCityPin } from './city-pin-morph';
 import { cityJobsUrl } from './city-jobs-url';
 import { cityPreviewLimit, type CityJob } from './city-preview';
 import type { SaudiCityCount } from './saudi-map-counts';
 
 export type MapOrigin = { x: number; y: number };
-export type CityPreview = { city: SaudiCityCount; origin: MapOrigin; jobs: CityJob[] | null; failed?: boolean };
+export type CityPreview = { city: SaudiCityCount; origin: MapOrigin; marker?: { element: HTMLButtonElement; diameter: number }; jobs: CityJob[] | null; failed?: boolean };
 const format = new Intl.NumberFormat('en-US');
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = 'cubic-bezier(.2,.72,.28,1)';
@@ -30,7 +31,8 @@ export default function CityJobsDialog({ preview, id, onDismiss }: { preview: Ci
     const panel = useRef<HTMLDivElement>(null);
     const list = useRef<HTMLUListElement>(null);
     const originSignal = useRef<HTMLSpanElement>(null);
-    const { origin, city, jobs, failed } = preview;
+    const contourRef = useRef<SVGPathElement>(null);
+    const { origin, marker, city, jobs, failed } = preview;
 
     useLayoutEffect(() => {
         const element = dialog.current;
@@ -53,6 +55,10 @@ export default function CityJobsDialog({ preview, id, onDismiss }: { preview: Ci
         const surface = panel.current;
         const pin = originSignal.current;
         if (!surface || !pin || reduceMotion()) return;
+        const shape = contourRef.current;
+        if (marker && shape && window.matchMedia('(max-width: 1023px)').matches) {
+            return morphCityPin(shape, surface, marker.element, origin, marker.diameter);
+        }
         const offset = towardOrigin(origin, surface.getBoundingClientRect(), 12);
         const shell = surface.animate([
             { opacity: .78, transform: offset },
@@ -63,7 +69,7 @@ export default function CityJobsDialog({ preview, id, onDismiss }: { preview: Ci
             { opacity: 0, transform: 'translate3d(-50%, -50%, 0) scale(1.65)' },
         ], { duration: 190, easing: ease });
         return () => { shell.cancel(); pulse.cancel(); };
-    }, [origin]);
+    }, [origin, marker]);
 
     useLayoutEffect(() => {
         const rows = list.current;
@@ -103,6 +109,9 @@ export default function CityJobsDialog({ preview, id, onDismiss }: { preview: Ci
                 <footer className="shrink-0 border-t border-border bg-background px-3 py-3 sm:px-4"><Link href={cityJobsUrl(city.name)} className="flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-primary px-3 text-sm font-bold text-white hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">عرض كل وظائف {city.name} <ArrowLeft size={16} aria-hidden /></Link></footer>
             </div>
         </div>
+        <svg aria-hidden="true" className="pointer-events-none fixed inset-0 z-10 size-full overflow-visible">
+            <path ref={contourRef} data-city-shape fill="none" stroke="var(--color-primary-tint)" />
+        </svg>
         <span ref={originSignal} aria-hidden="true" data-city-origin className="pointer-events-none fixed z-10 size-6 rounded-full border-2 border-primary opacity-0" style={{ left: origin.x, top: origin.y }} />
     </dialog>;
 }

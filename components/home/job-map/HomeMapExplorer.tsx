@@ -40,19 +40,22 @@ export default function HomeMapExplorer({ cities }: { cities: SaudiCityCount[] }
     async function select(city: SaudiCityCount, button: HTMLButtonElement) {
         const bounds = button.getBoundingClientRect();
         const origin = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+        const disc = button.querySelector<HTMLElement>('[data-city-marker-disc]');
+        const diameter = disc?.getBoundingClientRect().width;
+        const marker = diameter ? { element: button, diameter } : undefined;
         cityTrigger.current = button;
         cityRequest.current?.abort();
         const controller = new AbortController();
         cityRequest.current = controller;
-        setPreview({ city, origin, jobs: null });
+        setPreview({ city, origin, marker, jobs: null });
         const query = new URLSearchParams({ city: city.name });
         try {
             const res = await fetch(`/api/jobs/map?${query}`, { signal: controller.signal });
             if (!res.ok) throw Error('city preview unavailable');
             const result: { jobs: CityJob[] } = await res.json();
             if (!Array.isArray(result.jobs)) throw Error('missing jobs');
-            if (!controller.signal.aborted) setPreview({ city, origin, jobs: result.jobs });
-        } catch { if (!controller.signal.aborted) setPreview({ city, origin, jobs: null, failed: true }); }
+            if (!controller.signal.aborted) setPreview({ city, origin, marker, jobs: result.jobs });
+        } catch { if (!controller.signal.aborted) setPreview({ city, origin, marker, jobs: null, failed: true }); }
     }
     const listProps = { selected: preview?.city.id, previewId, onSelect: select };
     return <>
