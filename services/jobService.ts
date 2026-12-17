@@ -68,3 +68,16 @@ export const getJobById = async (jobId: string): Promise<Job | null> => {
         throw error;
     }
 };
+
+export async function getJobsMapLocations(): Promise<{ name: string; count: number }[] | null> {
+    try {
+        const res = await fetch(`${API_BASE_URL}/jobs/map-locations`, {
+            signal: AbortSignal.timeout(12000), next: { revalidate: 15, tags: [publicJobsTag] },
+            headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) return null;
+        const result = await res.json();
+        if (!result.success || !Array.isArray(result.data)) return null;
+        return result.data.filter((row: { name: unknown; count: unknown }) => typeof row.name === 'string' && typeof row.count === 'number' && Number.isSafeInteger(row.count) && row.count > 0);
+    } catch { return null; }
+}
