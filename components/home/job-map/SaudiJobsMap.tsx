@@ -77,14 +77,14 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId }: 
                 })}
                 {!region && <span aria-hidden="true" className="pointer-events-none absolute bottom-3 start-3 text-[10px] tracking-[.18em] text-blue-200/60" dir="ltr">MADAR / KSA</span>}
             </div>
-            <div className="border-t border-blue-300/15 px-4 py-3 text-xs leading-relaxed text-blue-100 sm:px-5">
-                <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-blue-300/15 pb-2" aria-label="مقياس كثافة الوظائف">
-                    <span className="font-semibold text-white">عدد الوظائف في المدينة</span>
-                    <ul className="flex flex-wrap gap-x-3 gap-y-1" dir="ltr">{densityBands.map(band => <li key={band.minimum} className="flex items-center gap-1"><span aria-hidden className="size-2.5 rounded-full border border-white/30" style={{ backgroundColor: band.color }} />{band.label}</li>)}</ul>
-                </div>
-                <p>حجم النقطة وتدرّج اللون حسب عدد الوظائف. اختار مدينة للمعاينة أو كبّر مجموعة.</p>
-                <p className="mt-1 text-blue-200">خريطة المدن وليست عناوين العمل. البيانات الجغرافية: <a className="underline" href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a> و<a className="underline" href="https://www.geonames.org/export/">GeoNames</a> (<a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
-            </div>
+            <details className="border-t border-blue-300/15 px-4 text-xs text-blue-200 sm:px-5">
+                <summary className="flex min-h-8 w-fit cursor-pointer list-none items-center rounded-sm underline decoration-blue-300/60 underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-200 [&::-webkit-details-marker]:hidden">بيانات الخريطة</summary>
+                <ul className="space-y-1 pb-3 leading-relaxed">
+                    <li>إحداثيات المدن: <a className="underline hover:text-white" href="https://www.geonames.org/export/" lang="en" dir="ltr">GeoNames</a> (<a className="underline hover:text-white" href="https://creativecommons.org/licenses/by/4.0/" lang="en" dir="ltr">CC BY 4.0</a>).</li>
+                    <li>حدود الدول: <a className="underline hover:text-white" href="https://www.naturalearthdata.com/about/terms-of-use/" lang="en" dir="ltr">Natural Earth</a> (ملك عام).</li>
+                    <li>بُسّطت الحدود واتحوّلت الإحداثيات لطريقة العرض في الخريطة.</li>
+                </ul>
+            </details>
         </div>
     );
 }
