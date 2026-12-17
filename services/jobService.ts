@@ -1,6 +1,6 @@
 // @/services/jobService.ts
 import { Job, JobsResponse, GetJobsArgs } from "@/types";
-import { TRUST_SOURCE_PARAM } from "@/lib/trust-job-display-name";
+import { jobApiQuery } from "@/lib/listing-job-query";
 import { publicJobsTag, registeredOfficeJobsTag } from "@/lib/public-cache-tags";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -10,17 +10,7 @@ export const getJobs = async (args: GetJobsArgs): Promise<JobsResponse> => {
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout (HF cold start)
 
     try {
-        const params = new URLSearchParams();
-        if (args.page) params.set("page", args.page.toString());
-        if (args.limit) params.set("limit", args.limit.toString());
-        if (args.search) params.set("search", args.search);
-        if (args.location) params.set("location", args.location);
-        if (args.company) params.set("company", args.company);
-        if (args.specialization) params.set("specialization", args.specialization);
-        if (args.date_posted) params.set("date_posted", args.date_posted);
-        if (args.trustSource) params.set(TRUST_SOURCE_PARAM, args.trustSource);
-        if (args.office) params.set("office", args.office);
-        if (args.postedBy) params.set("posted_by", args.postedBy);
+        const params = jobApiQuery(args);
 
         const res = await fetch(`${API_BASE_URL}/jobs?${params.toString()}`, {
             next: { revalidate: 15, tags: args.postedBy ? [registeredOfficeJobsTag(args.postedBy)] : args.office ? [] : [publicJobsTag] }, // Revalidate every 15 seconds

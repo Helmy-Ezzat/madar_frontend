@@ -7,8 +7,39 @@ import { bottomSheetMotion } from "@/components/bottomSheetMotion";
 import ActiveFilters from "./ActiveFilters";
 import { FilterCheckboxStatus } from "./FilterCheckboxNavigation";
 import { MobileFilterDraft } from "./MobileFilterDraft";
-import { clearInactiveTrustSource, countSelectedJobFilters } from "@/lib/trust-job-display-name";
+import { clearInactiveTrustSource } from "@/lib/trust-job-display-name";
 import { applyMobileFilterDraft, updateMobileFilterDraft } from "@/lib/mobile-filter-query";
+
+const westernCount = new Intl.NumberFormat('en-US');
+
+function useMatchingJobCount(draft: string | null) {
+    const [result, setResult] = useState<{ query: string; total: number | null }>();
+    const query = draft === null ? null : new URLSearchParams(draft);
+    query?.delete('page');
+    const key = query?.toString() ?? null;
+
+    useEffect(() => {
+        if (key === null) return;
+        const controller = new AbortController();
+        const timer = window.setTimeout(async () => {
+            try {
+                const res = await fetch(`/api/jobs/count?${key}`, { signal: controller.signal, cache: 'no-store' });
+                if (!res.ok) throw new Error('Count unavailable');
+                const { total } = await res.json();
+                if (!controller.signal.aborted) setResult({ query: key, total });
+            } catch {
+                if (!controller.signal.aborted) setResult({ query: key, total: null });
+            }
+        }, 200);
+        return () => { clearTimeout(timer); controller.abort(); };
+    }, [key]);
+
+    return {
+        total: key !== null && result?.query === key ? result.total : null,
+        busy: key !== null && result?.query !== key,
+        reset: () => setResult(undefined),
+    };
+}
 
 export default function FilterDrawerSidbar({ children }: { children: React.ReactNode }) {
     const [session, setSession] = useState<{ base: string; query: string } | null>(null);
@@ -21,7 +52,7 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
     if (session && session.base !== committed) setSession(null);
     const draft = session?.base === committed ? session.query : null;
     const isOpen = draft !== null;
-    const filterCount = draft === null ? 0 : countSelectedJobFilters(new URLSearchParams(draft));
+    const { total, busy, reset } = useMatchingJobCount(draft);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const sheetRef = useRef<HTMLElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
@@ -120,7 +151,7 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
                         aria-haspopup="dialog"
                         aria-expanded={isOpen}
                         aria-controls={isOpen ? sheetId : undefined}
-                        onClick={() => setSession({ base: committed, query: committed })}
+                        onClick={() => { reset(); setSession({ base: committed, query: committed }); }}
                         className="flex shrink-0 items-center gap-2 bg-transparent text-slate-800 border border-slate-200 px-4 py-2 rounded-full text-sm font-semibold transition-transform active:scale-95"
                     >
                         <FilterIcon className="w-4 h-4" />
@@ -211,7 +242,9 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
                                         onClick={applyDraft}
                                         className="w-full min-h-11 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                                     >
-                                        عرض النتائج{filterCount > 0 && <> <bdi className="tabular-nums" dir="ltr">({filterCount})</bdi></>}
+                                        عرض النتائج <span aria-live="polite" className="inline-block min-w-[4ch] align-baseline">
+                                            {total !== null ? <bdi className="tabular-nums" dir="ltr">({westernCount.format(total)})</bdi> : busy ? <span aria-label="جار حساب عدد الوظائف">…</span> : null}
+                                        </span>
                                     </button>
                                 </div>
                             </motion.aside>

@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import JobCard from "./JobCard";
 import Pagination from "./Pagination";
-import { getTrustSource } from "@/lib/trust-job-display-name";
+import { listingJobArgs } from "@/lib/listing-job-query";
 import JobsHeader from "./JobsHeader";
 
 export default async function JobsList({ page, q, location, company, specialization, date_posted, trust_source }: {
@@ -15,8 +15,9 @@ export default async function JobsList({ page, q, location, company, specializat
   date_posted?: string;
   trust_source?: string | string[];
 }) {
-  const trustSource = getTrustSource(company, trust_source);
-  const { jobs, metadata } = await getJobs({ page, search: q, location, company, specialization, date_posted, trustSource });
+  const args = listingJobArgs({ q, location, company, specialization, date_posted, trust_source });
+  const { trustSource } = args;
+  const { jobs, metadata } = await getJobs({ ...args, page });
   if (jobs.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-96 lg:h-186 text-center">

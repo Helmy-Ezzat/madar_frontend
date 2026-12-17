@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { countSelectedJobFilters, getTrustSource, trustSourceFromQuery, clearInactiveTrustSource, trustCardChannelLabel, trustJobDisplayName, trustTelegramDisplayTitle, TRUST_OFFICE_NAME, TRUST_OFFICE_SLUG, TRUST_DISPLAY_TITLES } from '../lib/trust-job-display-name.ts';
+import { getTrustSource, trustSourceFromQuery, clearInactiveTrustSource, trustCardChannelLabel, trustJobDisplayName, trustTelegramDisplayTitle, TRUST_OFFICE_NAME, TRUST_OFFICE_SLUG, TRUST_DISPLAY_TITLES } from '../lib/trust-job-display-name.ts';
 
 const job = { company_name: TRUST_OFFICE_NAME, license_number: '878' };
 
@@ -34,23 +34,6 @@ test('the source is scoped to one Trust office and removed when that office chan
     assert.equal(query.get('page'), '2');
 });
 
-
-test('counts the draft categories and exact Trust source, not q, page or default date', () => {
-    const query = new URLSearchParams({q: 'doctor', page: '2', date_posted: 'all', trust_source: 'medical'});
-    assert.equal(countSelectedJobFilters(query), 0);
-    query.set('company', TRUST_OFFICE_NAME);
-    assert.equal(countSelectedJobFilters(query), 2);
-    query.set('location', 'الرياض');
-    query.set('specialization', 'طبيب');
-    query.set('date_posted', '30d');
-    assert.equal(countSelectedJobFilters(query), 5);
-    query.delete('location');
-    query.delete('trust_source');
-    assert.equal(countSelectedJobFilters(query), 3);
-    query.set('company', 'مكتب آخر');
-    query.set('trust_source', 'general');
-    assert.equal(countSelectedJobFilters(query), 3);
-});
 
 test('admin source captions use the same exact public names', () => {
     assert.equal(trustTelegramDisplayTitle(' @TrustGroupKSA '), TRUST_DISPLAY_TITLES.transfer);
