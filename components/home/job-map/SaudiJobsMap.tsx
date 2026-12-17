@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { MapPin, RotateCcw } from 'lucide-react';
 import { neighborOutlines, saudiOutline, type CityRegion } from './saudi-map-data';
 import type { SaudiCityCount } from './saudi-map-counts';
@@ -28,9 +28,10 @@ type Props = {
     onCityEnter: (city: SaudiCityCount, button: HTMLButtonElement, pointer: string) => void;
     onCityLeave: () => void;
     onRegionChange: () => void;
+    peekCard?: ReactNode;
 };
 
-export default function SaudiJobsMap({ cities, selected, onSelect, previewId, onCityEnter, onCityLeave, onRegionChange }: Props) {
+export default function SaudiJobsMap({ cities, selected, onSelect, previewId, onCityEnter, onCityLeave, onRegionChange, peekCard }: Props) {
     const [region, setRegion] = useState<CityRegion | null>(null);
     const view = region ? areas[region].view : overview;
     const [left, top, width, height] = view;
@@ -50,7 +51,7 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
                 <span className="inline-flex items-center gap-2 text-sm font-semibold"><MapPin size={16} className="text-cyan-300" aria-hidden />{region ? `مدن ${areas[region].label}` : 'المملكة العربية السعودية'}</span>
                 <button data-map-reset type="button" aria-disabled={!region} onClick={() => { if (region) setZoom(null); }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/20 px-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-200 ${region ? 'text-white hover:bg-white/10' : 'text-blue-200'}`}><RotateCcw size={14} aria-hidden /> الخريطة الكاملة</button>
             </div>
-            <div className="relative isolate aspect-[1.36] select-none overflow-hidden" style={{ backgroundImage: 'radial-gradient(ellipse at 52% 50%, #183d75 0%, #10254b 43%, #081732 80%)' }}>
+            <div data-map-plot className="relative isolate aspect-[1.36] select-none overflow-hidden" style={{ backgroundImage: 'radial-gradient(ellipse at 52% 50%, #183d75 0%, #10254b 43%, #081732 80%)' }}>
                 <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" viewBox={view.join(' ')} preserveAspectRatio="none">
                     <defs>
                         <pattern id={`${id}-grid`} width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#74adf3" strokeOpacity=".13" strokeWidth=".7" /></pattern>
@@ -86,6 +87,7 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
                         <span className="absolute top-full mt-0.5 whitespace-nowrap rounded bg-[#081732]/90 px-1.5 py-0.5 text-[10px] font-semibold sm:text-xs">{city.name}</span>
                     </button>;
                 })}
+                {peekCard}
                 {!region && <span aria-hidden="true" className="pointer-events-none absolute bottom-3 start-3 text-[10px] tracking-[.18em] text-blue-200/60" dir="ltr">MADAR / KSA</span>}
             </div>
             <details className="border-t border-blue-300/15 px-4 text-xs text-blue-200 sm:px-5">

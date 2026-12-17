@@ -64,8 +64,8 @@ export default function HomeMapExplorer({ cities }: { cities: SaudiCityCount[] }
             <button type="button" className={`${baseToggle} ${view === 'map' ? 'bg-primary text-white' : 'text-slate-700 hover:bg-slate-100'}`} aria-controls={mapId} aria-pressed={view === 'map'} onClick={() => setView('map')}><Map size={17} aria-hidden /> الخريطة</button>
             <button type="button" className={`${baseToggle} ${view === 'list' ? 'bg-primary text-white' : 'text-slate-700 hover:bg-slate-100'}`} aria-controls={view === 'list' ? listId : undefined} aria-pressed={view === 'list'} onClick={() => setView('list')}><LayoutList size={17} aria-hidden /> المدن</button>
         </div>
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.85fr)_minmax(16rem,1fr)] lg:gap-6">
-            <div id={mapId} className={view === 'map' ? '' : 'hidden lg:block'}><SaudiJobsMap cities={cities} {...listProps} onCityEnter={(city, button, pointer) => { if (!preview) peek.enter(city, button, pointer); }} onCityLeave={peek.cancelPending} onRegionChange={peek.close} /><Link href="/jobs" className={`${linkClass} mt-2 lg:hidden`}>تصفح قائمة الوظائف <ArrowLeft size={16} aria-hidden /></Link></div>
+        <div className="mx-auto grid gap-3 lg:w-[calc((100%_-_1.5rem)*0.64912)]">
+            <div id={mapId} className={view === 'map' ? '' : 'hidden lg:block'}><SaudiJobsMap cities={cities} {...listProps} onCityEnter={(city, button, pointer) => { if (!preview) peek.enter(city, button, pointer); }} onCityLeave={peek.release} onRegionChange={peek.close} peekCard={peek.value && !preview ? <CityJobsPeek value={peek.value} close={peek.close} hold={peek.hold} release={peek.release} /> : null} /><Link href="/jobs" className={`${linkClass} mt-2 lg:hidden`}>تصفح قائمة الوظائف <ArrowLeft size={16} aria-hidden /></Link></div>
             <div className={`min-w-0 space-y-4 ${view === 'list' ? '' : 'hidden lg:block'}`}>
                 <button type="button" aria-expanded={view === 'list'} aria-controls={view === 'list' ? listId : undefined} onClick={() => { peek.close(); setView(view === 'list' ? 'map' : 'list'); }} className={`hidden lg:inline-flex ${linkStyle}`}><LayoutList size={16} aria-hidden /> {view === 'list' ? 'إخفاء قائمة المدن' : 'عرض كل المدن'}</button>
                 {view === 'list' && <div id={listId} aria-labelledby={`${listId}-heading`} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
@@ -73,7 +73,6 @@ export default function HomeMapExplorer({ cities }: { cities: SaudiCityCount[] }
                     <div className="lg:max-h-72 lg:overflow-y-auto lg:p-0.5"><CityLinks cities={[...cities].sort((a, b) => a.name.localeCompare(b.name, 'ar'))} {...listProps} /></div>
                     <div className="mt-3 border-t border-slate-100 px-2.5 pt-3"><Link href="/jobs" className={linkClass}>كل الوظائف <ArrowLeft size={16} aria-hidden /></Link><p className="text-xs leading-relaxed text-slate-600">الإعلانات اللي فيها أكتر من مدينة بتظهر ضمن كل مدينة. الإعلانات من غير مدينة محددة موجودة في القائمة العامة.</p></div>
                 </div>}
-                {peek.value && !preview && <CityJobsPeek value={peek.value} close={peek.close} cancelPending={peek.cancelPending} />}
             </div>
         </div>
         {preview && <CityJobsDialog id={previewId} preview={preview} onDismiss={close} />}
