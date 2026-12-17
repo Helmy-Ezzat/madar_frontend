@@ -1,3 +1,4 @@
+import { publicJobUrl } from "@/lib/job-share";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getJobById } from "@/services/jobService";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const jobTitle = job.job_info.job_titles[0] || "وظيفة شاغرة";
   const text = (job.raw_text || job.job_info.summary || "").replace(/\s+/g, " ").trim();
-  const url = `https://madar-jobs.vercel.app/jobs/${job._id}`;
+  const url = publicJobUrl(job._id);
 
   // Searchers look for «وظائف + المدينة», so a real location goes into the
   // title. Absolute keeps «مدار» at the end; a job without a usable location

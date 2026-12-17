@@ -1,3 +1,4 @@
+import { publicJobUrl } from "@/lib/job-share";
 import { notFound } from "next/navigation";
 import { getJobById } from "@/services/jobService";
 import JobAdBody from "./JobAdBody";
@@ -15,7 +16,7 @@ export default async function JobDetails({ jobId }: { jobId: string }) {
     const published = new Date(job.published_at);
     const validThrough = new Date(published);
     validThrough.setMonth(validThrough.getMonth() + 2);
-    const jobUrl = `https://madar-jobs.vercel.app/jobs/${job._id}`;
+    const jobUrl = publicJobUrl(job._id);
     const breadcrumbLd = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -38,7 +39,7 @@ export default async function JobDetails({ jobId }: { jobId: string }) {
         "datePosted": published.toISOString(),
         "validThrough": validThrough.toISOString(),
         "directApply": !job.source_link,
-        "url": `https://madar-jobs.vercel.app/jobs/${job._id}`,
+        "url": jobUrl,
         "hiringOrganization": {
             "@type": "Organization",
             "name": job.company_name,
