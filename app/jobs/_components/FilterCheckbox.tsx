@@ -2,6 +2,7 @@
 
 import Checkbox from '@/components/Checkbox';
 import { useFilterCheckboxNavigation } from './FilterCheckboxNavigation';
+import { useMobileFilterDraft } from './MobileFilterDraft';
 
 interface FilterCheckboxProps {
     label: string;
@@ -12,8 +13,9 @@ interface FilterCheckboxProps {
 
 export default function FilterCheckbox({ label, count, value, paramName }: FilterCheckboxProps) {
     const { params, pending, toggle } = useFilterCheckboxNavigation();
-    const isChecked = new URLSearchParams(params).get(paramName) === value;
-    const toggleFilter = () => toggle(paramName, value);
+    const draft = useMobileFilterDraft();
+    const isChecked = new URLSearchParams(draft?.params ?? params).get(paramName) === value;
+    const toggleFilter = () => draft ? draft.update(paramName, value, true) : toggle(paramName, value);
 
     return (
         <div
@@ -21,7 +23,7 @@ export default function FilterCheckbox({ label, count, value, paramName }: Filte
             className={`px-5 py-2 flex items-center justify-between cursor-pointer transition-colors ${isChecked ? 'bg-primary/5' : 'hover:bg-slate-50'}`}
         >
             <div className="flex items-center gap-2">
-                <Checkbox checked={isChecked} onChange={toggleFilter} aria-label={label} aria-disabled={pending || undefined} className="transition-none" />
+                <Checkbox checked={isChecked} onChange={toggleFilter} aria-label={label} aria-disabled={(!draft && pending) || undefined} className="transition-none" />
                 <span className={`text-sm ${isChecked ? 'text-primary font-semibold' : 'text-primary'}`}>{label}</span>
             </div>
             {count !== undefined && <span className="text-xs text-[#828A93]">({count})</span>}

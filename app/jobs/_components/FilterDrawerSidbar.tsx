@@ -2,21 +2,40 @@
 import { motion, AnimatePresence, useDragControls, useReducedMotion } from "framer-motion";
 import { useState, useEffect, useRef, useId } from "react";
 import { ArrowBigRight, FilterIcon, X } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { bottomSheetMotion } from "@/components/bottomSheetMotion";
 import ActiveFilters from "./ActiveFilters";
 import { FilterCheckboxStatus } from "./FilterCheckboxNavigation";
+import { MobileFilterDraft } from "./MobileFilterDraft";
+import { applyMobileFilterDraft, updateMobileFilterDraft } from "@/lib/mobile-filter-query";
 
 export default function FilterDrawerSidbar({ children }: { children: React.ReactNode }) {
-    const [isOpen, setIsOpen] = useState(false);
+    const [session, setSession] = useState<{ base: string; query: string } | null>(null);
+    const router = useRouter();
     const dragControls = useDragControls();
     const reduceMotion = useReducedMotion();
     const searchParams = useSearchParams();
+    const committed = searchParams.toString();
+    // If another navigation wins (e.g. browser Back), discard the stale draft.
+    if (session && session.base !== committed) setSession(null);
+    const draft = session?.base === committed ? session.query : null;
+    const isOpen = draft !== null;
     const triggerRef = useRef<HTMLButtonElement>(null);
     const sheetRef = useRef<HTMLElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
     const titleId = useId();
     const sheetId = useId();
+
+    const updateDraft = (key: string, value: string, toggle = false) => {
+        setSession((current) => current && { ...current, query: updateMobileFilterDraft(current.query, key, value, toggle) });
+    };
+
+    const applyDraft = () => {
+        if (draft === null) return;
+        const next = applyMobileFilterDraft(draft, committed);
+        setSession(null);
+        if (next !== undefined) router.push(`/jobs?${next}`, { scroll: false });
+    };
 
     useEffect(() => {
         if (!isOpen) return;
@@ -28,7 +47,7 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
                 event.preventDefault();
-                setIsOpen(false);
+                setSession(null);
             }
             if (event.key !== "Tab") return;
             const stops = Array.from(sheet.querySelectorAll<HTMLElement>(
@@ -48,7 +67,7 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
             if (event.target instanceof Node && !sheet.contains(event.target)) closeRef.current?.focus({ preventScroll: true });
         };
         const desktop = window.matchMedia('(min-width: 1024px)');
-        const onResize = () => { if (desktop.matches) setIsOpen(false); };
+        const onResize = () => { if (desktop.matches) setSession(null); };
         desktop.addEventListener('change', onResize);
         document.addEventListener('keydown', onKeyDown);
         document.addEventListener('focusin', onFocusIn);
@@ -59,11 +78,6 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
             if (trigger?.getClientRects().length) trigger.focus({ preventScroll: true });
         };
     }, [isOpen]);
-
-    // Close drawer when filters change (URL updates)
-    useEffect(() => {
-        setIsOpen(false);
-    }, [searchParams]);
 
     // The drawer locks body scroll with position:fixed (globals.css).
     // Offset the body by the scroll position so the page behind does not
@@ -99,7 +113,7 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
                         aria-haspopup="dialog"
                         aria-expanded={isOpen}
                         aria-controls={isOpen ? sheetId : undefined}
-                        onClick={() => setIsOpen(true)}
+                        onClick={() => setSession({ base: committed, query: committed })}
                         className="flex shrink-0 items-center gap-2 bg-transparent text-slate-800 border border-slate-200 px-4 py-2 rounded-full text-sm font-semibold transition-transform active:scale-95"
                     >
                         <FilterIcon className="w-4 h-4" />
@@ -125,8 +139,9 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            onClick={() => setIsOpen(false)}
+                            onClick={() => setSession(null)}
                             className="fixed inset-0 bg-black/50 z-90 lg:hidden"
+                            data-filter-backdrop
                         />,
 
                         // Keep the compositor-friendly entrance separate from the drag transform.
@@ -149,7 +164,7 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
                                 dragMomentum={false}
                                 onDragEnd={(_, info) => {
                                     if (info.offset.y >= 72 || (info.offset.y >= 28 && info.velocity.y >= 650)) {
-                                        setIsOpen(false);
+                                        setSession(null);
                                     }
                                 }}
                                 className="h-full rounded-t-2xl bg-white flex flex-col overflow-hidden"
@@ -167,20 +182,30 @@ export default function FilterDrawerSidbar({ children }: { children: React.React
 
                                 <div className="flex items-center justify-between gap-3 px-5 border-b border-icon-bg">
                                     <h3 id={titleId} className="text-lg font-bold">فلترة الوظائف</h3>
-                                    <FilterCheckboxStatus />
                                     <button
                                         ref={closeRef}
                                         type="button"
                                         aria-label="إغلاق الفلاتر"
-                                        onClick={() => setIsOpen(false)}
+                                        onClick={() => setSession(null)}
                                         className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary"
                                     >
                                         <X className="size-5" aria-hidden="true" />
                                     </button>
                                 </div>
 
-                                <div className="overflow-y-auto overscroll-contain flex-1">
-                                    {children}
+                                <MobileFilterDraft.Provider value={{ params: draft, update: updateDraft }}>
+                                    <div className="min-h-0 overflow-y-auto overscroll-contain flex-1">
+                                        {children}
+                                    </div>
+                                </MobileFilterDraft.Provider>
+                                <div className="shrink-0 border-t border-icon-bg bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                                    <button
+                                        type="button"
+                                        onClick={applyDraft}
+                                        className="w-full min-h-11 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                    >
+                                        عرض النتائج
+                                    </button>
                                 </div>
                             </motion.aside>
                         </motion.div>
