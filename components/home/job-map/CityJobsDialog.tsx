@@ -32,6 +32,8 @@ export default function CityJobsDialog({ preview, id, onDismiss }: { preview: Ci
     const list = useRef<HTMLUListElement>(null);
     const originSignal = useRef<HTMLSpanElement>(null);
     const contourRef = useRef<SVGPathElement>(null);
+    const morph = useRef<ReturnType<typeof morphCityPin> | null>(null);
+    const closing = useRef(false);
     const { origin, marker, city, jobs, failed } = preview;
 
     useLayoutEffect(() => {
@@ -57,7 +59,9 @@ export default function CityJobsDialog({ preview, id, onDismiss }: { preview: Ci
         if (!surface || !pin || reduceMotion()) return;
         const shape = contourRef.current;
         if (marker && shape && window.matchMedia('(max-width: 1023px)').matches) {
-            return morphCityPin(shape, surface, marker.element, origin, marker.diameter);
+            const controller = morphCityPin(shape, surface, marker.element, origin, marker.diameter);
+            morph.current = controller;
+            return () => { morph.current = null; controller.cleanup(); };
         }
         const offset = towardOrigin(origin, surface.getBoundingClientRect(), 12);
         const shell = surface.animate([
@@ -83,12 +87,19 @@ export default function CityJobsDialog({ preview, id, onDismiss }: { preview: Ci
         return () => animations.forEach(animation => animation.cancel());
     }, [jobs, origin]);
 
-    const dismiss = () => { dialog.current?.close(); onDismiss(); };
+    const dismiss = () => {
+        if (closing.current) return;
+        closing.current = true;
+        const done = () => { dialog.current?.close(); onDismiss(); };
+        if (morph.current && !reduceMotion() && window.matchMedia('(max-width: 1023px)').matches) morph.current.reverse(done);
+        else done();
+    };
     return <dialog ref={dialog} id={id} aria-labelledby={`${id}-heading`} dir="rtl"
         className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-visible border-0 bg-transparent p-0 text-text-main backdrop:bg-black/40"
-        onCancel={event => { event.preventDefault(); dismiss(); }}>
+        onCancel={event => { event.preventDefault(); dismiss(); }}
+        onClickCapture={event => { if (closing.current) { event.preventDefault(); event.stopPropagation(); } }}>
         <div className="flex h-full w-full items-center justify-center px-3 py-4 sm:p-8" onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
-            <div ref={panel} data-city-dialog-panel className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xl sm:max-h-[calc(100dvh-4rem)]">
+            <div ref={panel} data-city-dialog-panel className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-md min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xl sm:max-h-[calc(100dvh-4rem)]">
                 <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
                     <div><h3 ref={header} tabIndex={-1} id={`${id}-heading`} className="rounded text-lg font-bold text-text-main focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">أحدث وظائف <MarkerHighlight>{city.name}</MarkerHighlight></h3><p className="mt-1 text-sm text-text-body"><bdi>{format.format(city.count)}</bdi> وظيفة</p></div>
                     <button type="button" onClick={dismiss} aria-label="إغلاق معاينة المدينة" className="grid size-11 shrink-0 place-items-center rounded-lg text-text-muted hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary"><X size={20} aria-hidden /></button>
