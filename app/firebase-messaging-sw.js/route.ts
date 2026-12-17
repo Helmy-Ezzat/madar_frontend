@@ -15,6 +15,22 @@ export function GET() {
   };
 
   const js = `
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  let link = new URL('/', self.location.origin);
+  try {
+    const requested = new URL((event.notification.data && event.notification.data.link) || '/', self.location.origin);
+    if (requested.origin === self.location.origin) link = requested;
+  } catch {}
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+      const existing = cs.find((c) => new URL(c.url).origin === link.origin);
+      if (!existing) return clients.openWindow(link.href);
+      return existing.navigate(link.href).then((client) => client ? client.focus() : clients.openWindow(link.href));
+    })
+  );
+});
+
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
 
@@ -28,29 +44,17 @@ messaging.onBackgroundMessage((payload) => {
   const d = payload.data || {};
   const n = payload.notification || {};
   const link = d.link || (payload.fcmOptions && payload.fcmOptions.link) || '/';
-  self.registration.showNotification(d.title || n.title || 'مدار', {
+  return self.registration.showNotification(d.title || n.title || 'مدار', {
     body: d.body || n.body || '',
     icon: '/icon-192.png',
     dir: 'rtl',
     lang: 'ar',
+    ...(d.kind === 'office_follow' && d.jobId ? { tag: 'office-job-' + d.jobId } : {}),
     data: { link },
   });
 });
 
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const link = (event.notification.data && event.notification.data.link) || '/';
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
-      const existing = cs.find((c) => c.url.includes('madar-jobs.vercel.app'));
-      if (existing) {
-        existing.focus();
-        return existing.navigate(link);
-      }
-      return clients.openWindow(link);
-    })
-  );
-});
+
 `;
 
   return new NextResponse(js, {

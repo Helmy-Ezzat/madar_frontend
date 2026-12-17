@@ -1,3 +1,4 @@
+import OfficeFollowButton from "@/app/offices/_components/OfficeFollowButton";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -72,7 +73,9 @@ export default async function RegisteredOfficePage({ params, searchParams }: Pro
                 city={office.city}
                 lastPublishedAt={jobs[0]?.published_at}
                 chips={office.officeVerified ? <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" /> : undefined}
-            />
+            >
+                <OfficeFollowButton kind="registered" officeKey={office.uid} />
+            </OfficeProfileHeader>
 
             <section aria-labelledby="office-jobs-heading">
                 <h2 id="office-jobs-heading" className="mb-4 text-xl font-bold text-text-main md:text-2xl">وظائف المكتب</h2>

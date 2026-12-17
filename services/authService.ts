@@ -1,3 +1,4 @@
+import { clearPushOnLogout } from "@/lib/push";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -100,5 +101,6 @@ export async function loginWithGoogle(officeProfile?: OfficeProfile) {
 
 export async function logout() {
   const firebaseAuth = getFirebaseAuth();
+  await Promise.race([clearPushOnLogout().catch(() => {}), new Promise<void>(resolve => setTimeout(resolve, 2200))]);
   await signOut(firebaseAuth);
 }

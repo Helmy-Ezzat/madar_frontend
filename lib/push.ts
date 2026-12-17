@@ -1,4 +1,4 @@
-import { getMessaging, getToken, onMessage, isSupported } from "firebase/messaging";
+import { getMessaging, getToken, deleteToken, onMessage, isSupported } from "firebase/messaging";
 import { app, auth } from "@/lib/firebase";
 
 // Public FCM Web Push (VAPID) key - public by design, paired with the server-side sender.
@@ -9,6 +9,13 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 const REGISTERED_FLAG = "madar-push-registered";
+const DEVICE_TOKEN_KEY = "madar-fcm-device";
+
+export function pushDeviceHelp(): string | null {
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone;
+  return isIOS && !standalone ? "على آيفون: افتح مشاركة، اختار إضافة إلى الشاشة الرئيسية، وبعدين افتح مدار من الأيقونة." : null;
+}
 
 /**
  * Asks for notification permission, registers the FCM service worker,
@@ -16,25 +23,26 @@ const REGISTERED_FLAG = "madar-push-registered";
  * Safe to call on every login - the backend upserts the token.
  * Every failure path reports through onStatus so the user can see what went wrong.
  */
-export async function registerForPush(
-  onForeground: (title: string, body: string) => void,
-  onStatus: (message: string) => void
-): Promise<void> {
+export async function enablePushOnDevice(onStatus: (message: string) => void, expectedUid = auth?.currentUser?.uid): Promise<boolean> {
   try {
-    if (!app || typeof window === "undefined") return;
+    if (!app || !expectedUid || typeof window === "undefined") {
+      onStatus("الإشعارات مش متاحة دلوقتي. جرّب تاني بعد شوية.");
+      return false;
+    }
     if (!("serviceWorker" in navigator) || !("Notification" in window)) {
       onStatus("المتصفح ده مش بيدعم إشعارات الويب");
-      return;
+      return false;
     }
+    const permissionRequest = Notification.permission === "granted" ? Promise.resolve("granted") : Notification.requestPermission();
     if (!(await isSupported())) {
       onStatus("المتصفح ده مش بيدعم إشعارات الويب");
-      return;
+      return false;
     }
 
-    const permission = await Notification.requestPermission();
+    const permission = await permissionRequest;
     if (permission !== "granted") {
       onStatus("الإشعارات مرفوضة - فعّلها من إعدادات المتصفح الأول");
-      return;
+      return false;
     }
 
     let registration: ServiceWorkerRegistration;
@@ -49,7 +57,7 @@ export async function registerForPush(
     } catch (error) {
       console.error("SW registration failed:", error);
       onStatus("حصلت مشكلة في تجهيز خدمة الإشعارات - جرب تحديث الصفحة");
-      return;
+      return false;
     }
 
     const messaging = getMessaging(app);
@@ -63,15 +71,17 @@ export async function registerForPush(
     } catch (error) {
       console.error("FCM getToken failed:", error);
       onStatus("مقدرناش نجهز الإشعارات على الجهاز ده - جرب تحديث الصفحة");
-      return;
+      return false;
     }
     if (!token) {
       onStatus("مقدرناش نجهز الإشعارات على الجهاز ده - جرب تحديث الصفحة");
-      return;
+      return false;
     }
 
-    const idToken = await auth?.currentUser?.getIdToken();
-    if (!idToken) return;
+    const current = auth?.currentUser;
+    if (!current || current.uid !== expectedUid) return false;
+    const idToken = await current.getIdToken();
+    if (auth?.currentUser?.uid !== expectedUid) return false;
 
     const res = await fetch(`${API_BASE_URL}/notifications/register-token`, {
       method: "POST",
@@ -84,7 +94,7 @@ export async function registerForPush(
     if (!res.ok) {
       console.error("register-token failed:", res.status);
       onStatus("مقدرناش نسجل الجهاز للإشعارات - جرب تسجيل الدخول من جديد");
-      return;
+      return false;
     }
 
     if (!localStorage.getItem(REGISTERED_FLAG)) {
@@ -92,15 +102,51 @@ export async function registerForPush(
       onStatus("الإشعارات اتفعّلت على الجهاز ده");
     }
 
-    // Foreground messages: show as an in-app toast instead of a system notification
-    onMessage(messaging, (payload) => {
-      const data = (payload.data || {}) as Record<string, string>;
-      const title = payload.notification?.title || data.title || "مدار";
-      const body = payload.notification?.body || data.body || "";
-      onForeground(title, body ? `${title} - ${body}` : title);
-    });
+    localStorage.setItem(DEVICE_TOKEN_KEY, token);
+    return true;
   } catch (error) {
     console.error("Push registration failed:", error);
     onStatus("حصل خطأ أثناء تفعيل الإشعارات");
+    return false;
   }
+}
+
+let stopForeground: (() => void) | undefined;
+export async function registerForPush(
+  onForeground: (title: string, body: string) => void,
+  onStatus: (message: string) => void
+): Promise<void> {
+  if (!app || !await isSupported()) return;
+  stopForeground?.();
+  stopForeground = onMessage(getMessaging(app), async (payload) => {
+      const data = (payload.data || {}) as Record<string, string>;
+      const title = payload.notification?.title || data.title || "مدار";
+      const body = payload.notification?.body || data.body || "";
+      if (data.kind === "office_follow" && data.jobId) {
+        const worker = await navigator.serviceWorker.ready;
+        await worker.showNotification(title, { body, icon: "/icon-192.png", dir: "rtl", lang: "ar", tag: `office-job-${data.jobId}`, data: { link: data.link } }).catch(() => {});
+      } else {
+        onForeground(title, body ? `${title} - ${body}` : title);
+      }
+    });
+  await enablePushOnDevice(onStatus);
+}
+
+/** Remove account-bound push on this browser before the session is signed out. */
+export async function clearPushOnLogout(): Promise<void> {
+  stopForeground?.();
+  stopForeground = undefined;
+  const token = localStorage.getItem(DEVICE_TOKEN_KEY);
+  localStorage.removeItem(DEVICE_TOKEN_KEY);
+  if (!token) return;
+  await Promise.allSettled([
+    (async () => {
+      const idToken = await auth?.currentUser?.getIdToken();
+      if (idToken) await fetch(`${API_BASE_URL}/notifications/unregister-token`, {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ token }), signal: AbortSignal.timeout(2000),
+      });
+    })(),
+    (async () => { if (app && await isSupported()) await deleteToken(getMessaging(app)); })(),
+  ]);
 }
