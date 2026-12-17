@@ -1,6 +1,8 @@
 type Point = { x: number; y: number };
 type Pose = { t: number; x: number; y: number; w: number; h: number; r: number; tail: number; white: number };
-const time = 680;
+const enterTime = 680;
+const exitTime = 380;
+const exitFadeTime = 70;
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -26,12 +28,16 @@ function contour({ x, y, w, h, r, tail }: Pose, pin: Point) {
 export function morphCityPin(path: SVGPathElement, panel: HTMLElement, marker: HTMLButtonElement, pin: Point, seed: number) {
     const markerOpacity = marker.style.opacity;
     const panelOpacity = panel.style.opacity;
+    const panelZ = panel.style.zIndex;
+    let progress = 0;
+    let frame = 0;
+    let closing = false;
+    let fade: Animation | undefined;
     const computedPanel = getComputedStyle(panel);
     const radius = Number.parseFloat(computedPanel.borderTopLeftRadius) || 16;
     const surface = computedPanel.backgroundColor;
     let bounds = panel.getBoundingClientRect();
     const resize = new ResizeObserver(() => { bounds = panel.getBoundingClientRect(); });
-    let current = 0;
     const started = performance.now();
     const side = pin.x < bounds.left + bounds.width / 2 ? -1 : 1;
     resize.observe(panel);
@@ -59,20 +65,57 @@ export function morphCityPin(path: SVGPathElement, panel: HTMLElement, marker: H
         path.style.strokeOpacity = String((1 - p.white) * .7);
     }
     function next(now: number) {
-        const progress = clamp((now - started) / time, 0, 1);
+        progress = clamp((now - started) / enterTime, 0, 1);
         step(progress);
-        if (progress < 1) { current = requestAnimationFrame(next); return; }
+        if (progress < 1) { frame = requestAnimationFrame(next); return; }
         panel.style.opacity = panelOpacity;
         path.style.opacity = '0';
         resize.disconnect();
     }
     step(0);
-    current = requestAnimationFrame(next);
-    return () => {
-        cancelAnimationFrame(current);
-        resize.disconnect();
-        marker.style.opacity = markerOpacity;
-        panel.style.opacity = panelOpacity;
-        path.style.opacity = '';
+    frame = requestAnimationFrame(next);
+
+    return {
+        reverse(done: () => void) {
+            if (closing) return;
+            closing = true;
+            cancelAnimationFrame(frame);
+            const from = progress;
+            if (from === 0 || !marker.isConnected) { done(); return; }
+            bounds = panel.getBoundingClientRect();
+            if (from === 1) {
+                const livePin = marker.getBoundingClientRect();
+                pin = { x: livePin.left + livePin.width / 2, y: livePin.top + livePin.height / 2 };
+            }
+            resize.disconnect();
+            function retract() {
+                panel.style.opacity = '0';
+                fade?.cancel();
+                const start = performance.now();
+                function back(now: number) {
+                    const t = clamp((now - start) / (exitTime * from), 0, 1);
+                    step(from * (1 - t));
+                    if (t < 1) frame = requestAnimationFrame(back);
+                    else frame = requestAnimationFrame(done);
+                }
+                frame = requestAnimationFrame(back);
+            }
+            step(from);
+            path.style.opacity = '1';
+            if (from < 1) { retract(); return; }
+            // Keep the actual panel above its matching silhouette only while the content fades.
+            panel.style.zIndex = '20';
+            fade = panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: exitFadeTime, fill: 'forwards' });
+            fade.onfinish = retract;
+        },
+        cleanup() {
+            cancelAnimationFrame(frame);
+            if (fade) { fade.onfinish = null; fade.cancel(); }
+            resize.disconnect();
+            marker.style.opacity = markerOpacity;
+            panel.style.opacity = panelOpacity;
+            panel.style.zIndex = panelZ;
+            path.style.opacity = '';
+        },
     };
 }
