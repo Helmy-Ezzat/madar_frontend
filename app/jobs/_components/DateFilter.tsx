@@ -2,11 +2,13 @@
 
 import Radio from '@/components/Radio';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useMobileFilterDraft } from './MobileFilterDraft';
 
 export default function DateFilter() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const currentFilter = searchParams.get('date_posted') || 'all';
+    const draft = useMobileFilterDraft();
+    const currentFilter = (draft ? new URLSearchParams(draft.params) : searchParams).get('date_posted') || 'all';
 
     const options = [
         { label: 'الكل', value: 'all' },
@@ -16,6 +18,10 @@ export default function DateFilter() {
     ];
 
     const setDateFilter = (value: string) => {
+        if (draft) {
+            draft.update('date_posted', value === 'all' ? '' : value);
+            return;
+        }
         const params = new URLSearchParams(searchParams.toString());
 
         if (value === 'all') {
@@ -40,6 +46,7 @@ export default function DateFilter() {
                 >
                     <Radio
                         label={option.label}
+                        name={draft ? "mobile-date-posted" : undefined}
                         checked={currentFilter === option.value}
                         onChange={() => setDateFilter(option.value)}
                         className={currentFilter === option.value ? 'border-primary' : ''}
