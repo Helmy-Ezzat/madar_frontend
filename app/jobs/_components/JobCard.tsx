@@ -7,6 +7,7 @@ import { Job } from "@/types";
 import { useSearchParams } from "next/navigation";
 import { Building2, MapPin, Wallet } from "lucide-react";
 import { useJobContext } from "../_context/JobContext";
+import JobCardChannelLabel from "./JobCardChannelLabel";
 import { JobCardTitle } from "./JobCardTitle";
 import SaveJobButton from "@/components/SaveJobButton";
 import ShareJobButton from "@/components/ShareJobButton";
@@ -14,8 +15,7 @@ import JobImageButton from "@/components/JobImageButton";
 import { jobImageData } from "@/lib/job-image-data";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
-import { trustJobDisplayName } from "@/lib/trust-job-display-name";
-import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
+import { trustCardChannelLabel, trustJobDisplayName } from "@/lib/trust-job-display-name";
 
 function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
   const searchParams = useSearchParams();
@@ -28,9 +28,8 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
     return query ? `/jobs/${job._id}?${query}` : `/jobs/${job._id}`;
   }, [job._id, searchParams]);
 
-  const sourceOfficeTitle = trustJobDisplayName(job);
-  const officeTitle = sourceOfficeTitle ?? job.company_name;
-  const officeTitleClass = sourceOfficeTitle ? "min-w-0" : "truncate max-w-[240px] sm:max-w-none";
+  const channelLabel = trustCardChannelLabel(trustJobDisplayName(job));
+  const officeTitleClass = channelLabel ? "min-w-0 wrap-anywhere" : "truncate max-w-[240px] sm:max-w-none";
   const isActive = activeJobId === job._id;
   const officeHref = job.office?.slug
     ? `/offices/${job.office.slug}`
@@ -77,7 +76,7 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
               <Building2 size={compact ? 20 : 24} strokeWidth={1.5} />
             </div>
           )}
-          <div className="flex flex-col">
+          <div className="flex min-w-0 flex-col">
             <div className="flex flex-row items-center gap-1 sm:flex-row">
               {officeHref ? (
                 <BackOriginLink
@@ -86,23 +85,25 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
                   className={`pointer-events-auto hover:text-primary transition-colors ${officeTitleClass}`}
                 >
                   <strong className="text-base font-bold">
-                    {officeTitle}
+                    {job.company_name}
                   </strong>
                 </BackOriginLink>
               ) : (
                 <strong className={`text-base font-bold ${officeTitleClass}`}>
-                  {officeTitle}
+                  {job.company_name}
                 </strong>
               )}
               {job.office_verified && <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
             </div>
+            {channelLabel && <JobCardChannelLabel>{channelLabel}</JobCardChannelLabel>}
             {!compact && job.license_number && (
               <span className="text-[#828A93] text-xs">(ترخيص رقم {job.license_number})</span>
             )}
-            <div className="flex flex-wrap items-center gap-1.5 mt-1">
-              <JobSourceChip postedBy={job.posted_by} />
-              {job.office?.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}
-            </div>
+            {job.posted_by && (
+              <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                <JobSourceChip postedBy={job.posted_by} />
+              </div>
+            )}
           </div>
         </div>
         {!compact && job.job_info.summary && (

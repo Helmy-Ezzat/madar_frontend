@@ -28,7 +28,16 @@ export function trustTelegramDisplayTitle(username?: string | null): string | un
     }
 }
 
-// Share the exact public display titles between job cards and filter choices.
+/** On cards the company is already on its own line; show only the channel below it. */
+export function trustCardChannelLabel(sourceTitle?: string | null): string | undefined {
+    switch (sourceTitle) {
+        case TRUST_DISPLAY_TITLES.transfer: return 'نقل خدمات';
+        case TRUST_DISPLAY_TITLES.medical: return 'توظيف طبي (جوب واي)';
+        default: return undefined;
+    }
+}
+
+// Keep the exact public titles for filters, details, alerts and image exports.
 export const TRUST_SOURCE_PARAM = 'trust_source';
 export const TRUST_SOURCES = { ...TRUST_DISPLAY_TITLES, general: 'القناة العامة' } as const;
 export type TrustSource = keyof typeof TRUST_SOURCES;

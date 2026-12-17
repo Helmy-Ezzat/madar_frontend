@@ -46,7 +46,7 @@ export default function SaveJobButton({ jobId, variant = "icon" }: SaveJobButton
   }
 
   const label = saved ? "محفوظة" : "حفظ الوظيفة";
-  const heartClass = `${saved ? "fill-red-500 text-red-500 scale-110" : "text-slate-400"}${popping ? " heart-pop" : ""}`;
+  const heartClass = `${saved ? `fill-red-500 text-red-500${variant === "labeled" ? " scale-110" : ""}` : "text-slate-400"}${popping ? " heart-pop" : ""}`;
 
   if (variant === "labeled") {
     return (
@@ -78,12 +78,12 @@ export default function SaveJobButton({ jobId, variant = "icon" }: SaveJobButton
       aria-pressed={saved}
       aria-label={label}
       title={label}
-      className="pointer-events-auto inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/90 border border-slate-200 shadow-sm transition-all hover:border-red-200"
+      className="pointer-events-auto inline-flex items-center justify-center size-11 rounded-full bg-white border border-slate-200 shadow-sm transition-all hover:border-red-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       {pending ? (
-        <Loader2 className="w-4.5 h-4.5 animate-spin text-red-500" />
+        <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin text-red-500" />
       ) : (
-        <Heart className={`w-4.5 h-4.5 transition-all ${heartClass}`} />
+        <Heart aria-hidden="true" className={`size-4 shrink-0 transition-all ${heartClass}`} />
       )}
     </button>
   );

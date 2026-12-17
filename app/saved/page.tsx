@@ -12,6 +12,8 @@ import { useSavedJobs } from "@/contexts/SavedJobsContext";
 import { fetchSavedJobs, type SavedJobEntry } from "@/services/savedJobsService";
 import { fromNow } from "@/lib/date-utils";
 import JobCardSkeleton from "@/app/jobs/_components/skeleton/JobCardSkeleton";
+import JobCardChannelLabel from "@/app/jobs/_components/JobCardChannelLabel";
+import { trustCardChannelLabel } from "@/lib/trust-job-display-name";
 import { JobCardTitle } from "@/app/jobs/_components/JobCardTitle";
 import ShareJobButton from "@/components/ShareJobButton";
 import JobImageButton from "@/components/JobImageButton";
@@ -103,6 +105,7 @@ export default function SavedJobsPage() {
       )}
       <div className="flex flex-col gap-3">
         {visible?.map(({ job }) => {
+          const channelLabel = trustCardChannelLabel(job.officeDisplayName);
           const titles = job.job_info.job_titles?.map((title: string | { text: string }) =>
             typeof title === "object" ? title.text : title
           ) ?? [];
@@ -125,13 +128,14 @@ export default function SavedJobsPage() {
                   <div className="w-12 aspect-square shrink-0 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100">
                     <Building2 size={20} strokeWidth={1.5} />
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex min-w-0 flex-col">
                     <div className="flex flex-row items-center gap-1">
                       <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">
-                        {job.officeDisplayName ?? job.company_name}
+                        {channelLabel ? job.company_name : job.officeDisplayName ?? job.company_name}
                       </strong>
                       {job.office_verified && <VerifiedTick className="w-4 h-4" />}
                     </div>
+                    {channelLabel && <JobCardChannelLabel>{channelLabel}</JobCardChannelLabel>}
                     <span className="text-[#828A93] text-xs">
                       (ترخيص رقم {job.license_number})
                     </span>
