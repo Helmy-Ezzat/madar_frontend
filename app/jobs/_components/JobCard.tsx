@@ -11,7 +11,7 @@ import { JobCardTitle } from "./JobCardTitle";
 import SaveJobButton from "@/components/SaveJobButton";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
-import TelegramJobSource from "@/components/TelegramJobSource";
+import { trustJobDisplayName } from "@/lib/trust-job-display-name";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 
 function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
@@ -25,6 +25,9 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
     return query ? `/jobs/${job._id}?${query}` : `/jobs/${job._id}`;
   }, [job._id, searchParams]);
 
+  const sourceOfficeTitle = trustJobDisplayName(job);
+  const officeTitle = sourceOfficeTitle ?? job.company_name;
+  const officeTitleClass = sourceOfficeTitle ? "min-w-0" : "truncate max-w-[240px] sm:max-w-none";
   const isActive = activeJobId === job._id;
   const officeHref = job.office?.slug
     ? `/offices/${job.office.slug}`
@@ -75,15 +78,15 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
                   <BackOriginLink
                     href={officeHref}
                     onClick={(e) => e.stopPropagation()}
-                    className="pointer-events-auto hover:text-primary transition-colors truncate max-w-[240px] sm:max-w-none"
+                    className={`pointer-events-auto hover:text-primary transition-colors ${officeTitleClass}`}
                   >
                     <strong className="text-base font-bold">
-                      {job.company_name}
+                      {officeTitle}
                     </strong>
                   </BackOriginLink>
                 ) : (
-                  <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">
-                    {job.company_name}
+                  <strong className={`text-base font-bold ${officeTitleClass}`}>
+                    {officeTitle}
                   </strong>
                 )}
                 {job.office_verified && <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
@@ -91,7 +94,6 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
               {!compact && job.license_number && (
                 <span className="text-[#828A93] text-xs">(ترخيص رقم {job.license_number})</span>
               )}
-              <TelegramJobSource username={job.channel_username} postedBy={job.posted_by} />
               <div className="flex flex-wrap items-center gap-1.5 mt-1">
                 <JobSourceChip postedBy={job.posted_by} />
                 {job.office?.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}
