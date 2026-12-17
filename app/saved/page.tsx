@@ -14,6 +14,8 @@ import { fromNow } from "@/lib/date-utils";
 import JobCardSkeleton from "@/app/jobs/_components/skeleton/JobCardSkeleton";
 import { JobCardTitle } from "@/app/jobs/_components/JobCardTitle";
 import ShareJobButton from "@/components/ShareJobButton";
+import JobImageButton from "@/components/JobImageButton";
+import { jobImageData } from "@/lib/job-image-data";
 import SaveJobButton from "@/components/SaveJobButton";
 import SavedSearches from "./SavedSearches";
 
@@ -111,10 +113,11 @@ export default function SavedJobsPage() {
             >
               <div className="absolute top-4 end-4 z-10 flex items-center gap-1">
                 <ShareJobButton jobId={job._id} title={titles[0]} />
+                <JobImageButton data={jobImageData(job, titles[0])} />
                 <SaveJobButton jobId={job._id} />
               </div>
               <BackOriginLink href={`/jobs/${job._id}`} className="flex flex-col gap-2.5">
-                <div className="pe-24 min-h-11">
+                <div className="pe-36 min-h-11">
                   {job.approval_status === "closed" && <span className="mb-2 inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">انتهى التقديم</span>}
                   <JobCardTitle titles={titles} />
                 </div>

@@ -10,6 +10,8 @@ import { useJobContext } from "../_context/JobContext";
 import { JobCardTitle } from "./JobCardTitle";
 import SaveJobButton from "@/components/SaveJobButton";
 import ShareJobButton from "@/components/ShareJobButton";
+import JobImageButton from "@/components/JobImageButton";
+import { jobImageData } from "@/lib/job-image-data";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
 import { trustJobDisplayName } from "@/lib/trust-job-display-name";
@@ -56,10 +58,11 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
       />
       <div className="absolute top-3 end-3 z-20 flex items-center gap-1">
         <ShareJobButton jobId={job._id} title={titles[0]} />
+        <JobImageButton data={jobImageData(job, titles[0])} />
         <SaveJobButton jobId={job._id} />
       </div>
       <div className={`flex flex-col gap-2.5 relative z-10 pointer-events-none ${compact ? "flex-1" : ""}`}>
-        <div className="pe-24 min-h-11">
+        <div className="pe-36 min-h-11">
           <JobCardTitle titles={titles} />
         </div>
         <div className="flex items-center gap-1">

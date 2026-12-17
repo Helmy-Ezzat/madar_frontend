@@ -1,5 +1,7 @@
 import { displayDigits } from "@/lib/display-digits";
 import ShareJobButton from "@/components/ShareJobButton";
+import JobImageButton from "@/components/JobImageButton";
+import { jobImageData } from "@/lib/job-image-data";
 import VerifiedTick from "@/components/VerifiedTick";
 import Link from "next/link";
 import BackOriginLink from "@/components/BackOriginLink";
@@ -47,10 +49,11 @@ export default async function LatestJobs() {
                                     aria-label={titles[0] ? `عرض تفاصيل ${titles[0]}` : "عرض تفاصيل الوظيفة"}
                                     className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-primary"
                                 />
-                                <div className="absolute top-3 end-3 z-10">
+                                <div className="absolute top-3 end-3 z-10 flex items-center gap-1">
                                     <ShareJobButton jobId={job._id} title={titles[0]} />
+                                    <JobImageButton data={jobImageData(job, titles[0])} />
                                 </div>
-                                <div className="pe-12 min-h-9">
+                                <div className="pe-24 min-h-9">
                                     <JobCardTitle titles={titles} />
                                 </div>
 

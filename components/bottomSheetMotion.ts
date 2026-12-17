@@ -4,7 +4,8 @@ import type { MotionProps } from "framer-motion";
 export function bottomSheetMotion(reduceMotion: boolean | null): MotionProps {
     return {
         initial: reduceMotion ? false : { transform: "translateY(100%)" },
-        animate: { transform: "translateY(0%)" },
+        // When the media query switches from the desktop fade on mount, reset its opacity.
+        animate: { transform: "translateY(0%)", opacity: 1 },
         exit: {
             transform: reduceMotion ? "translateY(0%)" : "translateY(100%)",
             transition: { type: "tween", duration: reduceMotion ? 0 : 0.18, ease: "easeIn" },
