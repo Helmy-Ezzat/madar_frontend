@@ -9,7 +9,7 @@ import SaveJobButton from "@/components/SaveJobButton";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
-import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import ApplyButton from "./ApplyButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { isOwnOfficeJob } from "@/lib/job-application-owner";
@@ -71,9 +71,9 @@ export default function JobDetailsHeader({ job, onClose, statusCheck = "current"
                     <div className="flex flex-row items-center gap-1 sm:flex-row">
                         <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">
                             {job.office ? (
-                                <Link href={`/offices/${job.office.slug}`} className="hover:text-primary hover:underline">
+                                <BackOriginLink href={`/offices/${job.office.slug}`} className="hover:text-primary hover:underline">
                                     {displayDigits(job.office.name)}
-                                </Link>
+                                </BackOriginLink>
                             ) : (
                                 displayDigits(job.company_name)
                             )}

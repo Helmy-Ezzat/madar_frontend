@@ -2,7 +2,8 @@
 
 import Button from "@/components/Button";
 import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
+import BackLink from "@/components/BackLink";
+import BackOriginLink from "@/components/BackOriginLink";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import FloatingInput from "@/components/FloatingInput";
@@ -91,6 +92,7 @@ export default function RegisterPage() {
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-border p-8 w-full max-w-md">
+      <div className="mb-3"><BackLink href="/" /></div>
       <h1 className="text-2xl font-bold text-text-main text-center mb-6">
         إنشاء <MarkerHighlight>حساب جديد</MarkerHighlight>
       </h1>
@@ -250,9 +252,9 @@ export default function RegisterPage() {
 
       <p className="text-center text-text-body text-sm mt-6">
         لديك حساب بالفعل؟{" "}
-        <Link href="/login" className="text-primary hover:underline font-medium">
+        <BackOriginLink href="/login" className="text-primary hover:underline font-medium">
           تسجيل الدخول
-        </Link>
+        </BackOriginLink>
       </p>
     </div>
   );

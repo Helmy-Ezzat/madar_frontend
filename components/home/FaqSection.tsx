@@ -1,4 +1,4 @@
-import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import MarkerHighlight from "@/components/MarkerHighlight";
 import FaqAccordion from "@/components/FaqAccordion";
 import faqs from "@/lib/faq";
@@ -23,13 +23,13 @@ export default function FaqSection() {
                 </div>
 
                 <div className="text-center">
-                    <Link
+                    <BackOriginLink
                         href="/faq"
                         className="inline-flex items-center gap-2 bg-primary text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-primary/90 transition-all hover:shadow-xl"
                     >
                         كل الأسئلة الشائعة
                         <span aria-hidden="true">←</span>
-                    </Link>
+                    </BackOriginLink>
                 </div>
             </div>
         </section>

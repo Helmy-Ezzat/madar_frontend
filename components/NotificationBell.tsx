@@ -2,7 +2,7 @@
 
 import { BUTTON_VARIANTS } from "@/components/Button";
 import { useState } from "react";
-import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { Bell, ChevronRight } from "lucide-react";
 import { fromNow } from "@/lib/date-utils";
 import type { UserNotificationItem } from "@/services/officeDashboardService";
@@ -87,13 +87,13 @@ export default function NotificationBell({
                                     <p className="text-sm text-text-body">تقدر تفتح لوحة الإدارة دلوقتي.</p>
                                 )}
                                 {active.type !== "admin_removed" && (
-                                    <Link
+                                    <BackOriginLink
                                         href={applicantLink ?? (active.type === "job_approved" ? `/jobs/${active.jobId}` : active.type === "admin_granted" ? "/admin" : "/dashboard")}
                                         onClick={close}
                                         className={`${BUTTON_VARIANTS.primary} text-sm font-bold text-center rounded-lg py-2 transition`}
                                     >
                                         {applicantLink ? "افتح قائمة المتقدمين" : active.type === "job_approved" ? "افتح الوظيفة" : active.type === "admin_granted" ? "افتح لوحة الإدارة" : "افتح لوحة التحكم"}
-                                    </Link>
+                                    </BackOriginLink>
                                 )}
                             </div>
                         ) : (

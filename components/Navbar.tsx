@@ -14,6 +14,7 @@ import {
 import { LayoutDashboard, ShieldCheck, ChevronDown } from "lucide-react";
 import { adminSectionEntries, adminSectionHref, getAdminSection, type AdminSection } from "@/app/admin/_components/admin-sections";
 import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { useAuth } from "@/contexts/AuthContext";
@@ -324,18 +325,18 @@ export default function Navbar() {
                     {/* Guest actions on desktop: login/signup instead of the sidebar */}
                     {!loading && !user && (
                         <div className="hidden md:flex items-center gap-4">
-                            <Link
+                            <BackOriginLink
                                 href="/login"
                                 className="text-sm transition-colors hover:underline"
                             >
                                 دخول
-                            </Link>
-                            <Link
+                            </BackOriginLink>
+                            <BackOriginLink
                                 href="/register"
                                 className="bg-white text-primary text-sm font-semibold py-1.5 px-4 rounded-lg hover:bg-white/90 transition"
                             >
                                 تسجيل
-                            </Link>
+                            </BackOriginLink>
                         </div>
                     )}
                 </nav>
@@ -421,20 +422,20 @@ export default function Navbar() {
                                 سجل دخولك لحفظ الوظائف وتفعيل التنبيهات
                             </p>
                             <div className="flex items-center gap-2 mt-4">
-                                <Link
+                                <BackOriginLink
                                     href="/register"
                                     onClick={() => setIsOpen(false)}
                                     className="flex-1 text-center bg-white text-primary font-semibold py-2 px-4 rounded-lg transition shadow-sm text-sm"
                                 >
                                     تسجيل
-                                </Link>
-                                <Link
+                                </BackOriginLink>
+                                <BackOriginLink
                                     href="/login"
                                     onClick={() => setIsOpen(false)}
                                     className="flex-1 text-center border border-white/50 text-white font-medium py-2 px-4 rounded-lg transition hover:bg-white/10 text-sm"
                                 >
                                     دخول
-                                </Link>
+                                </BackOriginLink>
                             </div>
                         </div>
                     )}

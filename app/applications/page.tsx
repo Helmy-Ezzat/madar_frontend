@@ -3,6 +3,7 @@
 import { displayDigits } from "@/lib/display-digits";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { BriefcaseBusiness, Building2, FileText, LogIn, MapPin } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getMyApplications, type MyApplication } from "@/services/applicationsService";
@@ -50,10 +51,10 @@ export default function MyApplicationsPage() {
         <FileText className="w-10 h-10 text-slate-300" />
         <h1 className="text-2xl font-bold">طلباتي</h1>
         <p className="text-slate-500">سجّل دخولك الأول عشان تشوف الوظايف اللي قدّمت عليها.</p>
-        <Link href="/login" className="inline-flex items-center gap-1.5 bg-primary text-white font-bold px-6 py-2.5 rounded-xl hover:bg-primary-deep transition">
+        <BackOriginLink href="/login" className="inline-flex items-center gap-1.5 bg-primary text-white font-bold px-6 py-2.5 rounded-xl hover:bg-primary-deep transition">
           <LogIn aria-hidden="true" className="size-4 shrink-0" />
           تسجيل الدخول
-        </Link>
+        </BackOriginLink>
       </main>
     );
   }
@@ -103,7 +104,7 @@ export default function MyApplicationsPage() {
             </div>
           );
           return hasDetails ? (
-            <Link key={a.id} href={`/jobs/${a.jobId}`}>{card}</Link>
+            <BackOriginLink key={a.id} href={`/jobs/${a.jobId}`}>{card}</BackOriginLink>
           ) : (
             <div key={a.id}>{card}</div>
           );

@@ -4,6 +4,7 @@ import { displayDigits } from "@/lib/display-digits";
 import VerifiedTick from "@/components/VerifiedTick";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { useRouter } from "next/navigation";
 import { BriefcaseBusiness, Building2, Heart, LogIn, MapPin, Wallet } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -106,7 +107,7 @@ export default function SavedJobsPage() {
             <div className="absolute top-4 end-4 z-10">
               <SaveJobButton jobId={job._id} />
             </div>
-            <Link href={`/jobs/${job._id}`} className="flex flex-col gap-2.5">
+            <BackOriginLink href={`/jobs/${job._id}`} className="flex flex-col gap-2.5">
               <div className="pe-12">
                 {job.approval_status === "closed" && <span className="mb-2 inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">انتهى التقديم</span>}
                 <JobCardTitle
@@ -149,7 +150,7 @@ export default function SavedJobsPage() {
               >
                 {fromNow(job.published_at)}
               </time>
-            </Link>
+            </BackOriginLink>
           </article>
         ))}
       </div>

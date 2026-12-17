@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { Building2, Plus } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -19,13 +20,13 @@ export default function HeroOfficeCta() {
     if (!user) {
         return (
             <div className={SLOT}>
-                <Link
+                <BackOriginLink
                     href="/register?type=office"
                     className={CTA}
                 >
                     <Building2 aria-hidden="true" className="size-4 shrink-0" />
                     <span>للمكاتب: انشر وظايفك مجاناً لفترة محدودة</span>
-                </Link>
+                </BackOriginLink>
             </div>
         );
     }

@@ -1,6 +1,7 @@
 import { displayDigits } from "@/lib/display-digits";
 import VerifiedTick from "@/components/VerifiedTick";
 import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { getJobs } from "@/services/jobService";
 import { fromNow } from "@/lib/date-utils";
 import { Building2, MapPin, Wallet } from "lucide-react";
@@ -32,7 +33,7 @@ export default async function LatestJobs() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
                     {jobs.map((job) => (
-                        <Link
+                        <BackOriginLink
                             key={job._id}
                             href={`/jobs/${job._id}`}
                             className="bg-surface border border-border rounded-2xl p-5 flex flex-col gap-3 shadow-sm hover:shadow-md hover:border-primary transition-all duration-200"
@@ -65,7 +66,7 @@ export default async function LatestJobs() {
                             <time dateTime={job.published_at} className="text-xs text-[#18752C] font-bold mt-auto">
                                 {fromNow(job.published_at)}
                             </time>
-                        </Link>
+                        </BackOriginLink>
                     ))}
                 </div>
 

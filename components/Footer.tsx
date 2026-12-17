@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BackOriginLink from "@/components/BackOriginLink";
 import { Bell, Mail } from "lucide-react";
 import Logo from "@/components/Logo";
 
@@ -29,13 +30,13 @@ export default function Footer() {
                         <p className="text-white/70 text-sm leading-relaxed">
                             وظايف مكاتب إلحاق العمالة المصرية بالخارج، كلها في مكان واحد.
                         </p>
-                        <Link
+                        <BackOriginLink
                             href="/login"
                             className="mt-1 inline-flex items-center gap-2 w-fit py-2 px-4 rounded-xl border border-white/30 text-white text-sm font-semibold hover:bg-white hover:text-primary-deep transition-all"
                         >
                             <Bell className="w-4 h-4" />
                             فعّل التنبيهات
-                        </Link>
+                        </BackOriginLink>
                     </div>
 
                     {/* Quick Links */}
