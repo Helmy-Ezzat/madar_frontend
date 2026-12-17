@@ -8,6 +8,7 @@ import { Building2, MapPin, Wallet } from "lucide-react";
 import type { Job } from "@/types";
 import { JobCardTitle } from "@/app/jobs/_components/JobCardTitle";
 import MarkerHighlight from "../MarkerHighlight";
+import TelegramJobSource from "@/components/TelegramJobSource";
 
 function jobTitles(job: Job): string[] {
     return (job.job_info?.job_titles ?? []).map((title: string | { text: string }) =>
@@ -47,6 +48,8 @@ export default async function LatestJobs() {
                                 </span>
                                 {job.office_verified && <VerifiedTick className="w-4 h-4" />}
                             </div>
+
+                            <TelegramJobSource username={job.channel_username} postedBy={job.posted_by} />
 
                             <div className="flex flex-col gap-1.5 text-sm text-text-muted">
                                 {job.job_info?.location && (

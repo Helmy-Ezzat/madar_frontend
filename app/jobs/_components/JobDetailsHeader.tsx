@@ -8,6 +8,7 @@ import JobDetailsCloseButton from "./JobDetailsCloseButton";
 import SaveJobButton from "@/components/SaveJobButton";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
+import TelegramJobSource from "@/components/TelegramJobSource";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 import BackOriginLink from "@/components/BackOriginLink";
 import ApplyButton from "./ApplyButton";
@@ -83,6 +84,7 @@ export default function JobDetailsHeader({ job, onClose, statusCheck = "current"
                     {job.license_number && (
                         <span className="text-[#828A93] text-xs">(ترخيص رقم {displayDigits(job.license_number)})</span>
                     )}
+                    <TelegramJobSource username={job.channel_username} postedBy={job.posted_by} />
                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
                         <JobSourceChip postedBy={job.posted_by} />
                         {job.office?.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}

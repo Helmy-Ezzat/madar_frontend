@@ -11,6 +11,7 @@ import { JobCardTitle } from "./JobCardTitle";
 import SaveJobButton from "@/components/SaveJobButton";
 import VerifiedTick from "@/components/VerifiedTick";
 import JobSourceChip from "@/components/JobSourceChip";
+import TelegramJobSource from "@/components/TelegramJobSource";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 
 function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
@@ -90,6 +91,7 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
               {!compact && job.license_number && (
                 <span className="text-[#828A93] text-xs">(ترخيص رقم {job.license_number})</span>
               )}
+              <TelegramJobSource username={job.channel_username} postedBy={job.posted_by} />
               <div className="flex flex-wrap items-center gap-1.5 mt-1">
                 <JobSourceChip postedBy={job.posted_by} />
                 {job.office?.claimStatus === "unclaimed" && <UnclaimedOfficeChip />}
