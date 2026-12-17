@@ -20,13 +20,24 @@ const spread: Record<string, [number, number]> = {
     arar: [236, 52], sakaka: [178, 92],
 };
 
-export default function SaudiJobsMap({ cities, selected, onSelect, previewId }: { cities: SaudiCityCount[]; selected?: string; previewId: string; onSelect: (city: SaudiCityCount, button: HTMLButtonElement) => void }) {
+type Props = {
+    cities: SaudiCityCount[];
+    selected?: string;
+    previewId: string;
+    onSelect: (city: SaudiCityCount, button: HTMLButtonElement) => void;
+    onCityEnter: (city: SaudiCityCount, button: HTMLButtonElement, pointer: string) => void;
+    onCityLeave: () => void;
+    onRegionChange: () => void;
+};
+
+export default function SaudiJobsMap({ cities, selected, onSelect, previewId, onCityEnter, onCityLeave, onRegionChange }: Props) {
     const [region, setRegion] = useState<CityRegion | null>(null);
     const view = region ? areas[region].view : overview;
     const [left, top, width, height] = view;
     const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
     const position = (x: number, y: number) => ({ left: `${(x - left) / width * 100}%`, top: `${(y - top) / height * 100}%` });
     const setZoom = (next: CityRegion | null) => {
+        onRegionChange();
         setRegion(next);
     };
     const markers = region
@@ -69,7 +80,7 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId }: 
                     const [x, y] = region && spread[city.id] ? spread[city.id] : [city.x, city.y];
                     const band = cityDensityBand(city.count);
                     const dot = Math.min(56, Math.max(19, 15 + Math.sqrt(city.count) * 1.2));
-                    return <button key={city.id} type="button" data-city-marker onClick={event => onSelect(city, event.currentTarget)} aria-haspopup="dialog" aria-expanded={selected === city.id} aria-controls={selected === city.id ? previewId : undefined} aria-label={`${city.name}: ${format.format(city.count)} وظيفة`} style={position(x,y)} className="group absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-3 focus-visible:outline-2 focus-visible:outline-white z-10 hover:z-20 aria-expanded:z-20 aria-expanded:outline-2 aria-expanded:outline-cyan-200">
+                    return <button key={city.id} type="button" data-city-marker onPointerEnter={event => onCityEnter(city, event.currentTarget, event.pointerType)} onPointerLeave={onCityLeave} onClick={event => onSelect(city, event.currentTarget)} aria-haspopup="dialog" aria-expanded={selected === city.id} aria-controls={selected === city.id ? previewId : undefined} aria-label={`${city.name}: ${format.format(city.count)} وظيفة`} style={position(x,y)} className="group absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-3 focus-visible:outline-2 focus-visible:outline-white z-10 hover:z-20 aria-expanded:z-20 aria-expanded:outline-2 aria-expanded:outline-cyan-200">
                         <span data-city-marker-disc className="absolute rounded-full border transition-transform motion-safe:group-hover:scale-110 bg-[#104576]" style={{ width: dot, height: dot, borderColor: band.color, boxShadow: `0 0 14px ${band.color}9c` }} />
                         <span className="relative font-bold tabular-nums text-[10px] sm:text-xs" dir="ltr">{format.format(city.count)}</span>
                         <span className="absolute top-full mt-0.5 whitespace-nowrap rounded bg-[#081732]/90 px-1.5 py-0.5 text-[10px] font-semibold sm:text-xs">{city.name}</span>

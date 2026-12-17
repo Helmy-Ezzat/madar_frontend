@@ -58,7 +58,7 @@ export default function CityJobsDialog({ preview, id, onDismiss }: { preview: Ci
         const pin = originSignal.current;
         if (!surface || !pin || reduceMotion()) return;
         const shape = contourRef.current;
-        if (marker && shape && window.matchMedia('(max-width: 1023px)').matches) {
+        if (marker && shape) {
             const controller = morphCityPin(shape, surface, marker.element, origin, marker.diameter);
             morph.current = controller;
             return () => { morph.current = null; controller.cleanup(); };
@@ -91,7 +91,7 @@ export default function CityJobsDialog({ preview, id, onDismiss }: { preview: Ci
         if (closing.current) return;
         closing.current = true;
         const done = () => { dialog.current?.close(); onDismiss(); };
-        if (morph.current && !reduceMotion() && window.matchMedia('(max-width: 1023px)').matches) morph.current.reverse(done);
+        if (morph.current && !reduceMotion()) morph.current.reverse(done);
         else done();
     };
     return <dialog ref={dialog} id={id} aria-labelledby={`${id}-heading`} dir="rtl"
