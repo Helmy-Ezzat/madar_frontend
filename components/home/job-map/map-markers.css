@@ -2,3 +2,20 @@
     from { opacity: 0; }
     to { opacity: 1; }
 }
+
+.madar-city-pulse {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .madar-city-pulse {
+        border: 1.5px solid #95deff;
+        animation: madar-city-pulse 1.25s ease-out 2;
+    }
+}
+
+@keyframes madar-city-pulse {
+    0% { opacity: 0; transform: scale(.92); }
+    15% { opacity: .8; }
+    76%, 100% { opacity: 0; transform: scale(1.56); }
+}

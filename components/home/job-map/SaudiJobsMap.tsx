@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { MapPin, Minus, Plus, RotateCcw } from 'lucide-react';
 import { neighborOutlines, saudiOutline, type CityRegion } from './saudi-map-data';
 import type { SaudiCityCount } from './saudi-map-counts';
@@ -36,6 +36,18 @@ type Props = {
 export default function SaudiJobsMap({ cities, selected, onSelect, previewId, onCityEnter, onCityLeave, onRegionChange, peekCard }: Props) {
     const [region, setRegion] = useState<CityRegion | null>(null);
     const plotRef = useRef<HTMLDivElement>(null);
+    const [showCityPulse, setShowCityPulse] = useState(false);
+    useEffect(() => {
+        const plot = plotRef.current;
+        if (!plot) return;
+        const observer = new IntersectionObserver(entries => {
+            if (!entries.some(entry => entry.intersectionRatio >= .35)) return;
+            setShowCityPulse(true);
+            observer.disconnect();
+        }, { threshold: .35 });
+        observer.observe(plot);
+        return () => observer.disconnect();
+    }, []);
     const camera = useMapCamera(overview, onRegionChange, plotRef);
     const { view, zoomed, maxed, dragging, expanded } = camera;
     const [left, top, width, height] = view;
@@ -88,11 +100,12 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
                         <span dir="ltr">{count}</span><span className="absolute top-full mt-0.5 whitespace-nowrap rounded bg-[#081732]/90 px-1.5 py-0.5 text-[10px] sm:text-xs">{group.label}</span>
                     </button>;
                 })}
-                {markers.map(city => {
+                {markers.map((city, index) => {
                     const [x, y] = (region || expanded) && spread[city.id] ? spread[city.id] : [city.x, city.y];
                     const band = cityDensityBand(city.count);
                     const dot = Math.min(56, Math.max(19, 15 + Math.sqrt(city.count) * 1.2));
                     return <button key={city.id} type="button" data-city-marker onPointerEnter={event => { if (!dragging) onCityEnter(city, event.currentTarget, event.pointerType); }} onPointerLeave={onCityLeave} onClick={event => onSelect(city, event.currentTarget)} aria-haspopup="dialog" aria-expanded={selected === city.id} aria-controls={selected === city.id ? previewId : undefined} aria-label={`${city.name}: ${format.format(city.count)} وظيفة`} disabled={offscreen(x, y)} style={{ ...position(x, y), visibility: offscreen(x, y) ? 'hidden' : undefined }} className={`group absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-3 focus-visible:outline-2 focus-visible:outline-white z-10 hover:z-20 aria-expanded:z-20 aria-expanded:outline-2 aria-expanded:outline-cyan-200 ${!region && expanded && city.region && clusters.includes(city.region) ? 'motion-safe:animate-[madar-map-marker-in_140ms_ease-out]' : ''}`}>
+                        {showCityPulse && <span aria-hidden="true" data-city-pulse className="madar-city-pulse pointer-events-none absolute rounded-full" style={{ width: dot, height: dot, animationDelay: `${140 + (index % 5) * 110}ms` }} />}
                         <span data-city-marker-disc className="absolute rounded-full border transition-transform motion-safe:group-hover:scale-110 bg-[#104576]" style={{ width: dot, height: dot, borderColor: band.color, boxShadow: `0 0 14px ${band.color}9c` }} />
                         <span className="relative font-bold tabular-nums text-[10px] sm:text-xs" dir="ltr">{format.format(city.count)}</span>
                         <span className="absolute top-full mt-0.5 whitespace-nowrap rounded bg-[#081732]/90 px-1.5 py-0.5 text-[10px] font-semibold sm:text-xs">{city.name}</span>
