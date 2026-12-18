@@ -39,11 +39,10 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
     const [showCityPulse, setShowCityPulse] = useState(false);
     useEffect(() => {
         const plot = plotRef.current;
-        if (!plot) return;
+        if (!plot || typeof IntersectionObserver === 'undefined') return;
         const observer = new IntersectionObserver(entries => {
-            if (!entries.some(entry => entry.intersectionRatio >= .35)) return;
-            setShowCityPulse(true);
-            observer.disconnect();
+            const entry = entries[entries.length - 1];
+            setShowCityPulse(entry.isIntersecting && entry.intersectionRatio >= .35);
         }, { threshold: .35 });
         observer.observe(plot);
         return () => observer.disconnect();
