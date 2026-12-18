@@ -1,11 +1,12 @@
 'use client';
 
-import { useId, useState, type ReactNode } from 'react';
-import { Hand, MapPin, Minus, Plus, RotateCcw } from 'lucide-react';
+import { useId, useRef, useState, type ReactNode } from 'react';
+import { MapPin, Minus, Plus, RotateCcw } from 'lucide-react';
 import { neighborOutlines, saudiOutline, type CityRegion } from './saudi-map-data';
 import type { SaudiCityCount } from './saudi-map-counts';
 import { cityDensityBand, densityBands } from './map-density';
 import { useMapCamera } from './useMapCamera';
+import './map-markers.css';
 
 const format = new Intl.NumberFormat('en-US');
 const overview = [0, 0, 680, 500] as const;
@@ -34,8 +35,9 @@ type Props = {
 
 export default function SaudiJobsMap({ cities, selected, onSelect, previewId, onCityEnter, onCityLeave, onRegionChange, peekCard }: Props) {
     const [region, setRegion] = useState<CityRegion | null>(null);
-    const camera = useMapCamera(overview, onRegionChange);
-    const { view, zoomed, maxed, dragging, touchMode } = camera;
+    const plotRef = useRef<HTMLDivElement>(null);
+    const camera = useMapCamera(overview, onRegionChange, plotRef);
+    const { view, zoomed, maxed, dragging, expanded } = camera;
     const [left, top, width, height] = view;
     const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
     const position = (x: number, y: number) => ({ left: `${(x - left) / width * 100}%`, top: `${(y - top) / height * 100}%` });
@@ -46,24 +48,21 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
     };
     const markers = region
         ? cities.filter(city => city.region === region)
-        : cities.filter(city => !city.region || cities.filter(other => other.region === city.region).length === 1);
+        : cities.filter(city => expanded || !city.region || cities.filter(other => other.region === city.region).length === 1);
     const clusters = (Object.keys(areas) as CityRegion[]).filter(area => cities.filter(city => city.region === area).length > 1);
     return (
         <div className="rounded-2xl border border-slate-800 bg-[#081732] text-white shadow-lg" aria-label="خريطة وظائف السعودية" data-map-shell>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-300/15 px-4 py-3 sm:px-5">
-                <div className="flex items-center justify-between gap-2 [@media(any-pointer:coarse)]:basis-full">
-                    <span className="inline-flex items-center gap-2 text-sm font-semibold"><MapPin size={16} className="text-cyan-300" aria-hidden />{region ? `مدن ${areas[region].label}` : 'المملكة العربية السعودية'}</span>
-                    <button type="button" aria-pressed={touchMode} onClick={camera.toggleTouch} className="hidden min-h-11 w-28 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-white/20 px-2.5 text-xs font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-200 aria-pressed:bg-[#214d98] [@media(any-pointer:coarse)]:inline-flex"><Hand size={14} aria-hidden />{touchMode ? 'تم' : 'تحريك الخريطة'}</button>
-                </div>
+                <span className="inline-flex items-center gap-2 text-sm font-semibold"><MapPin size={16} className="text-cyan-300" aria-hidden />{region ? `مدن ${areas[region].label}` : 'المملكة العربية السعودية'}</span>
                 <div className="flex flex-wrap items-center gap-1.5">
                     <div className="inline-flex overflow-hidden rounded-lg border border-white/20" role="group" aria-label="التحكم في زوم الخريطة" dir="ltr">
                         <button type="button" aria-label="تصغير الخريطة" aria-disabled={!zoomed} onClick={() => { if (zoomed) camera.zoomOut(); }} className="grid size-11 place-items-center border-r border-white/20 text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-200 aria-disabled:text-blue-200/60"><Minus size={17} aria-hidden /></button>
                         <button type="button" aria-label="تكبير الخريطة" aria-disabled={maxed} onClick={() => { if (!maxed) camera.zoomIn(); }} className="grid size-11 place-items-center text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-200 aria-disabled:text-blue-200/60"><Plus size={17} aria-hidden /></button>
                     </div>
-                    <button data-map-reset type="button" aria-disabled={!region && !zoomed && !touchMode} onClick={() => { if (region || zoomed || touchMode) setZoom(null); }} className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 px-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-200 ${region || zoomed || touchMode ? 'text-white hover:bg-white/10' : 'text-blue-200'}`}><RotateCcw size={14} aria-hidden /> الخريطة الكاملة</button>
+                    <button data-map-reset type="button" aria-disabled={!region && !zoomed} onClick={() => { if (region || zoomed) setZoom(null); }} className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 px-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-200 ${region || zoomed ? 'text-white hover:bg-white/10' : 'text-blue-200'}`}><RotateCcw size={14} aria-hidden /> الخريطة الكاملة</button>
                 </div>
             </div>
-            <div data-map-plot role="group" aria-label="منطقة الخريطة. استخدم زائد وناقص للتكبير والتصغير والأسهم للتحريك بعد التكبير" tabIndex={0} {...camera.plotEvents} className={`relative isolate aspect-[1.36] select-none overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-200 ${dragging ? 'cursor-grabbing' : zoomed ? 'cursor-grab' : ''}`} style={{ touchAction: touchMode ? 'none' : 'auto', backgroundImage: 'radial-gradient(ellipse at 52% 50%, #183d75 0%, #10254b 43%, #081732 80%)' }}>
+            <div ref={plotRef} data-map-plot role="group" aria-label="منطقة الخريطة. استخدم زائد وناقص للتكبير والتصغير والأسهم للتحريك بعد التكبير" tabIndex={0} {...camera.plotEvents} className={`relative isolate aspect-[1.36] select-none overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-200 ${dragging ? 'cursor-grabbing' : zoomed ? 'cursor-grab' : ''}`} style={{ touchAction: 'pan-y', backgroundImage: 'radial-gradient(ellipse at 52% 50%, #183d75 0%, #10254b 43%, #081732 80%)' }}>
                 <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" viewBox={view.join(' ')} preserveAspectRatio="none">
                     <defs>
                         <pattern id={`${id}-grid`} width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#74adf3" strokeOpacity=".13" strokeWidth=".7" /></pattern>
@@ -80,9 +79,9 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
                             return <circle key={city.id} cx={city.x} cy={city.y} r={region ? band.radius * .56 : band.radius} fill={`url(#${id}-heat-${band.minimum})`} data-density-band={band.minimum} />;
                         })}
                     </g>
-                    {region && markers.map(city => spread[city.id] && <path key={city.id} d={`M${city.x},${city.y}L${spread[city.id].join(',')}`} fill="none" stroke="#b7e8ff" strokeDasharray="2 2" strokeWidth=".7" />)}
+                    {(region || expanded) && markers.map(city => spread[city.id] && <path key={city.id} d={`M${city.x},${city.y}L${spread[city.id].join(',')}`} fill="none" stroke="#b7e8ff" strokeDasharray="2 2" strokeWidth=".7" />)}
                 </svg>
-                {!region && clusters.map(area => {
+                {!region && !expanded && clusters.map(area => {
                     const group = areas[area];
                     const count = cities.filter(city => city.region === area).length;
                     return <button key={area} type="button" aria-label={`تكبير ${group.label}: ${count} مدن`} onClick={(event) => { event.currentTarget.closest("[data-map-shell]")?.querySelector<HTMLElement>("[data-map-reset]")?.focus({ preventScroll: true }); setZoom(area); }} disabled={offscreen(group.x, group.y)} style={{ ...position(group.x, group.y), visibility: offscreen(group.x, group.y) ? 'hidden' : undefined }} className="group absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-xs font-bold outline-offset-4 transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-white sm:size-12 border-blue-200 bg-[#214d98] shadow-[0_0_18px_#4c98ff99]">
@@ -90,10 +89,10 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
                     </button>;
                 })}
                 {markers.map(city => {
-                    const [x, y] = region && spread[city.id] ? spread[city.id] : [city.x, city.y];
+                    const [x, y] = (region || expanded) && spread[city.id] ? spread[city.id] : [city.x, city.y];
                     const band = cityDensityBand(city.count);
                     const dot = Math.min(56, Math.max(19, 15 + Math.sqrt(city.count) * 1.2));
-                    return <button key={city.id} type="button" data-city-marker onPointerEnter={event => { if (!dragging) onCityEnter(city, event.currentTarget, event.pointerType); }} onPointerLeave={onCityLeave} onClick={event => onSelect(city, event.currentTarget)} aria-haspopup="dialog" aria-expanded={selected === city.id} aria-controls={selected === city.id ? previewId : undefined} aria-label={`${city.name}: ${format.format(city.count)} وظيفة`} disabled={offscreen(x, y)} style={{ ...position(x, y), visibility: offscreen(x, y) ? 'hidden' : undefined }} className="group absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-3 focus-visible:outline-2 focus-visible:outline-white z-10 hover:z-20 aria-expanded:z-20 aria-expanded:outline-2 aria-expanded:outline-cyan-200">
+                    return <button key={city.id} type="button" data-city-marker onPointerEnter={event => { if (!dragging) onCityEnter(city, event.currentTarget, event.pointerType); }} onPointerLeave={onCityLeave} onClick={event => onSelect(city, event.currentTarget)} aria-haspopup="dialog" aria-expanded={selected === city.id} aria-controls={selected === city.id ? previewId : undefined} aria-label={`${city.name}: ${format.format(city.count)} وظيفة`} disabled={offscreen(x, y)} style={{ ...position(x, y), visibility: offscreen(x, y) ? 'hidden' : undefined }} className={`group absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-3 focus-visible:outline-2 focus-visible:outline-white z-10 hover:z-20 aria-expanded:z-20 aria-expanded:outline-2 aria-expanded:outline-cyan-200 ${!region && expanded && city.region && clusters.includes(city.region) ? 'motion-safe:animate-[madar-map-marker-in_140ms_ease-out]' : ''}`}>
                         <span data-city-marker-disc className="absolute rounded-full border transition-transform motion-safe:group-hover:scale-110 bg-[#104576]" style={{ width: dot, height: dot, borderColor: band.color, boxShadow: `0 0 14px ${band.color}9c` }} />
                         <span className="relative font-bold tabular-nums text-[10px] sm:text-xs" dir="ltr">{format.format(city.count)}</span>
                         <span className="absolute top-full mt-0.5 whitespace-nowrap rounded bg-[#081732]/90 px-1.5 py-0.5 text-[10px] font-semibold sm:text-xs">{city.name}</span>
@@ -102,6 +101,7 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
                 {!dragging && peekCard}
                 {!region && <span aria-hidden="true" className="pointer-events-none absolute bottom-3 start-3 text-[10px] tracking-[.18em] text-blue-200/60" dir="ltr">MADAR / KSA</span>}
             </div>
+            <p className="hidden border-t border-blue-300/15 px-4 py-1.5 text-[11px] leading-relaxed text-blue-200 [@media(any-pointer:coarse)]:block">حرّك الخريطة وكبّر بإصبعين</p>
             <details className="border-t border-blue-300/15 px-4 text-xs text-blue-200 sm:px-5">
                 <summary className="flex min-h-8 w-fit cursor-pointer list-none items-center rounded-sm underline decoration-blue-300/60 underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-200 [&::-webkit-details-marker]:hidden">بيانات الخريطة</summary>
                 <ul className="space-y-1 pb-3 leading-relaxed">
