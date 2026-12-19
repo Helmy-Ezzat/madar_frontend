@@ -63,7 +63,6 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      // { url: '/Orbit.png' },
       { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
     apple: [
@@ -106,21 +105,6 @@ export default function RootLayout({
                 "url": "https://madar-jobs.vercel.app",
                 "logo": "https://madar-jobs.vercel.app/icon-192.png",
                 "description": "المنصة الأولى لتجميع وظائف مكاتب إلحاق العمالة المصرية بالخارج.",
-              },
-              {
-                "@context": "https://schema.org",
-                "@type": "WebSite",
-                "name": "مدار",
-                "url": "https://madar-jobs.vercel.app",
-                "inLanguage": "ar",
-                "potentialAction": {
-                  "@type": "SearchAction",
-                  "target": {
-                    "@type": "EntryPoint",
-                    "urlTemplate": "https://madar-jobs.vercel.app/jobs?q={search_term_string}",
-                  },
-                  "query-input": "required name=search_term_string",
-                },
               },
             ]).replace(/</g, "\\u003c"),
           }}

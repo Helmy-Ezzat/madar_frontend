@@ -27,6 +27,7 @@ export default async function JobsListSlot({ searchParams }: Props) {
         specialization={specialization}
         date_posted={date_posted}
         trust_source={trust_source}
+        excludeFromSnippet
       />
     </Suspense>
   );

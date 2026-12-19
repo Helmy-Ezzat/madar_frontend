@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getJobs } from "@/services/jobService";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import Pagination from "./Pagination";
 import { listingJobArgs } from "@/lib/listing-job-query";
 import JobsHeader from "./JobsHeader";
 
-export default async function JobsList({ page, q, location, company, specialization, date_posted, trust_source }: {
+export default async function JobsList({ page, q, location, company, specialization, date_posted, trust_source, excludeFromSnippet = false }: {
   page: number;
   q?: string;
   location?: string;
@@ -14,12 +15,19 @@ export default async function JobsList({ page, q, location, company, specializat
   specialization?: string;
   date_posted?: string;
   trust_source?: string | string[];
+  excludeFromSnippet?: boolean;
 }) {
   const args = listingJobArgs({ q, location, company, specialization, date_posted, trust_source });
   const { trustSource } = args;
   const { jobs, metadata } = await getJobs({ ...args, page });
+  // Put the attribute on the same streamed chunk as the list content so it
+  // applies both before and after Google renders the selected job route.
+  const snippetBoundary = (content: ReactNode) => excludeFromSnippet
+    ? <div className="contents" data-nosnippet="">{content}</div>
+    : content;
+
   if (jobs.length === 0) {
-    return (
+    return snippetBoundary(
       <div className="flex flex-col items-center justify-center h-96 lg:h-186 text-center">
         <Image
           src="/undraw_server-down_lxs9.svg"
@@ -41,7 +49,7 @@ export default async function JobsList({ page, q, location, company, specializat
     );
   }
 
-  return (
+  return snippetBoundary(
     <main className="flex flex-col gap-3 h-fit px-3 md:px-0  overflow-hidden">
       <JobsHeader total={metadata.total_count} />
       {jobs.map(job => (

@@ -2,8 +2,8 @@ import { publicJobUrl } from "@/lib/job-share";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getJobById } from "@/services/jobService";
-import { trustJobDisplayName } from "@/lib/trust-job-display-name";
 import { getJobTitleLocation } from "@/lib/job-location";
+import { jobSearchDescription } from "@/lib/job-search-description";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -20,9 +20,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const jobTitle = job.job_info.job_titles[0] || "وظيفة شاغرة";
-  const text = (job.raw_text || job.job_info.summary || "").replace(/\s+/g, " ").trim();
-  const officeTitle = trustJobDisplayName(job);
-  const previewText = officeTitle ? [officeTitle, text].filter(Boolean).join(" · ") : text;
   const url = publicJobUrl(job._id);
 
   // Searchers look for «وظائف + المدينة», so a real location goes into the
@@ -30,11 +27,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // keeps the layout template «مدار | <title>».
   const titleLocation = getJobTitleLocation(job.job_info.location);
 
+  const previewText = jobSearchDescription({
+    title: jobTitle,
+    location: titleLocation,
+    summary: job.job_info.summary,
+    ad: job.raw_text,
+  });
+
   return {
     title: titleLocation
       ? { absolute: `${jobTitle} في ${titleLocation} | مدار` }
       : `${jobTitle}`,
-    description: previewText.substring(0, 160),
+    description: previewText,
     alternates: { canonical: url },
     robots: job.approval_status === "closed" ? { index: false, follow: true } : undefined,
     openGraph: {
