@@ -5,7 +5,6 @@ import { BriefcaseBusiness, MapPin, Minus, Plus, RotateCcw } from 'lucide-react'
 import { map as createMap, tileLayer, type Map as LeafletMap } from 'leaflet';
 import type { CityRegion } from './saudi-map-data';
 import type { SaudiCityCount } from './saudi-map-counts';
-import { cityDensityBand } from './map-density';
 import { useMapCamera } from './useMapCamera';
 import { areas, fitRegion, fitSaudi, placeMarkers, unproject } from './saudi-map-layout';
 import 'leaflet/dist/leaflet.css';
@@ -14,6 +13,18 @@ import './map-markers.css';
 const format = new Intl.NumberFormat('en-US');
 const tilesUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const initial = [150, 100, 20, 15] as const;
+
+const pinPath = 'M20 2C10.6 2 3 9.5 3 18.8c0 9.7 8.2 16.7 16 24.5a1.4 1.4 0 0 0 2 0C28.8 35.5 37 28.5 37 18.8 37 9.5 29.4 2 20 2Z';
+
+function JobPin({ city, pulse, index }: { city?: boolean; pulse: boolean; index: number }) {
+    return <span aria-hidden="true" className={`pointer-events-none absolute grid place-items-center ${city ? 'h-[39px] w-[34px]' : 'h-[43px] w-[38px]'}`}>
+        {pulse && <svg data-city-pulse={city ? true : undefined} data-map-pin-pulse className="madar-job-pin-pulse absolute inset-0 size-full overflow-visible" viewBox="0 0 40 46" style={{ animationDelay: `${100 + index * 135}ms` }}><path d={pinPath} fill="none" stroke="#3279be" strokeWidth="1.8" vectorEffect="non-scaling-stroke" /></svg>}
+        <svg data-city-marker-disc={city ? true : undefined} data-map-pin className="absolute inset-0 size-full drop-shadow-[0_2px_2px_#12294f50]" viewBox="0 0 40 46">
+            <path d={pinPath} fill="#17396c" stroke="#eef6ff" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
+        <BriefcaseBusiness size={city ? 14 : 15} className="relative -translate-y-1 text-white" strokeWidth={2} />
+    </span>;
+}
 
 type Props = {
     cities: SaudiCityCount[];
@@ -29,13 +40,13 @@ type Props = {
 export default function SaudiJobsMap({ cities, selected, onSelect, previewId, onCityEnter, onCityLeave, onRegionChange, peekCard }: Props) {
     const [region, setRegion] = useState<CityRegion | null>(null);
     const plotRef = useRef<HTMLDivElement>(null);
-    const [showCityPulse, setShowCityPulse] = useState(false);
+    const [showPinPulse, setShowPinPulse] = useState(false);
     useEffect(() => {
         const plot = plotRef.current;
         if (!plot || typeof IntersectionObserver === 'undefined') return;
         const observer = new IntersectionObserver(entries => {
             const entry = entries[entries.length - 1];
-            setShowCityPulse(entry.isIntersecting && entry.intersectionRatio >= .35);
+            setShowPinPulse(entry.isIntersecting && entry.intersectionRatio >= .35);
         }, { threshold: .35 });
         observer.observe(plot);
         return () => observer.disconnect();
@@ -116,24 +127,20 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
                 <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] size-full">
                     {markers.map(({ marker, x, y, anchorX, anchorY, visible }) => visible && Math.hypot(x - anchorX, y - anchorY) > 4 && <line key={'city' in marker ? marker.city.id : marker.group.key} x1={anchorX} y1={anchorY} x2={x} y2={y} stroke="#17365f" strokeWidth="1.5" strokeDasharray="3 2" />)}
                 </svg>
-                {markers.map(({ marker, x, y, visible }) => {
+                {markers.map(({ marker, x, y, visible }, index) => {
                     if (!visible || !('group' in marker)) return null;
                     const { key, members } = marker.group;
                     const group = areas[key];
                     const count = members.reduce((total, city) => total + city.count, 0);
-                    return <button key={key} type="button" data-region-marker aria-label={`تكبير ${group.label}: ${format.format(count)} وظيفة في ${members.length} مدن`} onClick={event => { event.currentTarget.closest('[data-map-shell]')?.querySelector<HTMLElement>('[data-map-reset]')?.focus({ preventScroll: true }); setZoom(key); }} style={{ left: x, top: y }} className="group absolute z-[9] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-blue-200 bg-[#17396c] text-white shadow-md outline-offset-2 hover:bg-[#24559b] focus-visible:outline-2 focus-visible:outline-[#081732] sm:size-12">
-                        <BriefcaseBusiness size={17} aria-hidden /><span data-map-count className="pointer-events-none absolute -end-1 -top-2 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-[#142f57] shadow-sm" dir="ltr">{format.format(count)}</span><span className="pointer-events-none absolute top-full mt-0.5 whitespace-nowrap rounded bg-[#081732]/95 px-1.5 py-0.5 text-[10px] sm:text-xs">{group.label}</span>
+                    return <button key={key} type="button" data-region-marker aria-label={`تكبير ${group.label}: ${format.format(count)} وظيفة في ${members.length} مدن`} onClick={event => { event.currentTarget.closest('[data-map-shell]')?.querySelector<HTMLElement>('[data-map-reset]')?.focus({ preventScroll: true }); setZoom(key); }} style={{ left: x, top: y }} className="group absolute z-[9] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#081732] sm:size-12">
+                        <JobPin pulse={showPinPulse} index={index} /><span className="pointer-events-none absolute top-full mt-0.5 whitespace-nowrap rounded bg-[#081732]/95 px-1.5 py-0.5 text-[10px] sm:text-xs">{group.label}</span>
                     </button>;
                 })}
                 {markers.map(({ marker, x, y, visible }, index) => {
                     if (!visible || !('city' in marker)) return null;
                     const { city } = marker;
-                    const band = cityDensityBand(city.count);
-                    const dot = 36;
                     return <button key={city.id} type="button" data-city-marker onPointerEnter={event => { if (!dragging) onCityEnter(city, event.currentTarget, event.pointerType); }} onPointerLeave={onCityLeave} onClick={event => onSelect(city, event.currentTarget)} aria-haspopup="dialog" aria-expanded={selected === city.id} aria-controls={selected === city.id ? previewId : undefined} aria-label={`${city.name}: ${format.format(city.count)} وظيفة`} style={{ left: x, top: y }} className="group absolute z-10 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-2 hover:z-20 focus-visible:outline-2 focus-visible:outline-[#081732] aria-expanded:z-20 aria-expanded:outline-2 aria-expanded:outline-cyan-800">
-                        {showCityPulse && <span aria-hidden="true" data-city-pulse className="madar-city-pulse pointer-events-none absolute rounded-full" style={{ width: dot, height: dot, animationDelay: `${140 + (index % 5) * 110}ms` }} />}
-                        <span data-city-marker-disc className="absolute grid place-items-center rounded-full border-2 bg-[#17396c] shadow-md transition-transform motion-safe:group-hover:scale-110" style={{ width: dot, height: dot, borderColor: band.color }}><BriefcaseBusiness size={15} aria-hidden /></span>
-                        <span data-map-count className="pointer-events-none absolute -end-1 -top-0.5 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-[#142f57] shadow-sm" dir="ltr">{format.format(city.count)}</span>
+                        <JobPin city pulse={showPinPulse} index={index} />
                         <span className="pointer-events-none absolute top-full whitespace-nowrap rounded bg-[#081732]/95 px-1.5 py-0.5 text-[10px] font-semibold sm:text-xs">{city.name}</span>
                     </button>;
                 })}
