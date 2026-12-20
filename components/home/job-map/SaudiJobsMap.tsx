@@ -26,13 +26,14 @@ class PersistentTileLayer extends TileLayer {
 
 const pinPath = 'M20 2C10.6 2 3 9.5 3 18.8c0 9.7 8.2 16.7 16 24.5a1.4 1.4 0 0 0 2 0C28.8 35.5 37 28.5 37 18.8 37 9.5 29.4 2 20 2Z';
 
-function JobPin({ city, pulse, index }: { city?: boolean; pulse: boolean; index: number }) {
-    return <span aria-hidden="true" className={`pointer-events-none absolute grid place-items-center ${city ? 'h-[39px] w-[34px]' : 'h-[43px] w-[38px]'}`}>
+function JobPin({ city, pulse, index, scale }: { city?: boolean; pulse: boolean; index: number; scale: number }) {
+    const height = (city ? 39 : 43) * scale;
+    return <span aria-hidden="true" className="pointer-events-none absolute grid place-items-center" style={{ width: height * 40 / 46, height }}>
         {pulse && <svg data-city-pulse={city ? true : undefined} data-map-pin-pulse className="madar-job-pin-pulse absolute inset-0 size-full overflow-visible" viewBox="0 0 40 46" style={{ animationDelay: `${100 + index * 135}ms` }}><path d={pinPath} fill="none" stroke="#3279be" strokeWidth="1.8" vectorEffect="non-scaling-stroke" /></svg>}
         <svg data-city-marker-disc={city ? true : undefined} data-map-pin className="absolute inset-0 size-full drop-shadow-[0_2px_2px_#12294f50]" viewBox="0 0 40 46">
             <path d={pinPath} fill="#17396c" stroke="#eef6ff" strokeWidth="1.8" strokeLinejoin="round" />
         </svg>
-        <BriefcaseBusiness size={city ? 14 : 15} className="relative -translate-y-1 text-white" strokeWidth={2} />
+        <BriefcaseBusiness size={(city ? 14 : 15) * scale} className="relative text-white" style={{ transform: `translateY(${-4 * scale}px)` }} strokeWidth={2} />
     </span>;
 }
 
@@ -144,23 +145,22 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
             <div ref={plotRef} data-map-plot role="group" aria-label="منطقة الخريطة. استخدم زائد وناقص للتكبير والتصغير والأسهم للتحريك" tabIndex={0} {...camera.plotEvents} className={`relative isolate aspect-[1.36] touch-none select-none overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-200 ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`} style={{ backgroundColor: '#e6ebeb' }}>
                 <div ref={mapLayer} className="pointer-events-none absolute inset-0 z-0" aria-hidden="true" data-basemap dir="ltr" />
                 {tilesUnavailable && <p role="status" className="pointer-events-none absolute inset-x-0 top-2 mx-auto w-fit rounded-md bg-white px-2 py-1 text-xs text-slate-800 shadow">الخريطة مش متاحة دلوقتي، تقدر تختار مدينة</p>}
-                <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] size-full">
-                    {markers.map(({ marker, x, y, anchorX, anchorY, visible }) => visible && Math.hypot(x - anchorX, y - anchorY) > 4 && <line key={'city' in marker ? marker.city.id : marker.group.key} x1={anchorX} y1={anchorY} x2={x} y2={y} stroke="#17365f" strokeWidth="1.5" strokeDasharray="3 2" />)}
-                </svg>
-                {markers.map(({ marker, x, y, visible }, index) => {
-                    if (!visible || !('group' in marker)) return null;
+                {markers.map(({ marker, x, y, scale, hitArea }, index) => {
+                    if (!('group' in marker)) return null;
                     const { key, members } = marker.group;
                     const group = areas[key];
                     const count = members.reduce((total, city) => total + city.count, 0);
-                    return <button key={key} type="button" data-region-marker aria-label={`تكبير ${group.label}: ${format.format(count)} وظيفة في ${members.length} مدن`} onClick={event => { event.currentTarget.closest('[data-map-shell]')?.querySelector<HTMLElement>('[data-map-reset]')?.focus({ preventScroll: true }); setZoom(key); }} style={{ left: x, top: y }} className="group absolute z-[9] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#081732] sm:size-12">
-                        <JobPin pulse={showPinPulse} index={index} />
+                    return <button key={key} type="button" data-region-marker aria-label={`تكبير ${group.label}: ${format.format(count)} وظيفة في ${members.length} مدن`} onClick={event => { event.currentTarget.closest('[data-map-shell]')?.querySelector<HTMLElement>('[data-map-reset]')?.focus({ preventScroll: true }); setZoom(key); }} style={{ left: x, top: y }} className="pointer-events-none group absolute z-[9] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#081732]">
+                        <JobPin pulse={showPinPulse} index={index} scale={scale} />
+                        <span aria-hidden="true" className="pointer-events-auto absolute inset-0" style={{ clipPath: hitArea }} />
                     </button>;
                 })}
-                {markers.map(({ marker, x, y, visible }, index) => {
-                    if (!visible || !('city' in marker)) return null;
+                {markers.map(({ marker, x, y, scale, hitArea }, index) => {
+                    if (!('city' in marker)) return null;
                     const { city } = marker;
-                    return <button key={city.id} type="button" data-city-marker onPointerEnter={event => { if (!dragging) onCityEnter(city, event.currentTarget, event.pointerType); }} onPointerLeave={onCityLeave} onClick={event => onSelect(city, event.currentTarget)} aria-haspopup="dialog" aria-expanded={selected === city.id} aria-controls={selected === city.id ? previewId : undefined} aria-label={`${city.name}: ${format.format(city.count)} وظيفة`} style={{ left: x, top: y }} className="group absolute z-10 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-2 hover:z-20 focus-visible:outline-2 focus-visible:outline-[#081732] aria-expanded:z-20 aria-expanded:outline-2 aria-expanded:outline-cyan-800">
-                        <JobPin city pulse={showPinPulse} index={index} />
+                    return <button key={city.id} type="button" data-city-marker onPointerEnter={event => { if (!dragging) onCityEnter(city, event.currentTarget, event.pointerType); }} onPointerLeave={onCityLeave} onClick={event => onSelect(city, event.currentTarget)} aria-haspopup="dialog" aria-expanded={selected === city.id} aria-controls={selected === city.id ? previewId : undefined} aria-label={`${city.name}: ${format.format(city.count)} وظيفة`} style={{ left: x, top: y }} className="pointer-events-none group absolute z-10 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-2 hover:z-20 focus-visible:outline-2 focus-visible:outline-[#081732] aria-expanded:z-20 aria-expanded:outline-2 aria-expanded:outline-cyan-800">
+                        <JobPin city pulse={showPinPulse} index={index} scale={scale} />
+                        <span aria-hidden="true" className="pointer-events-auto absolute inset-0" style={{ clipPath: hitArea }} />
                     </button>;
                 })}
                 {!dragging && peekCard}

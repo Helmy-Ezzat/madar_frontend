@@ -49,18 +49,45 @@ export function keepMapPinInView(view: MapView, points: { lat: number; lng: numb
     return { view: [x, y, w, h] as const, anchor };
 }
 
-export function placeMarkers<T extends { lat: number; lng: number }>(markers: T[], view: MapView, width: number, height: number) {
-    const [left, top, w, h] = view;
-    const placed: { marker: T; x: number; y: number; anchorX: number; anchorY: number; visible: boolean }[] = [];
-    for (const marker of markers) {
-        const p = project(marker), x = (p.x - left) / w * width, y = (p.y - top) / h * height;
-        const visible = x >= 0 && x <= width && y >= 0 && y <= height;
-        const keepX = (n: number) => Math.max(44, Math.min(width - 44, n));
-        const keepY = (n: number) => Math.max(24, Math.min(height - 44, n));
-        const choices = [[0, 0], [0, -51], [54, 0], [-54, 0], [0, 51], [54, -51], [-54, -51], [54, 51], [-54, 51], [104, 0], [-104, 0]];
-        const candidates = choices.map(([dx, dy]) => [keepX(x + dx), keepY(y + dy)]);
-        const [px, py] = visible ? candidates.find(([cx, cy]) => placed.every(p => !p.visible || Math.abs(cx - p.x) >= 52 || Math.abs(cy - p.y) >= 50)) ?? candidates[0] : [x, y];
-        placed.push({ marker, x: px, y: py, anchorX: x, anchorY: y, visible });
+type ScreenPoint = { x: number; y: number };
+
+function pinHitArea(pin: ScreenPoint, neighbors: ScreenPoint[], size: number) {
+    const half = size / 2;
+    let polygon = [{ x: -half, y: -half }, { x: half, y: -half }, { x: half, y: half }, { x: -half, y: half }];
+    for (const other of neighbors) {
+        const dx = other.x - pin.x, dy = other.y - pin.y;
+        if ((!dx && !dy) || Math.abs(dx) >= size || Math.abs(dy) >= size) continue;
+        const guard = (dx * dx + dy * dy) / 2;
+        // Divide overlapping hit areas at the midpoint. The SVG stays at its actual map coordinate.
+        const side = (p: ScreenPoint) => p.x * dx + p.y * dy - guard;
+        polygon = polygon.flatMap((b, i, all) => {
+            const a = all[(i + all.length - 1) % all.length], fa = side(a), fb = side(b);
+            if (fa <= 0 && fb <= 0) return [b];
+            if (fa > 0 && fb > 0) return [];
+            const t = fa / (fa - fb);
+            const cross = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+            return fb <= 0 ? [cross, b] : [cross];
+        });
     }
-    return placed;
+    return `polygon(${polygon.map(p => `${p.x + half}px ${p.y + half}px`).join(', ')})`;
+}
+
+const pinTipFromCenter = 43.7 / 46 - .5;
+
+export function placeMarkers<T extends { lat: number; lng: number; city?: unknown }>(markers: T[], view: MapView, width: number, height: number) {
+    const [left, top, w, h] = view;
+    const anchors = markers.flatMap(marker => {
+        const p = project(marker);
+        const x = (p.x - left) / w * width, y = (p.y - top) / h * height;
+        return x >= 0 && x <= width && y >= 0 && y <= height ? [{ marker, x, y }] : [];
+    });
+    const pins = anchors.map(anchor => {
+        const city = Boolean(anchor.marker.city);
+        const spacing = Math.min(...anchors.filter(other => other !== anchor).map(other => Math.hypot(other.x - anchor.x, other.y - anchor.y)));
+        // Keep nearby pins recognizable without displacing their pointed ends.
+        const scale = Math.max(.67, Math.min(1, spacing / 34));
+        const pinHeight = (city ? 39 : 43) * scale;
+        return { marker: anchor.marker, x: anchor.x, y: anchor.y - pinHeight * pinTipFromCenter, scale };
+    });
+    return pins.map(pin => ({ ...pin, hitArea: pinHitArea(pin, pins.filter(other => other !== pin), 44) }));
 }
