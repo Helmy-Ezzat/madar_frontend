@@ -8,6 +8,8 @@ import { getJobs } from "@/services/jobService";
 import { JobProvider } from "@/app/jobs/_context/JobContext";
 import OfficeJobsGrid from "../_components/OfficeJobsGrid";
 import OfficeClaimButton from "../_components/OfficeClaimButton";
+import Button from "@/components/Button";
+import { officeClaimsEnabled, officeClaimsDisabledMessage } from "@/lib/office-claims-enabled";
 import OfficePublicContact from "../_components/OfficePublicContact";
 import OfficeProfileHeader from "../_components/OfficeProfileHeader";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
@@ -122,7 +124,10 @@ export default async function OfficePage({ params, searchParams }: Props) {
             >
                 <div className="flex flex-wrap items-center gap-2 empty:hidden">
                     <OfficeFollowButton kind="telegram" officeKey={office.slug} />
-                    {office.claimStatus === 'unclaimed' && <OfficeClaimButton slug={office.slug} officeName={office.name} autoOpen={query.claim === '1'} />}
+                    {office.claimStatus === 'unclaimed' && (officeClaimsEnabled ? <OfficeClaimButton slug={office.slug} officeName={office.name} autoOpen={query.claim === '1'} /> : <>
+                        <Button disabled variant="info" aria-describedby="office-claims-disabled" className="min-h-11 rounded-full px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:hover:bg-transparent">ده مكتبك؟</Button>
+                        <p id="office-claims-disabled" className="text-xs text-text-muted">{officeClaimsDisabledMessage}</p>
+                    </>)}
                 </div>
             </OfficeProfileHeader>
             <OfficePublicContact {...office} />
