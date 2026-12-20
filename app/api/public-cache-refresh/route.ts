@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
-import { publicJobsTag, registeredOfficeJobsTag, registeredOfficeTag } from '@/lib/public-cache-tags';
+import { publicJobsTag, registeredOfficeJobsTag, registeredOfficeTag, telegramOfficeTag } from '@/lib/public-cache-tags';
 
 export const runtime = 'nodejs';
 const safeUid = /^[A-Za-z0-9_-]{1,128}$/;
@@ -28,11 +28,16 @@ export async function POST(request: Request) {
     if (!timingSafeEqual(expected, Buffer.from(signature, 'hex'))) return invalid(401);
     let event: unknown;
     try { event = JSON.parse(body.toString('utf8')); } catch { return invalid(400); }
-    if (!event || typeof event !== 'object' || Array.isArray(event) || !('type' in event) || !Object.keys(event).every(key => key === 'type' || key === 'officeUid')) return invalid(400);
+    if (!event || typeof event !== 'object' || Array.isArray(event) || !('type' in event) || !Object.keys(event).every(key => key === 'type' || key === 'officeUid' || key === 'officeSlug')) return invalid(400);
     const uid = 'officeUid' in event ? event.officeUid : undefined;
     if (uid !== undefined && (typeof uid !== 'string' || !safeUid.test(uid))) return invalid(400);
+    const slug = 'officeSlug' in event ? event.officeSlug : undefined;
+    if (slug !== undefined && (event.type !== 'office-profile' || typeof slug !== 'string' || !safeUid.test(slug))) return invalid(400);
     const expire = (tag: string) => revalidateTag(tag, { expire: 0 });
-    if (event.type === 'office-profile' && typeof uid === 'string') expire(registeredOfficeTag(uid));
+    if (event.type === 'office-profile' && typeof uid === 'string') {
+        expire(registeredOfficeTag(uid));
+        if (typeof slug === 'string') expire(telegramOfficeTag(slug));
+    }
     else if (event.type === 'published-job') {
         expire(publicJobsTag);
         if (typeof uid === 'string') {

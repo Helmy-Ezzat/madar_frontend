@@ -9,6 +9,7 @@ import { getAdminSection, type AdminSection } from "./_components/AdminSidebar";
 import AdminSectionLayout from "./_components/AdminSectionLayout";
 import JobsList from "./_components/JobsList";
 import SeekersPanel from "./_components/SeekersPanel";
+import OfficeClaimsPanel from "./_components/OfficeClaimsPanel";
 import OfficesList from "./_components/OfficesList";
 import { EmptyState, formatDateTime, ListError, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_HEADER, StickyLabel, STICKY_HEADER_OFFSET, SELECT_COLUMN, type ActionDef, type AdminAction } from "./_components/adminShared";
 import { useAuth } from "@/contexts/AuthContext";
@@ -53,6 +54,8 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 import Button from "@/components/Button";
 
 const AUDIT_LABELS: Record<string, string> = {
+    "office_claim.approved": "قبول ملكية مكتب",
+    "office_claim.rejected": "رفض ملكية مكتب",
     "office.approve": "اعتماد مكتب",
     "office.reject": "رفض مكتب",
     "office.suspend": "إيقاف مكتب",
@@ -169,6 +172,7 @@ function AdminDashboard({ initialSection }: { initialSection: AdminSection }) {
 
     // Fetch one page. page 1 replaces the list, later pages are appended.
     const fetchPage = useCallback(async (pageNo: number) => {
+        if (section === "office-claims") return;
         setLoadingList(true);
         setListError(null);
         try {
@@ -442,7 +446,7 @@ function AdminDashboard({ initialSection }: { initialSection: AdminSection }) {
                 {section === "admins" && (
                     <InfoNote small>الأدمن بيقدر يدير المكاتب والوظايف والسجل من اللوحة دي. الإضافة بإيميل حساب مسجل على مدار، ومينفعش تشيل نفسك أو آخر أدمن.</InfoNote>
                 )}
-                {section === "seekers" ? <SeekersPanel key={user?.uid} /> : <>
+                {section === "office-claims" ? <OfficeClaimsPanel onDecision={refreshCounts} /> : section === "seekers" ? <SeekersPanel key={user?.uid} /> : <>
                 <AdminTableFrame
                         standalone={section === "audit"}
                         title={section === "offices" ? "المكاتب المسجلة" : section === "admins" ? "الأدمن" : "الوظائف"}

@@ -73,8 +73,8 @@ export default function Navbar() {
     }, []);
     const blendTop = pathname === "/" && !scrolled;
 
-    const [adminCounts, setAdminCounts] = useState<{ pendingOffices: number; pendingJobs: number } | null>(null);
-    const adminPending = (adminCounts?.pendingOffices ?? 0) + (adminCounts?.pendingJobs ?? 0);
+    const [adminCounts, setAdminCounts] = useState<{ pendingOffices: number; pendingJobs: number; pendingOfficeClaims?: number } | null>(null);
+    const adminPending = (adminCounts?.pendingOffices ?? 0) + (adminCounts?.pendingJobs ?? 0) + (adminCounts?.pendingOfficeClaims ?? 0);
     useEffect(() => {
         if (!isAdmin) return;
         let alive = true;
@@ -85,7 +85,7 @@ export default function Navbar() {
                 const d = res?.data;
                 // Only items the admin can act on inside /admin. newApplications (24h)
                 // belongs to each office's own dashboard, so it must not inflate this badge.
-                if (alive && d) setAdminCounts({ pendingOffices: d.pendingOffices ?? 0, pendingJobs: d.pendingJobs ?? 0 });
+                if (alive && d) setAdminCounts({ pendingOffices: d.pendingOffices ?? 0, pendingJobs: d.pendingJobs ?? 0, pendingOfficeClaims: d.pendingOfficeClaims ?? 0 });
             } catch {
                 // badge failure should never break the nav
             }
@@ -520,7 +520,7 @@ function MobileDrawerLink({ item, pathname, onNavigate, children }: {
 }
 
 type MobileAdminNavigationProps = {
-    counts: { pendingOffices: number; pendingJobs: number } | null;
+    counts: { pendingOffices: number; pendingJobs: number; pendingOfficeClaims?: number } | null;
     onNavigate: () => void;
 };
 
@@ -537,7 +537,7 @@ function MobileAdminAccordion({ counts: adminCounts, onNavigate, activeAdminSect
     isAdminRoute: boolean;
 }) {
     const [adminExpanded, setAdminExpanded] = useState(isAdminRoute);
-    const adminPending = (adminCounts?.pendingOffices ?? 0) + (adminCounts?.pendingJobs ?? 0);
+    const adminPending = (adminCounts?.pendingOffices ?? 0) + (adminCounts?.pendingJobs ?? 0) + (adminCounts?.pendingOfficeClaims ?? 0);
     return (
         <li>
             <button

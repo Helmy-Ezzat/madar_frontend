@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
-import { Building2, ClipboardCheck, History, ShieldCheck, UsersRound } from "lucide-react";
+import { Building2, ClipboardCheck, History, BadgeCheck, ShieldCheck, UsersRound } from "lucide-react";
 
-const adminSections = ["offices", "jobs", "audit", "admins", "seekers"] as const;
+const adminSections = ["offices", "office-claims", "jobs", "audit", "admins", "seekers"] as const;
 export type AdminSection = (typeof adminSections)[number];
 
 export function getAdminSection(value: string | null): AdminSection {
@@ -22,11 +22,12 @@ export type AdminSectionEntry = {
     label: string;
     icon: ComponentType<IconProps>;
     section: AdminSection | "telegram";
-    countKey?: "pendingOffices" | "pendingJobs";
+    countKey?: "pendingOffices" | "pendingJobs" | "pendingOfficeClaims";
 };
 
 export const adminSectionEntries: AdminSectionEntry[] = [
     { section: "offices", label: "المكاتب المسجلة", icon: Building2, countKey: "pendingOffices" },
+    { section: "office-claims", label: "طلبات ملكية المكاتب", icon: BadgeCheck, countKey: "pendingOfficeClaims" },
     { section: "telegram", label: "مكاتب تليجرام", icon: TelegramIcon },
     { section: "jobs", label: "مراجعة الوظائف", icon: ClipboardCheck, countKey: "pendingJobs" },
     { section: "seekers", label: "الباحثين عن عمل", icon: UsersRound },

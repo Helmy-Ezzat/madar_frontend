@@ -1,7 +1,8 @@
 "use client";
 
+import { officeClaimReturn } from "@/lib/office-claim-route";
 import Button from "@/components/Button";
-import { useEffect, useState, type FormEvent } from "react";
+import { useSyncExternalStore, useState, type FormEvent } from "react";
 import BackLink from "@/components/BackLink";
 import BackOriginLink from "@/components/BackOriginLink";
 import { useRouter } from "next/navigation";
@@ -15,10 +16,9 @@ import GoogleIcon from "@/components/GoogleIcon";
 
 
 export default function RegisterPage() {
-  const [accountType, setAccountType] = useState<"seeker" | "office">("seeker");
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("type") === "office") setAccountType("office");
-  }, []);
+  const initialType = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).get('type') === 'office' ? 'office' as const : 'seeker' as const, () => 'seeker' as const);
+  const [typeOverride, setAccountType] = useState<"seeker" | "office" | null>(null);
+  const accountType = typeOverride ?? initialType;
   const [displayName, setDisplayName] = useState("");
   const [officeName, setOfficeName] = useState("");
   const [licenseNumber, setLicenseNumber] = useState("");
@@ -52,7 +52,7 @@ export default function RegisterPage() {
           ? { officeName: officeName.trim(), licenseNumber: licenseNumber.trim() }
           : undefined
       );
-      router.push("/");
+      router.push(officeClaimReturn(window.location.search) ?? "/");
     } catch (err: unknown) {
       const message =
         friendlyAuthError(err, "حدث خطأ أثناء إنشاء الحساب");
@@ -80,7 +80,7 @@ export default function RegisterPage() {
           ? { officeName: officeName.trim(), licenseNumber: licenseNumber.trim() }
           : undefined
       );
-      router.push(accountType === "office" ? "/dashboard" : "/");
+      router.push(officeClaimReturn(window.location.search) ?? (accountType === "office" ? "/dashboard" : "/"));
     } catch (err: unknown) {
       const message =
         friendlyAuthError(err, "حدث خطأ أثناء تسجيل الدخول بجوجل");
@@ -174,7 +174,7 @@ export default function RegisterPage() {
               required
             />
             <p className="text-xs text-text-muted -mt-2">
-              حسابات مكاتب إلحاق العمالة بتتفعّل بعد مراجعة الإدارة، وبعدها بتقدر تنزل وظائف. شارة "مكتب موثّق" تمنحها الإدارة يدويًا بعد مراجعة الترخيص.
+              حسابات مكاتب إلحاق العمالة بتتفعّل بعد مراجعة الإدارة، وبعدها بتقدر تنزل وظائف. شارة «مكتب موثّق» تمنحها الإدارة يدويًا بعد مراجعة الترخيص.
             </p>
           </>
         )}

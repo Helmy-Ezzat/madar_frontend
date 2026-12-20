@@ -1,5 +1,6 @@
 import OfficeFollowButton from "@/app/offices/_components/OfficeFollowButton";
 import type { Metadata } from "next";
+import { officePageTitle } from "@/lib/office-seo";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getRegisteredOffice } from "@/services/officeService";
@@ -9,6 +10,7 @@ import OfficeJobsGrid from "../../_components/OfficeJobsGrid";
 import OfficeProfileHeader from "../../_components/OfficeProfileHeader";
 import Pagination from "@/app/jobs/_components/Pagination";
 import VerifiedTick from "@/components/VerifiedTick";
+import OfficePublicContact from "../../_components/OfficePublicContact";
 import BackLink from "@/components/BackLink";
 
 const BASE = "https://madar-jobs.vercel.app";
@@ -27,11 +29,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     const office = await getRegisteredOffice(uid);
     if (!office) return { title: "مكتب غير متاح", robots: { index: false, follow: false } };
 
-    const title = `وظائف ${office.name}`;
+    const title = officePageTitle(office.name, office.city);
     const description = `${office.jobCount} وظيفة منشورة من ${office.name}. تصفح أحدث وظائف المكتب وقدّم عليها من مدار.`;
     const url = page > 1 ? `${BASE}/offices/registered/${uid}?page=${page}` : `${BASE}/offices/registered/${uid}`;
     return {
-        title,
+        title: { absolute: title },
         description,
         alternates: { canonical: url },
         openGraph: { title, description, url, type: "website", locale: "ar_EG", siteName: "مدار" },
@@ -80,6 +82,7 @@ export default async function RegisteredOfficePage({ params, searchParams }: Pro
             >
                 <OfficeFollowButton kind="registered" officeKey={office.uid} />
             </OfficeProfileHeader>
+            <OfficePublicContact {...office} />
 
             <section aria-labelledby="office-jobs-heading">
                 <h2 id="office-jobs-heading" className="mb-4 text-xl font-bold text-text-main md:text-2xl">وظائف المكتب</h2>

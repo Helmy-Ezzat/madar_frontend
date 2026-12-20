@@ -30,6 +30,10 @@ interface DbUser {
   officeName: string;
   officeDescription?: string;
   officeCity?: string;
+  officeAddress?: string;
+  officeMapsUrl?: string;
+  officeWebsite?: string;
+  officeWhatsapp?: string;
   licenseNumber: string;
   officeVerified?: boolean;
   isAdmin?: boolean;

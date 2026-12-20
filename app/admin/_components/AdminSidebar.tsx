@@ -8,7 +8,7 @@ export { getAdminSection } from "./admin-sections";
 export type { AdminSection } from "./admin-sections";
 
 export type AdminSidebarProps = {
-    counts: { pendingOffices: number; pendingJobs: number } | null;
+    counts: { pendingOffices: number; pendingJobs: number; pendingOfficeClaims?: number } | null;
 } & ({ section: AdminSection; onSelect: (section: AdminSection) => void } | { section: "telegram"; onSelect?: never });
 
 /**
