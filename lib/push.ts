@@ -10,6 +10,24 @@ const API_BASE_URL =
 
 const REGISTERED_FLAG = "madar-push-registered";
 const DEVICE_TOKEN_KEY = "madar-fcm-device";
+const DEVICE_OWNER_KEY = "madar-fcm-device-owner";
+export const pushDeviceStateEvent = "madar-push-device-state";
+
+export async function isPushEnabledOnDevice(uid: string): Promise<boolean> {
+  try {
+    if (auth?.currentUser?.uid !== uid || !("Notification" in window) || Notification.permission !== "granted"
+      || !("serviceWorker" in navigator) || localStorage.getItem(DEVICE_OWNER_KEY) !== uid
+      || !localStorage.getItem(DEVICE_TOKEN_KEY)) return false;
+    const registration = await navigator.serviceWorker.getRegistration("/firebase-messaging-sw.js");
+    if (!registration?.active || new URL(registration.active.scriptURL).pathname !== "/firebase-messaging-sw.js") return false;
+    const subscription = await registration.pushManager?.getSubscription();
+    return !!subscription && (!subscription.expirationTime || subscription.expirationTime > Date.now())
+      && auth?.currentUser?.uid === uid && Notification.permission === "granted"
+      && localStorage.getItem(DEVICE_OWNER_KEY) === uid;
+  } catch {
+    return false;
+  }
+}
 
 export function pushDeviceHelp(): string | null {
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -97,12 +115,15 @@ export async function enablePushOnDevice(onStatus: (message: string) => void, ex
       return false;
     }
 
+    if (auth?.currentUser?.uid !== expectedUid) return false;
     if (!localStorage.getItem(REGISTERED_FLAG)) {
       localStorage.setItem(REGISTERED_FLAG, "1");
       onStatus("الإشعارات اتفعّلت على الجهاز ده");
     }
 
     localStorage.setItem(DEVICE_TOKEN_KEY, token);
+    localStorage.setItem(DEVICE_OWNER_KEY, expectedUid);
+    window.dispatchEvent(new Event(pushDeviceStateEvent));
     return true;
   } catch (error) {
     console.error("Push registration failed:", error);
@@ -137,7 +158,9 @@ export async function clearPushOnLogout(): Promise<void> {
   stopForeground?.();
   stopForeground = undefined;
   const token = localStorage.getItem(DEVICE_TOKEN_KEY);
+  localStorage.removeItem(DEVICE_OWNER_KEY);
   localStorage.removeItem(DEVICE_TOKEN_KEY);
+  window.dispatchEvent(new Event(pushDeviceStateEvent));
   if (!token) return;
   await Promise.allSettled([
     (async () => {

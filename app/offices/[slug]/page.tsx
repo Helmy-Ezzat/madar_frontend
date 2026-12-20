@@ -101,6 +101,7 @@ export default async function OfficePage({ params, searchParams }: Props) {
 
             {/* TODO: Add office claims only with license and ownership verification. Generic registration does not link this Telegram page. */}
             <OfficeProfileHeader
+                publicCover
                 name={office.name}
                 subtitle={office.slug === TRUST_OFFICE_SLUG && office.licenseNumber === TRUST_OFFICE_LICENSE ? (
                     <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs leading-relaxed text-slate-600" aria-label="القنوات المتخصصة">
