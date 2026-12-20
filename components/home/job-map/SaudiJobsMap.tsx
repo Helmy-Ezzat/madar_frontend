@@ -2,17 +2,27 @@
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { BriefcaseBusiness, MapPin, Minus, Plus, RotateCcw } from 'lucide-react';
-import { map as createMap, tileLayer, type Map as LeafletMap } from 'leaflet';
+import { map as createMap, TileLayer, type Map as LeafletMap } from 'leaflet';
 import type { CityRegion } from './saudi-map-data';
 import type { SaudiCityCount } from './saudi-map-counts';
-import { useMapCamera } from './useMapCamera';
-import { areas, fitRegion, fitSaudi, placeMarkers, unproject } from './saudi-map-layout';
+import { useMapCamera, type MapView } from './useMapCamera';
+import { areas, fitRegion, fitSaudi, keepMapPinInView, placeMarkers, unproject } from './saudi-map-layout';
 import 'leaflet/dist/leaflet.css';
 import './map-markers.css';
 
 const format = new Intl.NumberFormat('en-US');
 const tilesUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const initial = [150, 100, 20, 15] as const;
+
+// Leaflet's immediate setView fires viewprereset at every fractional zoom step.
+// Let GridLayer keep already loaded tiles as geographically aligned fallback until replacements load.
+class PersistentTileLayer extends TileLayer {
+    override getEvents() {
+        const events = super.getEvents?.() ?? {};
+        delete events.viewprereset;
+        return events;
+    }
+}
 
 const pinPath = 'M20 2C10.6 2 3 9.5 3 18.8c0 9.7 8.2 16.7 16 24.5a1.4 1.4 0 0 0 2 0C28.8 35.5 37 28.5 37 18.8 37 9.5 29.4 2 20 2Z';
 
@@ -51,14 +61,19 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
         observer.observe(plot);
         return () => observer.disconnect();
     }, []);
-    const camera = useMapCamera(initial, onRegionChange, plotRef);
+    const grouped = (Object.keys(areas) as CityRegion[]).map(key => ({ key, members: cities.filter(city => city.region === key) })).filter(group => group.members.length > 1);
+    const points = (showCities: boolean) => [
+        ...(!showCities ? grouped.map(group => ({ ...areas[group.key], group })) : []),
+        ...cities.filter(city => showCities ? !region || city.region === region : !grouped.some(group => group.key === city.region)).map(city => ({ ...city, city })),
+    ];
+    const keepPinVisible = (next: MapView, showCities: boolean, anchor?: { x: number; y: number }) => keepMapPinInView(next, points(showCities), anchor);
+    const camera = useMapCamera(initial, onRegionChange, plotRef, keepPinVisible);
     const { view, zoomed, maxed, moved, dragging, expanded } = camera;
     const mapLayer = useRef<HTMLDivElement>(null);
     const basemap = useRef<LeafletMap | null>(null);
     const [size, setSize] = useState({ width: 0, height: 0 });
     const [tilesUnavailable, setTilesUnavailable] = useState(false);
     const activeRegion = expanded ? region : null;
-    const grouped = (Object.keys(areas) as CityRegion[]).map(key => ({ key, members: cities.filter(city => city.region === key) })).filter(group => group.members.length > 1);
     const setZoom = (next: CityRegion | null, width = size.width, height = size.height) => {
         if (!width || !height) return;
         const whole = fitSaudi(width, height);
@@ -76,12 +91,12 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
         const map = createMap(layer, {
             attributionControl: false, zoomControl: false, dragging: false, touchZoom: false,
             doubleClickZoom: false, scrollWheelZoom: false, boxZoom: false, keyboard: false,
-            zoomSnap: 0, zoomAnimation: false, fadeAnimation: false, trackResize: false,
+            zoomSnap: 0, zoomAnimation: false, fadeAnimation: true, trackResize: false,
         });
         basemap.current = map;
         let errors = 0;
         let loaded = false;
-        const tiles = tileLayer(tilesUrl, { noWrap: true, keepBuffer: 1, updateWhenIdle: true, referrerPolicy: 'strict-origin-when-cross-origin' });
+        const tiles = new PersistentTileLayer(tilesUrl, { noWrap: true, keepBuffer: 1, updateWhenIdle: true, referrerPolicy: 'strict-origin-when-cross-origin' });
         tiles.on('loading', () => { errors = 0; loaded = false; });
         tiles.on('tileerror', () => { errors++; });
         tiles.on('tileload', () => { loaded = true; setTilesUnavailable(false); });
@@ -112,11 +127,7 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
             map.setView(target, zoom, { animate: false });
         }
     }, [view, size]);
-    const overlayPoints = [
-        ...(!expanded ? grouped.map(group => ({ ...areas[group.key], group })) : []),
-        ...cities.filter(city => activeRegion ? city.region === activeRegion : expanded || !grouped.some(group => group.key === city.region)).map(city => ({ ...city, city })),
-    ];
-    const markers = size.width ? placeMarkers(overlayPoints, view, size.width, size.height) : [];
+    const markers = size.width ? placeMarkers(points(expanded), view, size.width, size.height) : [];
     const canReset = Boolean(activeRegion || zoomed || moved);
     return (
         <div className="rounded-2xl border border-slate-800 bg-[#081732] text-white shadow-lg" aria-label="خريطة وظائف السعودية" data-map-shell>

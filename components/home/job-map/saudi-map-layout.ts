@@ -34,12 +34,27 @@ export function fitRegion(cities: SaudiCityCount[], width: number, height: numbe
     return [fitted[0] + (fitted[2] - w) / 2, fitted[1] + (fitted[3] - h) / 2, w, h] as const;
 }
 
+export function keepMapPinInView(view: MapView, points: { lat: number; lng: number }[], previousAnchor?: { x: number; y: number }) {
+    const [left, top, w, h] = view;
+    const projected = points.map(project);
+    // Do not change an ordinary zoom when it already has a real pin in view.
+    if (projected.some(({ x, y }) => x >= left && x <= left + w && y >= top && y <= top + h)) return { view, anchor: undefined };
+    const distance = ({ x, y }: { x: number; y: number }) => Math.hypot((x - left) / w - .5, (y - top) / h - .5);
+    const samePin = projected.find(({ x, y }) => x === previousAnchor?.x && y === previousAnchor?.y);
+    const anchor = samePin ?? projected.sort((a, b) => distance(a) - distance(b))[0];
+    if (!anchor) return { view, anchor };
+    // Restore just enough context to keep the closest genuine pin in view, without moving the pin itself.
+    const x = Math.max(anchor.x - w * .82, Math.min(anchor.x - w * .18, left));
+    const y = Math.max(anchor.y - h * .80, Math.min(anchor.y - h * .20, top));
+    return { view: [x, y, w, h] as const, anchor };
+}
+
 export function placeMarkers<T extends { lat: number; lng: number }>(markers: T[], view: MapView, width: number, height: number) {
     const [left, top, w, h] = view;
     const placed: { marker: T; x: number; y: number; anchorX: number; anchorY: number; visible: boolean }[] = [];
     for (const marker of markers) {
         const p = project(marker), x = (p.x - left) / w * width, y = (p.y - top) / h * height;
-        const visible = x > 0 && x < width && y > 0 && y < height;
+        const visible = x >= 0 && x <= width && y >= 0 && y <= height;
         const keepX = (n: number) => Math.max(25, Math.min(width - 25, n));
         const keepY = (n: number) => Math.max(24, Math.min(height - 32, n));
         const choices = [[0, 0], [0, -51], [54, 0], [-54, 0], [0, 51], [54, -51], [-54, -51], [54, 51], [-54, 51], [104, 0], [-104, 0]];
