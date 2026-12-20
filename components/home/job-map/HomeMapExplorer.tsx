@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, LayoutList, Map, MapPin } from 'lucide-react';
 import type { SaudiCityCount } from './saudi-map-counts';
@@ -8,7 +9,11 @@ import { loadCityJobs } from './city-preview';
 import CityJobsPeek from './CityJobsPeek';
 import { useCityPeek } from './useCityPeek';
 import CityJobsDialog, { type CityPreview } from './CityJobsDialog';
-import SaudiJobsMap from './SaudiJobsMap';
+const SaudiJobsMap = dynamic(() => import('./SaudiJobsMap'), { ssr: false, loading: MapPlaceholder });
+
+function MapPlaceholder() {
+    return <div aria-hidden="true" className="rounded-2xl border border-slate-800 bg-[#081732]"><div className="h-[99px] min-[460px]:h-[69px]" /><div className="aspect-[1.36] bg-slate-100" /><div className="hidden h-[30px] [@media(any-pointer:coarse)]:block" /><div className="h-[73px] max-[342px]:h-[105px]" /></div>;
+}
 
 const format = new Intl.NumberFormat('en-US');
 const baseToggle = 'inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary';
@@ -28,6 +33,19 @@ function CityLinks({ cities, selected, previewId, onSelect }: { cities: SaudiCit
 
 export default function HomeMapExplorer({ cities }: { cities: SaudiCityCount[] }) {
     const [view, setView] = useState<'map' | 'list'>('map');
+    const [mapNearViewport, setMapNearViewport] = useState(false);
+    const mapHost = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const host = mapHost.current;
+        if (!host) return;
+        const observer = new IntersectionObserver(entries => {
+            if (!entries.some(entry => entry.isIntersecting)) return;
+            setMapNearViewport(true);
+            observer.disconnect();
+        }, { rootMargin: '120px' });
+        observer.observe(host);
+        return () => observer.disconnect();
+    }, []);
     const [preview, setPreview] = useState<CityPreview | null>(null);
     const peek = useCityPeek();
     const cityRequest = useRef<AbortController | null>(null);
@@ -65,7 +83,7 @@ export default function HomeMapExplorer({ cities }: { cities: SaudiCityCount[] }
             <button type="button" className={`${baseToggle} ${view === 'list' ? 'bg-primary text-white' : 'text-slate-700 hover:bg-slate-100'}`} aria-controls={view === 'list' ? listId : undefined} aria-pressed={view === 'list'} onClick={() => setView('list')}><LayoutList size={17} aria-hidden /> المدن</button>
         </div>
         <div className="mx-auto grid gap-3 lg:w-[calc((100%_-_1.5rem)*0.64912)]">
-            <div id={mapId} className={view === 'map' ? '' : 'hidden lg:block'}><SaudiJobsMap cities={cities} {...listProps} onCityEnter={(city, button, pointer) => { if (!preview) peek.enter(city, button, pointer); }} onCityLeave={peek.release} onRegionChange={peek.close} peekCard={peek.value && !preview ? <CityJobsPeek value={peek.value} close={peek.close} hold={peek.hold} release={peek.release} /> : null} /><Link href="/jobs" className={`${linkClass} mt-2 lg:hidden`}>تصفح قائمة الوظائف <ArrowLeft size={16} aria-hidden /></Link></div>
+            <div ref={mapHost} id={mapId} className={view === 'map' ? '' : 'hidden lg:block'}>{mapNearViewport ? <SaudiJobsMap cities={cities} {...listProps} onCityEnter={(city, button, pointer) => { if (!preview) peek.enter(city, button, pointer); }} onCityLeave={peek.release} onRegionChange={peek.close} peekCard={peek.value && !preview ? <CityJobsPeek value={peek.value} close={peek.close} hold={peek.hold} release={peek.release} /> : null} /> : <MapPlaceholder />}<Link href="/jobs" className={`${linkClass} mt-2 lg:hidden`}>تصفح قائمة الوظائف <ArrowLeft size={16} aria-hidden /></Link></div>
             <div className={`min-w-0 space-y-4 ${view === 'list' ? '' : 'hidden lg:block'}`}>
                 <button type="button" aria-expanded={view === 'list'} aria-controls={view === 'list' ? listId : undefined} onClick={() => { peek.close(); setView(view === 'list' ? 'map' : 'list'); }} className={`hidden lg:inline-flex ${linkStyle}`}><LayoutList size={16} aria-hidden /> {view === 'list' ? 'إخفاء قائمة المدن' : 'عرض كل المدن'}</button>
                 {view === 'list' && <div id={listId} aria-labelledby={`${listId}-heading`} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">

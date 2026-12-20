@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState, type RefObject, type Keybo
 export type MapView = readonly [number, number, number, number];
 type Point = { x: number; y: number };
 type Gesture = { view: MapView; from: Point; span: number };
-const maxZoom = 3;
+const maxZoom = 8;
 const zoomStep = 1.3;
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(n, hi));
 const center = { x: .5, y: .5 };
@@ -14,7 +14,7 @@ const local = ({ x, y }: Point, rect: DOMRect) => ({ x: (x - rect.left) / rect.w
 const point = (e: { clientX: number; clientY: number }) => ({ x: e.clientX, y: e.clientY });
 
 export function useMapCamera(initial: MapView, onMove: () => void, plotRef: RefObject<HTMLDivElement | null>) {
-    const [{ view, full, expanded }, render] = useState({ view: initial, full: initial[2], expanded: false });
+    const [{ view, full, moved, expanded }, render] = useState({ view: initial, full: initial[2], moved: false, expanded: false });
     const current = useRef(initial);
     const extent = useRef(initial);
     const revealed = useRef(false);
@@ -29,15 +29,17 @@ export function useMapCamera(initial: MapView, onMove: () => void, plotRef: RefO
         const scale = width / next[2];
         revealed.current = scale >= (revealed.current ? 1.49 : 1.65);
         current.current = next;
-        render({ view: next, full: width, expanded: revealed.current });
+        render({ view: next, full: width, moved: Math.abs(next[0] - extent.current[0]) > .02 || Math.abs(next[1] - extent.current[1]) > .02, expanded: revealed.current });
     }
     function reframe(old: MapView, from: Point, to: Point, scale: number) {
         const [left, top, fullWidth, fullHeight] = extent.current;
         const w = clamp(old[2] / scale, fullWidth / maxZoom, fullWidth);
         const h = fullHeight * (w / fullWidth);
+        const marginX = fullWidth * .18;
+        const marginY = fullHeight * .18;
         const next: MapView = [
-            clamp(old[0] + from.x * old[2] - to.x * w, left, left + fullWidth - w),
-            clamp(old[1] + from.y * old[3] - to.y * h, top, top + fullHeight - h), w, h,
+            clamp(old[0] + from.x * old[2] - to.x * w, left - marginX, left + fullWidth - w + marginX),
+            clamp(old[1] + from.y * old[3] - to.y * h, top - marginY, top + fullHeight - h + marginY), w, h,
         ];
         if (next.some((n, i) => Math.abs(n - current.current[i]) > .001)) apply(next);
     }
@@ -45,11 +47,12 @@ export function useMapCamera(initial: MapView, onMove: () => void, plotRef: RefO
         onMove();
         reframe(current.current, center, center, scale);
     }
-    function reset(next: MapView) {
+    function reset(next: MapView, overview = next) {
         drag.current = null;
         touchBase.current = null;
         setDragging(false);
-        extent.current = next;
+        extent.current = overview;
+        revealed.current = false;
         onMove();
         apply(next);
     }
@@ -108,7 +111,7 @@ export function useMapCamera(initial: MapView, onMove: () => void, plotRef: RefO
     function down(e: PointerEvent<HTMLDivElement>) {
         if (e.pointerType === 'touch') return;
         swallowClick.current = false;
-        if (e.button !== 0 || !zoomed || !(e.target instanceof Element) || e.target.closest('button, a, [data-city-peek]')) return;
+        if (e.button !== 0 || !(e.target instanceof Element) || e.target.closest('button, a, [data-city-peek]')) return;
         drag.current = { id: e.pointerId, view: current.current, from: point(e) };
         dragged.current = false;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -143,11 +146,11 @@ export function useMapCamera(initial: MapView, onMove: () => void, plotRef: RefO
         if (e.key === '+' || e.key === '=' || e.key === '-') {
             e.preventDefault();
             zoom(e.key === '-' ? 1 / zoomStep : zoomStep);
-        } else if (zoomed && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
             e.preventDefault();
             onMove();
             reframe(current.current, center, { x: .5 + (e.key === 'ArrowLeft' ? .16 : e.key === 'ArrowRight' ? -.16 : 0), y: .5 + (e.key === 'ArrowUp' ? .16 : e.key === 'ArrowDown' ? -.16 : 0) }, 1);
         }
     }
-    return { view, zoomed, maxed, expanded, dragging, reset, zoomIn: () => zoom(zoomStep), zoomOut: () => zoom(1 / zoomStep), plotEvents: { onPointerDown: down, onPointerMove: move, onPointerUp: end, onPointerCancel: end, onLostPointerCapture: end, onClickCapture: click, onKeyDown: key } };
+    return { view, zoomed, maxed, moved, expanded, dragging, reset, zoomIn: () => zoom(zoomStep), zoomOut: () => zoom(1 / zoomStep), plotEvents: { onPointerDown: down, onPointerMove: move, onPointerUp: end, onPointerCancel: end, onLostPointerCapture: end, onClickCapture: click, onKeyDown: key } };
 }
