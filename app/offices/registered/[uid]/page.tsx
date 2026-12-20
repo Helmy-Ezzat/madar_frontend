@@ -65,6 +65,7 @@ export default async function RegisteredOfficePage({ params, searchParams }: Pro
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd) }} />
 
             <OfficeProfileHeader
+                publicCover
                 registeredMobile
                 name={office.name}
                 licenseNumber={office.licenseNumber}
@@ -72,7 +73,10 @@ export default async function RegisteredOfficePage({ params, searchParams }: Pro
                 description={office.description}
                 city={office.city}
                 lastPublishedAt={jobs[0]?.published_at}
-                chips={office.officeVerified ? <VerifiedTick className="w-4 h-4 sm:w-[18px] sm:h-[18px]" /> : undefined}
+                chips={<span className="inline-flex items-center gap-1 rounded-full bg-primary-tint px-2.5 py-0.5 text-xs font-medium text-primary-deep">
+                    {office.officeVerified && <VerifiedTick className="size-4" />}
+                    {office.officeVerified ? "مكتب موثّق على مدار" : "مكتب مسجّل على مدار"}
+                </span>}
             >
                 <OfficeFollowButton kind="registered" officeKey={office.uid} />
             </OfficeProfileHeader>
