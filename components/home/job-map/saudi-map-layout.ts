@@ -55,8 +55,8 @@ export function placeMarkers<T extends { lat: number; lng: number }>(markers: T[
     for (const marker of markers) {
         const p = project(marker), x = (p.x - left) / w * width, y = (p.y - top) / h * height;
         const visible = x >= 0 && x <= width && y >= 0 && y <= height;
-        const keepX = (n: number) => Math.max(25, Math.min(width - 25, n));
-        const keepY = (n: number) => Math.max(24, Math.min(height - 32, n));
+        const keepX = (n: number) => Math.max(44, Math.min(width - 44, n));
+        const keepY = (n: number) => Math.max(24, Math.min(height - 44, n));
         const choices = [[0, 0], [0, -51], [54, 0], [-54, 0], [0, 51], [54, -51], [-54, -51], [54, 51], [-54, 51], [104, 0], [-104, 0]];
         const candidates = choices.map(([dx, dy]) => [keepX(x + dx), keepY(y + dy)]);
         const [px, py] = visible ? candidates.find(([cx, cy]) => placed.every(p => !p.visible || Math.abs(cx - p.x) >= 52 || Math.abs(cy - p.y) >= 50)) ?? candidates[0] : [x, y];
