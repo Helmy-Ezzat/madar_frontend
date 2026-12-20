@@ -100,8 +100,17 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
     }, []);
     useLayoutEffect(() => {
         if (!size.width) return;
+        const map = basemap.current;
+        if (!map) return;
         const [left, top, width, height] = view;
-        basemap.current?.setView(unproject(left + width / 2, top + height / 2), Math.log2(size.width / width), { animate: false });
+        const target = unproject(left + width / 2, top + height / 2);
+        const zoom = Math.log2(size.width / width);
+        if (Math.abs(map.getZoom() - zoom) < .000001) {
+            // Keep the existing raster pane and move it with the overlays while dragging.
+            map.panBy(map.project(target, zoom).subtract(map.project(map.getCenter(), zoom)), { animate: false });
+        } else {
+            map.setView(target, zoom, { animate: false });
+        }
     }, [view, size]);
     const overlayPoints = [
         ...(!expanded ? grouped.map(group => ({ ...areas[group.key], group })) : []),
@@ -121,7 +130,7 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
                     <button data-map-reset type="button" aria-disabled={!canReset} onClick={() => { if (canReset) setZoom(null); }} className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 px-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-200 ${canReset ? 'text-white hover:bg-white/10' : 'text-blue-200'}`}><RotateCcw size={14} aria-hidden /> الخريطة الكاملة</button>
                 </div>
             </div>
-            <div ref={plotRef} data-map-plot role="group" aria-label="منطقة الخريطة. استخدم زائد وناقص للتكبير والتصغير والأسهم للتحريك" tabIndex={0} {...camera.plotEvents} className={`relative isolate aspect-[1.36] select-none overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-200 ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`} style={{ touchAction: 'pan-y', backgroundColor: '#e6ebeb' }}>
+            <div ref={plotRef} data-map-plot role="group" aria-label="منطقة الخريطة. استخدم زائد وناقص للتكبير والتصغير والأسهم للتحريك" tabIndex={0} {...camera.plotEvents} className={`relative isolate aspect-[1.36] touch-none select-none overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-200 ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`} style={{ backgroundColor: '#e6ebeb' }}>
                 <div ref={mapLayer} className="pointer-events-none absolute inset-0 z-0" aria-hidden="true" data-basemap dir="ltr" />
                 {tilesUnavailable && <p role="status" className="pointer-events-none absolute inset-x-0 top-2 mx-auto w-fit rounded-md bg-white px-2 py-1 text-xs text-slate-800 shadow">الخريطة مش متاحة دلوقتي، تقدر تختار مدينة</p>}
                 <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] size-full">
@@ -146,7 +155,7 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
                 })}
                 {!dragging && peekCard}
             </div>
-            <p className="hidden border-t border-blue-300/15 px-4 py-1.5 text-[11px] leading-relaxed text-blue-200 [@media(any-pointer:coarse)]:block">حرّك الخريطة وكبّر بإصبعين</p>
+            <p className="hidden border-t border-blue-300/15 px-4 py-1.5 text-[11px] leading-relaxed text-blue-200 [@media(any-pointer:coarse)]:block">حرّك الخريطة بصباع واحد وكبّر بصباعين. مرّر الصفحة من برّه الخريطة.</p>
             <div className="flex flex-wrap items-center justify-between gap-x-3 border-t border-blue-300/15 px-4 py-1 text-[11px] text-blue-100 sm:px-5">
                 <a className="inline-flex min-h-8 items-center underline underline-offset-2 hover:text-white" href="https://www.openstreetmap.org/copyright" dir="ltr" lang="en">© OpenStreetMap contributors</a>
                 <a className="inline-flex min-h-8 items-center underline underline-offset-2 hover:text-white" href="https://www.openstreetmap.org/fixthemap">بلّغ عن مشكلة في الخريطة</a>
