@@ -153,7 +153,7 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
                     const group = areas[key];
                     const count = members.reduce((total, city) => total + city.count, 0);
                     return <button key={key} type="button" data-region-marker aria-label={`تكبير ${group.label}: ${format.format(count)} وظيفة في ${members.length} مدن`} onClick={event => { event.currentTarget.closest('[data-map-shell]')?.querySelector<HTMLElement>('[data-map-reset]')?.focus({ preventScroll: true }); setZoom(key); }} style={{ left: x, top: y }} className="group absolute z-[9] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#081732] sm:size-12">
-                        <JobPin pulse={showPinPulse} index={index} /><span className="pointer-events-none absolute top-full mt-0.5 whitespace-nowrap rounded bg-[#081732]/95 px-1.5 py-0.5 text-[10px] sm:text-xs">{group.label}</span>
+                        <JobPin pulse={showPinPulse} index={index} />
                     </button>;
                 })}
                 {markers.map(({ marker, x, y, visible }, index) => {
@@ -161,7 +161,6 @@ export default function SaudiJobsMap({ cities, selected, onSelect, previewId, on
                     const { city } = marker;
                     return <button key={city.id} type="button" data-city-marker onPointerEnter={event => { if (!dragging) onCityEnter(city, event.currentTarget, event.pointerType); }} onPointerLeave={onCityLeave} onClick={event => onSelect(city, event.currentTarget)} aria-haspopup="dialog" aria-expanded={selected === city.id} aria-controls={selected === city.id ? previewId : undefined} aria-label={`${city.name}: ${format.format(city.count)} وظيفة`} style={{ left: x, top: y }} className="group absolute z-10 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white outline-offset-2 hover:z-20 focus-visible:outline-2 focus-visible:outline-[#081732] aria-expanded:z-20 aria-expanded:outline-2 aria-expanded:outline-cyan-800">
                         <JobPin city pulse={showPinPulse} index={index} />
-                        <span className="pointer-events-none absolute top-full whitespace-nowrap rounded bg-[#081732]/95 px-1.5 py-0.5 text-[10px] font-semibold sm:text-xs">{city.name}</span>
                     </button>;
                 })}
                 {!dragging && peekCard}
