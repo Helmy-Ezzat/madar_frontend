@@ -10,6 +10,7 @@ import AdminSectionLayout from "./_components/AdminSectionLayout";
 import JobsList from "./_components/JobsList";
 import SeekersPanel from "./_components/SeekersPanel";
 import OfficeClaimsPanel from "./_components/OfficeClaimsPanel";
+import { officeClaimsEnabled, officeClaimsDisabledMessage } from "@/lib/office-claims-enabled";
 import OfficesList from "./_components/OfficesList";
 import { EmptyState, formatDateTime, ListError, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_HEADER, StickyLabel, STICKY_HEADER_OFFSET, SELECT_COLUMN, type ActionDef, type AdminAction } from "./_components/adminShared";
 import { useAuth } from "@/contexts/AuthContext";
@@ -446,7 +447,7 @@ function AdminDashboard({ initialSection }: { initialSection: AdminSection }) {
                 {section === "admins" && (
                     <InfoNote small>الأدمن بيقدر يدير المكاتب والوظايف والسجل من اللوحة دي. الإضافة بإيميل حساب مسجل على مدار، ومينفعش تشيل نفسك أو آخر أدمن.</InfoNote>
                 )}
-                {section === "office-claims" ? <OfficeClaimsPanel onDecision={refreshCounts} /> : section === "seekers" ? <SeekersPanel key={user?.uid} /> : <>
+                {section === "office-claims" ? (officeClaimsEnabled ? <OfficeClaimsPanel onDecision={refreshCounts} /> : <InfoNote>{officeClaimsDisabledMessage}</InfoNote>) : section === "seekers" ? <SeekersPanel key={user?.uid} /> : <>
                 <AdminTableFrame
                         standalone={section === "audit"}
                         title={section === "offices" ? "المكاتب المسجلة" : section === "admins" ? "الأدمن" : "الوظائف"}
