@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState, type RefObject, type Keybo
 export type MapView = readonly [number, number, number, number];
 type Point = { x: number; y: number };
 type TouchSample = { at: Point; from: Point; span: number; fingers: 1 | 2 };
-type Gesture = TouchSample & { view: MapView };
+type Gesture = TouchSample & { view: MapView; anchor?: Point };
 const overviewZoomLimit = 8;
 const regionalZoomRoom = 3;
 const zoomStep = 1.3;
@@ -15,7 +15,11 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const local = ({ x, y }: Point, rect: DOMRect) => ({ x: (x - rect.left) / rect.width, y: (y - rect.top) / rect.height });
 const point = (e: { clientX: number; clientY: number }) => ({ x: e.clientX, y: e.clientY });
 
-export function useMapCamera(initial: MapView, onMove: () => void, plotRef: RefObject<HTMLDivElement | null>) {
+function citiesRevealed(view: MapView, overview: MapView, previous: boolean) {
+    return overview[2] / view[2] >= (previous ? 1.49 : 1.65);
+}
+
+export function useMapCamera(initial: MapView, onMove: () => void, plotRef: RefObject<HTMLDivElement | null>, keepPinVisible: (view: MapView, expanded: boolean, anchor?: Point) => { view: MapView; anchor?: Point }) {
     const [{ view, full, minimum, moved, expanded }, render] = useState({ view: initial, full: initial[2], minimum: initial[2] / overviewZoomLimit, moved: false, expanded: false });
     const current = useRef(initial);
     const extent = useRef(initial);
@@ -29,26 +33,30 @@ export function useMapCamera(initial: MapView, onMove: () => void, plotRef: RefO
 
     function apply(next: MapView) {
         const width = extent.current[2];
-        const scale = width / next[2];
-        revealed.current = scale >= (revealed.current ? 1.49 : 1.65);
+        revealed.current = citiesRevealed(next, extent.current, revealed.current);
         current.current = next;
         render({ view: next, full: width, minimum: minimumWidth.current, moved: Math.abs(next[0] - extent.current[0]) > .02 || Math.abs(next[1] - extent.current[1]) > .02, expanded: revealed.current });
     }
-    function reframe(old: MapView, from: Point, to: Point, scale: number) {
+    function reframe(old: MapView, from: Point, to: Point, scale: number, zooming = false, gesture?: Gesture) {
         const [left, top, fullWidth, fullHeight] = extent.current;
         const w = clamp(old[2] / scale, minimumWidth.current, fullWidth);
         const h = fullHeight * (w / fullWidth);
         const marginX = fullWidth * .18;
         const marginY = fullHeight * .18;
-        const next: MapView = [
+        let next: MapView = [
             clamp(old[0] + from.x * old[2] - to.x * w, left - marginX, left + fullWidth - w + marginX),
             clamp(old[1] + from.y * old[3] - to.y * h, top - marginY, top + fullHeight - h + marginY), w, h,
         ];
+        if (zooming && Math.abs(next[2] - current.current[2]) > .001) {
+            const result = keepPinVisible(next, citiesRevealed(next, extent.current, revealed.current), gesture?.anchor);
+            next = [clamp(result.view[0], left - marginX, left + fullWidth - w + marginX), clamp(result.view[1], top - marginY, top + fullHeight - h + marginY), w, h];
+            if (gesture) gesture.anchor = result.anchor;
+        }
         if (next.some((n, i) => Math.abs(n - current.current[i]) > .001)) apply(next);
     }
     function zoom(scale: number) {
         onMove();
-        reframe(current.current, center, center, scale);
+        reframe(current.current, center, center, scale, true);
     }
     function reset(next: MapView, overview = next) {
         drag.current = null;
@@ -62,7 +70,7 @@ export function useMapCamera(initial: MapView, onMove: () => void, plotRef: RefO
         apply(next);
     }
     const interruptHover = useEffectEvent(() => onMove());
-    const touchReframe = useEffectEvent((base: Gesture, to: Point, span: number) => reframe(base.view, base.from, to, span / base.span));
+    const touchReframe = useEffectEvent((base: Gesture, to: Point, span: number) => reframe(base.view, base.from, to, span / base.span, base.fingers === 2 && Math.abs(span - base.span) > 3, base));
     useEffect(() => {
         const plot = plotRef.current;
         if (!plot) return;
