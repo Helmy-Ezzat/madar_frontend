@@ -1,11 +1,14 @@
 import OfficeFollowButton from "@/app/offices/_components/OfficeFollowButton";
 import type { Metadata } from "next";
+import { officePageTitle } from "@/lib/office-seo";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTelegramOffice } from "@/services/officeService";
 import { getJobs } from "@/services/jobService";
 import { JobProvider } from "@/app/jobs/_context/JobContext";
 import OfficeJobsGrid from "../_components/OfficeJobsGrid";
+import OfficeClaimButton from "../_components/OfficeClaimButton";
+import OfficePublicContact from "../_components/OfficePublicContact";
 import OfficeProfileHeader from "../_components/OfficeProfileHeader";
 import UnclaimedOfficeChip from "@/components/UnclaimedOfficeChip";
 import BackLink from "@/components/BackLink";
@@ -17,7 +20,7 @@ const PAGE_SIZE = 12;
 
 type Props = {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ page?: string }>;
+    searchParams: Promise<{ page?: string; claim?: string }>;
 };
 
 const pageOf = (raw?: string) => Math.max(1, Math.floor(Number(raw)) || 1);
@@ -28,11 +31,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     const office = await getTelegramOffice(slug);
     if (!office) return { title: "مكتب غير متاح", robots: { index: false, follow: false } };
 
-    const title = `وظائف ${office.name}`;
+    const title = officePageTitle(office.name, office.city);
     const description = `${office.jobCount} وظيفة منشورة من ${office.name} (ترخيص رقم ${office.licenseNumber}). تصفح أحدث وظائف المكتب وقدّم عليها من مدار.`;
     const url = page > 1 ? `${BASE}/offices/${slug}?page=${page}` : `${BASE}/offices/${slug}`;
     return {
-        title,
+        title: { absolute: title },
         description,
         alternates: { canonical: url },
         openGraph: { title, description, url, type: "website", locale: "ar_EG", siteName: "مدار" },
@@ -42,7 +45,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function OfficePage({ params, searchParams }: Props) {
     const { slug } = await params;
-    const page = pageOf((await searchParams).page);
+    const query = await searchParams;
+    const page = pageOf(query.page);
     const office = await getTelegramOffice(slug);
     if (!office) notFound();
 
@@ -99,7 +103,6 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(j) }} />
             ))}
 
-            {/* TODO: Add office claims only with license and ownership verification. Generic registration does not link this Telegram page. */}
             <OfficeProfileHeader
                 publicCover
                 name={office.name}
@@ -113,11 +116,16 @@ export default async function OfficePage({ params, searchParams }: Props) {
                 jobCount={office.jobCount}
                 lastPublishedAt={jobs[0]?.published_at}
                 description={office.description}
+                city={office.city}
                 unclaimedMobile={office.claimStatus === "unclaimed"}
-                chips={office.claimStatus === "unclaimed" ? <UnclaimedOfficeChip /> : undefined}
+                chips={office.claimStatus === "unclaimed" ? <UnclaimedOfficeChip /> : office.ownerUid ? <span className="rounded-full bg-primary-tint px-2.5 py-0.5 text-xs font-medium text-primary-deep">مكتب مسجّل على مدار</span> : undefined}
             >
-                <OfficeFollowButton kind="telegram" officeKey={office.slug} />
+                <div className="flex flex-wrap items-center gap-2 empty:hidden">
+                    <OfficeFollowButton kind="telegram" officeKey={office.slug} />
+                    {office.claimStatus === 'unclaimed' && <OfficeClaimButton slug={office.slug} officeName={office.name} autoOpen={query.claim === '1'} />}
+                </div>
             </OfficeProfileHeader>
+            <OfficePublicContact {...office} />
 
             <section aria-labelledby="office-jobs-heading">
                 <h2 id="office-jobs-heading" className="mb-4 text-xl font-bold text-text-main md:text-2xl">وظائف المكتب</h2>

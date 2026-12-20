@@ -1,5 +1,6 @@
 "use client";
 
+import { officeClaimReturn } from "@/lib/office-claim-route";
 import Button from "@/components/Button";
 import { useState, type FormEvent } from "react";
 import BackLink from "@/components/BackLink";
@@ -36,7 +37,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      router.push("/");
+      router.push(officeClaimReturn(window.location.search) ?? "/");
     } catch (err: unknown) {
       const message =
         friendlyAuthError(err, "حدث خطأ أثناء تسجيل الدخول");
@@ -51,7 +52,7 @@ export default function LoginPage() {
     setGoogleLoading(true);
     try {
       await loginWithGoogle();
-      router.push("/");
+      router.push(officeClaimReturn(window.location.search) ?? "/");
     } catch (err: unknown) {
       const message =
         friendlyAuthError(err, "حدث خطأ أثناء تسجيل الدخول بجوجل");

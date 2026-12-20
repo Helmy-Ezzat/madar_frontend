@@ -18,6 +18,9 @@ const TITLES: Record<UserNotificationItem["type"], string> = {
     office_rejected: "تم رفض طلب اعتماد مكتبك",
     office_suspended: "تم إيقاف حساب مكتبك",
     office_reactivated: "تم إعادة تفعيل حساب مكتبك",
+    office_claim_requested: "طلب ملكية مكتب جديد",
+    office_claim_approved: "تم قبول طلب ملكية مكتبك",
+    office_claim_rejected: "تم رفض طلب ملكية مكتبك",
     new_application: "تقديم جديد على وظيفة",
 };
 
@@ -47,6 +50,7 @@ export default function NotificationBell({
     };
     const readAll = markAllRead;
 
+    const inboxLink = active?.type === "office_claim_requested" ? "/admin?section=office-claims" : null;
     const applicantLink = active?.type === "new_application" && /^[0-9a-f]{24}$/i.test(active.jobId)
         ? `/dashboard?applicants=${encodeURIComponent(active.jobId)}` : null;
 
@@ -88,11 +92,11 @@ export default function NotificationBell({
                                 )}
                                 {active.type !== "admin_removed" && (
                                     <BackOriginLink
-                                        href={applicantLink ?? (active.type === "job_approved" ? `/jobs/${active.jobId}` : active.type === "admin_granted" ? "/admin" : "/dashboard")}
+                                        href={inboxLink ?? applicantLink ?? (active.type === "job_approved" ? `/jobs/${active.jobId}` : active.type === "admin_granted" ? "/admin" : "/dashboard")}
                                         onClick={close}
                                         className={`${BUTTON_VARIANTS.primary} text-sm font-bold text-center rounded-lg py-2 transition`}
                                     >
-                                        {applicantLink ? "افتح قائمة المتقدمين" : active.type === "job_approved" ? "افتح الوظيفة" : active.type === "admin_granted" ? "افتح لوحة الإدارة" : "افتح لوحة التحكم"}
+                                        {inboxLink ? "افتح طلبات ملكية المكاتب" : applicantLink ? "افتح قائمة المتقدمين" : active.type === "job_approved" ? "افتح الوظيفة" : active.type === "admin_granted" ? "افتح لوحة الإدارة" : "افتح لوحة التحكم"}
                                     </BackOriginLink>
                                 )}
                             </div>

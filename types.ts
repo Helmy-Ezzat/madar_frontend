@@ -59,6 +59,10 @@ export interface GetJobsArgs {
 }
 
 export interface RegisteredOfficePublic {
+    address?: string;
+    mapsUrl?: string;
+    website?: string;
+    whatsapp?: string;
     description?: string;
     city?: string;
     uid: string;
@@ -70,6 +74,13 @@ export interface RegisteredOfficePublic {
 }
 
 export interface TelegramOfficePublic {
+    ownerUid?: string;
+    officeVerified?: boolean;
+    address?: string;
+    mapsUrl?: string;
+    website?: string;
+    whatsapp?: string;
+    city?: string;
     slug: string;
     name: string;
     aliases: string[];

@@ -37,7 +37,7 @@ export interface OfficeJobPayload {
   summary: string;
 }
 
-export type EditableOfficeProfile = { description: string; city: string };
+export type EditableOfficeProfile = { description: string; city: string; address: string; mapsUrl: string; website: string; whatsapp: string };
 
 export const updateMyOfficeProfile = (profile: Partial<EditableOfficeProfile>): Promise<{ changed?: boolean; data: EditableOfficeProfile }> =>
   authedFetch('/auth/me/office-profile', { method: 'PATCH', body: JSON.stringify(profile) });
@@ -142,6 +142,7 @@ export interface AdminCounts {
   pendingOffices: number;
   pendingJobs: number;
   newApplications: number;
+  pendingOfficeClaims?: number;
 }
 
 export const adminGetCounts = (): Promise<{ data?: AdminCounts }> =>
@@ -279,7 +280,7 @@ export const closeOfficeJob = (id: string, closed: boolean = true) =>
 // In-site notifications (bell)
 export interface UserNotificationItem {
   _id: string;
-  type: "job_approved" | "job_rejected" | "job_suspended" | "admin_granted" | "admin_removed" | "office_approved" | "office_rejected" | "office_suspended" | "office_reactivated" | "new_application";
+  type: "job_approved" | "job_rejected" | "job_suspended" | "admin_granted" | "admin_removed" | "office_approved" | "office_rejected" | "office_suspended" | "office_reactivated" | "new_application" | "office_claim_requested" | "office_claim_approved" | "office_claim_rejected";
   jobId: string; // '' for account-level notifications (admin_granted/admin_removed)
   jobTitle: string;
   reason: string;
@@ -356,3 +357,10 @@ export const adminAddChannel = (body: { link: string; officeName: string; licens
   authedFetch("/admin/telegram-channels", { method: "POST", body: JSON.stringify(body) });
 export const adminUpdateChannel = (id: string, body: { enabled?: boolean; officeName?: string }) =>
   authedFetch(`/admin/telegram-channels/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+
+export type OfficeClaimStatus = { status: 'pending' | 'approved' | 'rejected'; reason: string; createdAt?: string; decidedAt?: string };
+export type AdminOfficeClaim = OfficeClaimStatus & { _id: string; officeSlug: string; officeName: string; licenseNumber: string; claimantName: string; claimantEmail: string };
+export const myOfficeClaim = (slug: string): Promise<{ data: OfficeClaimStatus | null }> => authedFetch(`/auth/me/office-claims/${encodeURIComponent(slug)}`);
+export const submitOfficeClaim = (slug: string, licenseNumber: string): Promise<{ data: OfficeClaimStatus }> => authedFetch(`/auth/me/office-claims/${encodeURIComponent(slug)}`, { method: 'POST', body: JSON.stringify({ licenseNumber }) });
+export const adminOfficeClaims = (status: OfficeClaimStatus['status'], page: number): Promise<{ data: AdminOfficeClaim[]; total: number }> => authedFetch(`/admin/office-claims?${new URLSearchParams({ status, page: String(page) })}`);
+export const adminDecideOfficeClaim = (id: string, decision: 'approved' | 'rejected', reason: string, ownershipVerified: boolean) => authedFetch(`/admin/office-claims/${encodeURIComponent(id)}/decide`, { method: 'POST', body: JSON.stringify({ decision, reason, ownershipVerified }) });
