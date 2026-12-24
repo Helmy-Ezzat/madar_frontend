@@ -3,6 +3,7 @@
 import { Download, Eye, MessageCircle } from "lucide-react";
 import DropdownMenu, { type DropdownItem } from "@/components/DropdownMenu";
 import CvPreview from "./CvPreview";
+import ApplicantAvatar from "./ApplicantAvatar";
 import { useState } from "react";
 import { STICKY_BODY, STICKY_CELL, STICKY_HEADER, StickyLabel, TABLE_ROW, TD, TH, TableScroll } from "@/components/TableScroll";
 import { useToast } from "@/components/Toast";
@@ -15,6 +16,7 @@ export interface Applicant {
     phone: string;
     whatsappContactDeclared?: boolean;
     hasCv?: boolean;
+    hasAvatar?: boolean;
     note: string;
     applicantEmail: string;
     createdAt: string;
@@ -72,7 +74,10 @@ export default function ApplicantsTable({ jobId, applicants, showScrollHint }: {
                         return (
                             <tr key={applicant._id} className={TABLE_ROW}>
                                 <th scope="row" className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`} title={applicant.name}>
-                                    <StickyLabel>{applicant.name || unavailable}</StickyLabel>
+                                    <div className="flex min-w-0 items-center gap-2">
+                                        <ApplicantAvatar jobId={jobId} applicationId={applicant._id} hasAvatar={applicant.hasAvatar} />
+                                        <StickyLabel>{applicant.name || unavailable}</StickyLabel>
+                                    </div>
                                 </th>
                                 <td className={TD}>{applicant.phone ? <bdi dir="ltr" className="whitespace-nowrap tabular-nums">{displayDigits(applicant.phone)}</bdi> : unavailable}</td>
                                 <td className={`${TD} [overflow-wrap:anywhere]`}>{applicant.applicantEmail ? <bdi dir="ltr">{applicant.applicantEmail}</bdi> : unavailable}</td>
