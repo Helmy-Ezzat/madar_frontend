@@ -16,6 +16,7 @@ export default function ProfilePhotoEditor({ kind, ownerUid, hasPhoto, busy, onB
     onChange: (removed: boolean) => void;
 }) {
     const [image, setImage] = useState<HTMLImageElement | null>(null);
+    const [fileName, setFileName] = useState('');
     const [crop, setCrop] = useState(INITIAL_CROP);
     const [decoding, setDecoding] = useState(false);
     const [confirmRemove, setConfirmRemove] = useState(false);
@@ -39,11 +40,16 @@ export default function ProfilePhotoEditor({ kind, ownerUid, hasPhoto, busy, onB
         const attempt = ++selection.current;
         setDecoding(true);
         setImage(null);
+        setFileName('');
         setError('');
         setConfirmRemove(false);
         try {
             const next = await decodeProfilePhoto(file);
-            if (attempt === selection.current) { setCrop(INITIAL_CROP); setImage(next); }
+            if (attempt === selection.current) {
+                setCrop(INITIAL_CROP);
+                setImage(next);
+                setFileName(file.name);
+            }
             else URL.revokeObjectURL(next.src);
         } catch (err) {
             if (attempt === selection.current) setError(err instanceof Error ? err.message : 'معرفناش نفتح الصورة.');
@@ -83,10 +89,16 @@ export default function ProfilePhotoEditor({ kind, ownerUid, hasPhoto, busy, onB
         <form className="flex flex-col gap-4" onSubmit={event => { event.preventDefault(); void commit(false); }} aria-busy={busy || decoding} noValidate>
             <p className="text-sm leading-relaxed text-text-body">{kind === 'avatar' ? 'لو ضفت صورة، هتظهر جنب اسمك للمكاتب اللي قدمت عندها. تقدر تمسحها في أي وقت.' : 'الغلاف بيظهر لك أنت بس.'}</p>
             <div className="space-y-1">
-                <label htmlFor="select-profile-photo" className="text-sm font-semibold text-text-main">ملف الصورة</label>
-                <input ref={picker} id="select-profile-photo" type="file" accept={ALLOWED_PROFILE_PHOTO_TYPES} disabled={busy} aria-describedby={error ? 'profile-photo-error' : 'profile-photo-formats'}
-                    onChange={event => { void selectPhoto(event.currentTarget.files?.[0]); event.currentTarget.value = ''; }}
-                    className="block w-full rounded-lg border border-border px-3 py-2 text-sm file:me-3 file:rounded-md file:border-0 file:bg-primary-tint file:px-2 file:py-1 file:font-semibold file:text-primary" />
+                <div className="flex min-w-0 items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm">
+                    <label htmlFor="select-profile-photo" className="relative shrink-0 rounded-md bg-primary-tint px-3 py-2 font-semibold text-primary focus-within:outline-2 focus-within:outline-primary">
+                        اختار صورة
+                        <input ref={picker} id="select-profile-photo" type="file" accept={ALLOWED_PROFILE_PHOTO_TYPES} disabled={busy}
+                            aria-describedby={error ? 'profile-photo-error' : 'profile-photo-formats'}
+                            onChange={event => { void selectPhoto(event.currentTarget.files?.[0]); event.currentTarget.value = ''; }}
+                            className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
+                    </label>
+                    <bdi className="min-w-0 truncate text-text-body" aria-live="polite">{fileName || 'مفيش صورة مختارة'}</bdi>
+                </div>
                 <p id="profile-photo-formats" className="text-xs text-text-muted" dir="auto">JPG، PNG أو WebP، لحد 12 ميجابايت.</p>
                 {error && <p id="profile-photo-error" className="text-sm text-red-700" role="alert">{error}</p>}
             </div>
