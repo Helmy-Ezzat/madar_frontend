@@ -39,6 +39,15 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
   const titles = job.job_info.job_titles?.map((title: string | { text: string }) =>
     typeof title === "object" ? title.text : title
   ) ?? [];
+  const officeInitial = job.company_name?.trim().charAt(0);
+  const officeAvatar = (
+    <span aria-hidden="true"
+      className={`${compact ? "w-10" : "w-14"} grid aspect-square shrink-0 select-none place-items-center
+        rounded-full bg-primary-tint text-xl font-bold text-primary`}
+    >
+      {officeInitial || <Building2 size={compact ? 20 : 24} strokeWidth={1.5} />}
+    </span>
+  );
   return (
     <article
       className={`
@@ -67,14 +76,10 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
         <div className="flex items-center gap-1">
           {officeHref ? (
             <BackOriginLink href={officeHref} onClick={(e) => e.stopPropagation()} className="pointer-events-auto shrink-0" aria-label={`صفحة ${job.company_name}`}>
-              <div className={`${compact ? "w-10" : "w-14"} aspect-square rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100 hover:text-primary hover:border-primary transition-colors`}>
-                <Building2 size={compact ? 20 : 24} strokeWidth={1.5} />
-              </div>
+              {officeAvatar}
             </BackOriginLink>
           ) : (
-            <div className={`${compact ? "w-10" : "w-14"} aspect-square shrink-0 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100`}>
-              <Building2 size={compact ? 20 : 24} strokeWidth={1.5} />
-            </div>
+            officeAvatar
           )}
           <div className="flex min-w-0 flex-col">
             <div className="flex flex-row items-center gap-1 sm:flex-row">
