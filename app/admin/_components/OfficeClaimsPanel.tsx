@@ -1,5 +1,6 @@
 'use client';
 
+import OfficeAvatar from "@/components/OfficeAvatar";
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import Button from '@/components/Button';
@@ -52,7 +53,7 @@ export default function OfficeClaimsPanel({ onDecision }: { onDecision: () => vo
         {error ? <ListError message={error} onRetry={() => { reset(); setRefresh(n => n + 1); }} /> : !data ? <p role="status" className="p-4 text-sm text-text-muted">جاري تحميل الطلبات…</p> : data.data.length === 0 ? <EmptyState>مفيش طلبات في القائمة دي.</EmptyState> : <ul className="space-y-3">
             {data.data.map(row => <li key={row._id} className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-white p-4 sm:p-5">
                 <div className="min-w-0 space-y-1 text-sm text-text-body">
-                    <Link href={`/offices/${encodeURIComponent(row.officeSlug)}`} className="block w-fit wrap-anywhere font-bold text-primary underline underline-offset-2">{row.officeName}</Link>
+                    <Link href={`/offices/${encodeURIComponent(row.officeSlug)}`} className="flex w-fit items-center gap-2 wrap-anywhere font-bold text-primary underline underline-offset-2"><OfficeAvatar name={row.officeName} identity={{ kind: "telegram", key: row.officeSlug }} className="w-6 text-xs" />{row.officeName}</Link>
                     <p>الترخيص: <bdi>{displayDigits(row.licenseNumber)}</bdi></p>
                     <p className="wrap-anywhere">الحساب: {row.claimantName} <bdi dir="ltr">({row.claimantEmail})</bdi></p>
                     {row.createdAt && <p className="text-xs text-text-muted">{formatDateTime(row.createdAt)}</p>}

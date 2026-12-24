@@ -1,5 +1,6 @@
 "use client";
 
+import OfficeAvatar from "@/components/OfficeAvatar";
 import { displayDigits } from "@/lib/display-digits";
 import { trustTelegramDisplayTitle, TRUST_OFFICE_SLUG } from "@/lib/trust-job-display-name";
 import { useCallback, useEffect, useState } from "react";
@@ -38,6 +39,7 @@ export default function ManagedOffices() {
     const [channels, setChannels] = useState<AdminTelegramChannel[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<string | null>(null);
+    const [photoRevision, setPhotoRevision] = useState<Record<string, number>>({});
     const [photoEdit, setPhotoEdit] = useState<{ office: AdminTelegramOffice; kind: ProfilePhotoKind } | null>(null);
     const [pending, setPending] = useState<Pending>(null);
 
@@ -160,7 +162,7 @@ export default function ManagedOffices() {
                             {offices.map((o) => (
                                 <tr key={o._id} className={TABLE_ROW}>
                                     <th scope="row" title={o.name} className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`}>
-                                        <BackOriginLink href={`/offices/${o.slug}`} className="block min-w-0 hover:text-primary hover:underline"><StickyLabel>{displayDigits(o.name)}</StickyLabel></BackOriginLink>
+                                        <BackOriginLink href={`/offices/${o.slug}`} className="flex min-w-0 items-center gap-1.5 hover:text-primary hover:underline"><OfficeAvatar key={photoRevision[o.slug] ?? 0} name={o.name} identity={o.status === "approved" ? { kind: "telegram", key: o.slug } : undefined} className="w-6 text-xs" /><StickyLabel>{displayDigits(o.name)}</StickyLabel></BackOriginLink>
                                         <span className="mt-1 block w-fit rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-text-muted">غير مسجل · مصدره تليجرام</span>
                                     </th>
                                     <td className={`${TD} break-words`}><bdi dir="ltr">{displayDigits(o.licenseNumber || "—")}</bdi></td>
@@ -223,7 +225,10 @@ export default function ManagedOffices() {
                     </table>
                 </TableScroll>
             )}
-            {photoEdit && <TelegramOfficePhotoDialog slug={photoEdit.office.slug} name={photoEdit.office.name} kind={photoEdit.kind} onClose={() => setPhotoEdit(null)} />}
+            {photoEdit && <TelegramOfficePhotoDialog slug={photoEdit.office.slug} name={photoEdit.office.name} kind={photoEdit.kind} onClose={() => setPhotoEdit(null)} onChange={() => {
+                const slug = photoEdit.office.slug;
+                setPhotoRevision(current => ({ ...current, [slug]: (current[slug] ?? 0) + 1 }));
+            }} />}
             <ConfirmDialog
                 open={!!pending}
                 title={pending?.kind === "delete"

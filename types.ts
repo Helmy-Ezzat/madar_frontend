@@ -7,6 +7,8 @@ export interface JobInfo {
     summary?: string;
 }
 
+export type OfficeAvatarIdentity = { kind: 'registered' | 'telegram'; key: string };
+
 export interface Job {
     _id: string;
     channel_title: string;
@@ -14,6 +16,7 @@ export interface Job {
     company_name: string;
     /** Optional job-specific label on saved-job responses; company_name is the official identity. */
     officeDisplayName?: string;
+    officeAvatar?: OfficeAvatarIdentity;
     license_number: string;
     source_link: string;
     message_id: number;
@@ -91,6 +94,7 @@ export interface TelegramOfficePublic {
 }
 
 export interface Office {
+    officeAvatar?: OfficeAvatarIdentity;
     name: string;
     jobCount: number;
     description: string;

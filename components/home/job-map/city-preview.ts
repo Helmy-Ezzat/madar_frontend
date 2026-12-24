@@ -1,5 +1,6 @@
+import type { OfficeAvatarIdentity } from "@/types";
 export const cityPreviewLimit = 4;
-export type CityJob = { id: string; title: string; company: string; channel?: string };
+export type CityJob = { id: string; title: string; company: string; channel?: string; officeAvatar?: OfficeAvatarIdentity };
 
 export async function loadCityJobs(city: string, signal: AbortSignal): Promise<CityJob[]> {
     const query = new URLSearchParams({ city });

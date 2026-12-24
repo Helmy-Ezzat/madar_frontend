@@ -1,11 +1,13 @@
 "use client";
+import OfficeAvatar from "@/components/OfficeAvatar";
+import { jobOfficeAvatar } from "@/lib/office-avatar";
 import { displayDigits } from "@/lib/display-digits";
 import { memo, useMemo } from "react";
 import BackOriginLink from "@/components/BackOriginLink";
 import { fromNow } from "@/lib/date-utils";
 import { Job } from "@/types";
 import { useSearchParams } from "next/navigation";
-import { Building2, MapPin, Wallet } from "lucide-react";
+import { MapPin, Wallet } from "lucide-react";
 import { useJobContext } from "../_context/JobContext";
 import JobCardChannelLabel from "./JobCardChannelLabel";
 import { JobCardTitle } from "./JobCardTitle";
@@ -39,15 +41,8 @@ function JobCard({ job, compact = false }: { job: Job; compact?: boolean }) {
   const titles = job.job_info.job_titles?.map((title: string | { text: string }) =>
     typeof title === "object" ? title.text : title
   ) ?? [];
-  const officeInitial = job.company_name?.trim().charAt(0);
-  const officeAvatar = (
-    <span aria-hidden="true"
-      className={`${compact ? "w-10" : "w-14"} grid aspect-square shrink-0 select-none place-items-center
-        rounded-full bg-primary-tint text-xl font-bold text-primary`}
-    >
-      {officeInitial || <Building2 size={compact ? 20 : 24} strokeWidth={1.5} />}
-    </span>
-  );
+  const officeAvatar = <OfficeAvatar name={job.office?.name ?? job.company_name} identity={jobOfficeAvatar(job)}
+    className={`${compact ? "w-10" : "w-14"} text-xl`} />;
   return (
     <article
       className={`

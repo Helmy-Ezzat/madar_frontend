@@ -1,11 +1,6 @@
 import type { Office, TelegramOfficePublic, RegisteredOfficePublic } from "@/types";
 import { registeredOfficeTag, telegramOfficeTag } from "@/lib/public-cache-tags";
 
-export function publicOfficePhotoBase(kind: 'registered' | 'telegram', key: string) {
-    const collection = kind === 'registered' ? 'registered-offices' : 'offices';
-    return `${process.env.NEXT_PUBLIC_API_URL}/jobs/${collection}/${encodeURIComponent(key)}/photos`;
-}
-
 export const getOffices = async (): Promise<Office[]> => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout (HF cold start)

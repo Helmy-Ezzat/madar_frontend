@@ -1,3 +1,4 @@
+import OfficeAvatar from "@/components/OfficeAvatar";
 import Link from "next/link";
 import { getOffices } from "@/services/officeService";
 import { pluralAr, nouns } from "@/lib/arabicPlural";
@@ -32,6 +33,7 @@ export default async function OfficesSection() {
                             href={`/jobs?company=${encodeURIComponent(office.name)}`}
                             className="block bg-surface border border-border rounded-xl p-5 text-center hover:border-primary hover:shadow-md transition-all duration-200"
                         >
+                            <OfficeAvatar name={office.name} identity={office.officeAvatar} className="mx-auto mb-2 w-10 text-base" />
                             <h3 className="font-semibold text-text-main text-sm md:text-base mb-2 line-clamp-2">
                                 {office.name}
                             </h3>

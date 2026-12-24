@@ -1,3 +1,4 @@
+import type { OfficeAvatarIdentity } from "@/types";
 "use client";
 
 import { auth } from "@/lib/firebase";
@@ -10,6 +11,7 @@ export interface MyApplication {
   jobId: string;
   title: string;
   office: string;
+  officeAvatar?: OfficeAvatarIdentity;
   location: string;
   appliedAt: string;
   jobStatus: string;

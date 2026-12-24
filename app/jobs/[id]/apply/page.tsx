@@ -1,5 +1,7 @@
 "use client";
 
+import OfficeAvatar from "@/components/OfficeAvatar";
+import { jobOfficeAvatar } from "@/lib/office-avatar";
 import { trustJobDisplayName } from "@/lib/trust-job-display-name";
 import { displayDigits } from "@/lib/display-digits";
 import { useCallback, useEffect, useState } from "react";
@@ -147,9 +149,7 @@ export default function ApplyPage() {
                 <BackLink href={`/jobs/${jobId}`} />
                 {/* Job summary */}
                 <div className="bg-white border border-border rounded-2xl p-5 flex items-start gap-3">
-                    <div className="w-11 h-11 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
-                        <Building2 className="w-5 h-5" />
-                    </div>
+                    <OfficeAvatar name={job.office?.name ?? job.company_name} identity={jobOfficeAvatar(job)} className="w-11 text-lg" />
                     <div className="flex flex-col gap-1">
                         <p className="font-bold text-text-main">{displayDigits(job.job_info?.job_titles?.[0])}</p>
                         <div className="text-text-body text-sm flex items-center gap-2 flex-wrap">

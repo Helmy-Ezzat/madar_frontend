@@ -1,8 +1,9 @@
 'use client';
 
+import OfficeAvatar from "@/components/OfficeAvatar";
 import Link from 'next/link';
 import { useLayoutEffect, useRef } from 'react';
-import { ArrowLeft, Building2, X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { JobCardTitle } from '@/app/jobs/_components/JobCardTitle';
 import MarkerHighlight from '@/components/MarkerHighlight';
 import JobCardChannelLabel from '@/app/jobs/_components/JobCardChannelLabel';
@@ -110,7 +111,7 @@ export default function CityJobsDialog({ preview, id, onDismiss }: { preview: Ci
                             <Link href={`/jobs/${encodeURIComponent(job.id)}`} className="group flex min-h-[4.25rem] items-center gap-2 rounded-2xl border border-border bg-background px-3 py-2.5 shadow-sm transition-colors hover:border-primary hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary">
                                 <div className="min-w-0 flex-1">
                                     <JobCardTitle titles={[job.title]} as="h4" />
-                                    {job.company && <div className="mt-0.5 flex items-start gap-1.5"><Building2 size={15} aria-hidden className="mt-0.5 shrink-0 text-text-light" /><div className="min-w-0"><span className="block wrap-anywhere text-sm font-semibold text-text-main">{job.company}</span>{job.channel && <JobCardChannelLabel>{job.channel}</JobCardChannelLabel>}</div></div>}
+                                    {job.company && <div className="mt-0.5 flex items-start gap-1.5"><OfficeAvatar name={job.company} identity={job.officeAvatar} className="w-6 text-xs" /><div className="min-w-0"><span className="block wrap-anywhere text-sm font-semibold text-text-main">{job.company}</span>{job.channel && <JobCardChannelLabel>{job.channel}</JobCardChannelLabel>}</div></div>}
                                 </div>
                                 <ArrowLeft size={16} aria-hidden className="shrink-0 text-text-light group-hover:text-primary" />
                             </Link>

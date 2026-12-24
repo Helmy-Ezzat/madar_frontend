@@ -1,5 +1,6 @@
 'use client';
 
+import OfficeAvatar from "@/components/OfficeAvatar";
 import Link from 'next/link';
 import { ArrowLeft, X } from 'lucide-react';
 import { cityJobsUrl } from './city-jobs-url';
@@ -19,7 +20,7 @@ export default function CityJobsPeek({ value, close, hold, release }: { value: C
         <div aria-busy={!failed && !jobs} className="min-h-0 overflow-y-auto overscroll-contain">
             {failed ? <p className="px-1 py-2 text-sm text-slate-700">مقدرناش نحمّل المعاينة.</p> : !jobs ? <p className="px-1 py-2 text-sm text-slate-700">جاري تحميل أحدث الوظائف…</p> : !jobs.length ? <p className="px-1 py-2 text-sm text-slate-700">مفيش وظائف مطابقة دلوقتي.</p> : <ul className="space-y-1">
                 {jobs.slice(0, 2).map(job => <li key={job.id}><Link href={`/jobs/${encodeURIComponent(job.id)}`} className="group flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-1.5 hover:border-primary hover:bg-primary-tint focus-visible:outline-2 focus-visible:outline-primary">
-                    <div className="min-w-0 flex-1"><span className="block wrap-anywhere text-sm font-bold leading-snug text-slate-900">{job.title}</span>{job.company && <span className="block truncate text-xs text-slate-600">{job.company}</span>}</div><ArrowLeft size={15} aria-hidden className="shrink-0 text-primary" />
+                    <div className="min-w-0 flex-1"><span className="block wrap-anywhere text-sm font-bold leading-snug text-slate-900">{job.title}</span>{job.company && <span className="flex items-center gap-1.5 text-xs text-slate-600"><OfficeAvatar name={job.company} identity={job.officeAvatar} className="w-5 text-[10px]" /><span className="truncate">{job.company}</span></span>}</div><ArrowLeft size={15} aria-hidden className="shrink-0 text-primary" />
                 </Link></li>)}
             </ul>}
         </div>

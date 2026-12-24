@@ -1,9 +1,10 @@
+import { publicOfficePhotoBase } from "@/lib/office-avatar";
 import OfficeFollowButton from "@/app/offices/_components/OfficeFollowButton";
 import type { Metadata } from "next";
 import { officePageTitle } from "@/lib/office-seo";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getRegisteredOffice, publicOfficePhotoBase } from "@/services/officeService";
+import { getRegisteredOffice } from "@/services/officeService";
 import { getJobs } from "@/services/jobService";
 import { JobProvider } from "@/app/jobs/_context/JobContext";
 import OfficeJobsGrid from "../../_components/OfficeJobsGrid";

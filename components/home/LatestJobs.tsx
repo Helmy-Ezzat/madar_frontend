@@ -1,3 +1,5 @@
+import OfficeAvatar from "@/components/OfficeAvatar";
+import { jobOfficeAvatar } from "@/lib/office-avatar";
 import { displayDigits } from "@/lib/display-digits";
 import ShareJobButton from "@/components/ShareJobButton";
 import JobImageButton from "@/components/JobImageButton";
@@ -7,7 +9,7 @@ import Link from "next/link";
 import BackOriginLink from "@/components/BackOriginLink";
 import { getJobs } from "@/services/jobService";
 import { fromNow } from "@/lib/date-utils";
-import { Building2, MapPin, Wallet } from "lucide-react";
+import { MapPin, Wallet } from "lucide-react";
 import type { Job } from "@/types";
 import { JobCardTitle } from "@/app/jobs/_components/JobCardTitle";
 import MarkerHighlight from "../MarkerHighlight";
@@ -59,7 +61,7 @@ export default async function LatestJobs() {
                                 </div>
 
                                 <div className="flex items-start gap-2">
-                                    <Building2 className="mt-0.5 w-4 h-4 text-text-light shrink-0" />
+                                    <OfficeAvatar name={job.office?.name ?? job.company_name} identity={jobOfficeAvatar(job)} className="w-6 text-xs" />
                                     <div className="flex min-w-0 flex-col">
                                         <div className="flex min-w-0 items-center gap-2">
                                             <span className="truncate text-sm font-semibold text-text-main">{job.company_name}</span>

@@ -1,7 +1,8 @@
 "use client";
 
 import { displayDigits } from "@/lib/display-digits";
-import { Building2 } from "lucide-react";
+import OfficeAvatar from "@/components/OfficeAvatar";
+import { jobOfficeAvatar } from "@/lib/office-avatar";
 import { Job } from "@/types";
 import { fromNow } from "@/lib/date-utils";
 import JobDetailsCloseButton from "./JobDetailsCloseButton";
@@ -70,9 +71,7 @@ export default function JobDetailsHeader({ job, onClose, statusCheck = "current"
             {/* Channel Info */}
 
             <div className="flex items-center gap-2.5">
-                <div className="w-14 aspect-square shrink-0 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100">
-                    <Building2 size={24} strokeWidth={1.5} />
-                </div>
+                <OfficeAvatar name={job.office?.name ?? job.company_name} identity={jobOfficeAvatar(job)} className="w-14 text-xl" />
                 <div className="flex flex-col">
                     <div className="flex flex-row items-center gap-1 sm:flex-row">
                         <strong className={`text-base font-bold ${sourceOfficeTitle ? "min-w-0" : "truncate max-w-[240px] sm:max-w-none"}`}>

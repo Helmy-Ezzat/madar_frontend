@@ -1,12 +1,14 @@
 "use client";
 
+import OfficeAvatar from "@/components/OfficeAvatar";
+import { jobOfficeAvatar } from "@/lib/office-avatar";
 import { displayDigits } from "@/lib/display-digits";
 import VerifiedTick from "@/components/VerifiedTick";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import BackOriginLink from "@/components/BackOriginLink";
 import { useRouter } from "next/navigation";
-import { BriefcaseBusiness, Building2, Heart, LogIn, MapPin, Wallet } from "lucide-react";
+import { BriefcaseBusiness, Heart, LogIn, MapPin, Wallet } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSavedJobs } from "@/contexts/SavedJobsContext";
 import { fetchSavedJobs, type SavedJobEntry } from "@/services/savedJobsService";
@@ -125,9 +127,7 @@ export default function SavedJobsPage() {
                   <JobCardTitle titles={titles} />
                 </div>
                 <div className="flex items-center gap-1">
-                  <div className="w-12 aspect-square shrink-0 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100">
-                    <Building2 size={20} strokeWidth={1.5} />
-                  </div>
+                  <OfficeAvatar name={job.office?.name ?? job.company_name} identity={jobOfficeAvatar(job)} className="w-12 text-lg" />
                   <div className="flex min-w-0 flex-col">
                     <div className="flex flex-row items-center gap-1">
                       <strong className="text-base font-bold truncate max-w-[240px] sm:max-w-none">

@@ -1,3 +1,4 @@
+import { jobOfficeAvatar } from "@/lib/office-avatar";
 import { saudiCities } from '@/components/home/job-map/saudi-map-data';
 import { cityPreviewLimit, type CityJob } from '@/components/home/job-map/city-preview';
 import { trustCardChannelLabel, trustJobDisplayName } from '@/lib/trust-job-display-name';
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
         if (!data.success || data.data?.metadata?.limit !== cityPreviewLimit || !Array.isArray(data.data.jobs)) return json(null, 502);
         const jobs = (data.data.jobs as Job[]).slice(0, cityPreviewLimit).map((job): CityJob => ({
             id: job._id, title: job.job_info?.job_titles?.[0] || 'وظيفة شاغرة',
-            company: job.company_name || '', channel: trustCardChannelLabel(trustJobDisplayName(job)),
+            officeAvatar: jobOfficeAvatar(job), company: job.company_name || '', channel: trustCardChannelLabel(trustJobDisplayName(job)),
         }));
         return json({ jobs });
     } catch {

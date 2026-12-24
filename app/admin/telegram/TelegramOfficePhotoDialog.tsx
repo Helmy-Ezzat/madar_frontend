@@ -10,8 +10,8 @@ import { ProfilePhotoImage } from '@/components/ProfilePhotoControls';
 import Button from '@/components/Button';
 import { useToast } from '@/components/Toast';
 
-export default function TelegramOfficePhotoDialog({ slug, name, kind, onClose }: {
-    slug: string; name: string; kind: ProfilePhotoKind; onClose: () => void;
+export default function TelegramOfficePhotoDialog({ slug, name, kind, onClose, onChange }: {
+    slug: string; name: string; kind: ProfilePhotoKind; onClose: () => void; onChange: () => void;
 }) {
     const { user } = useAuth();
     const uid = user?.uid ?? '';
@@ -34,6 +34,7 @@ export default function TelegramOfficePhotoDialog({ slug, name, kind, onClose }:
             kind, target: { telegramSlug: slug }, ownerUid: uid, hasPhoto: !!photo.url, busy, onBusy: setBusy,
             onChange: removed => {
                 toast(removed ? 'الصورة اتمسحت.' : 'الصورة اتحفظت.');
+                if (kind === "avatar") onChange();
                 onClose();
             },
         } : undefined} />;
