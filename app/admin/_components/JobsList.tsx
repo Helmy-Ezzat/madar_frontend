@@ -1,5 +1,6 @@
 "use client";
 
+import OfficeAvatar from "@/components/OfficeAvatar";
 import { displayDigits } from "@/lib/display-digits";
 import { memo } from "react";
 import Modal from "@/components/Modal";
@@ -77,6 +78,7 @@ const JobRow = memo(function JobRow({ job, selected, busy, onSelect, onOpen, onA
             <th scope="row" title={title} className={`${STICKY_BODY} ${STICKY_CELL_OFFSET} sticky-cell-edge`}><StickyLabel>{displayDigits(title)}</StickyLabel></th>
             <td className={TD}>
                 <span className="inline-flex items-center gap-2 flex-nowrap md:flex-wrap whitespace-nowrap">
+                    <OfficeAvatar name={job.company_name} identity={job.officeAvatar} className="w-6 text-xs" />
                     {displayDigits(job.officeDisplayName ?? job.company_name)}
                     {job.office_verified === true && <VerifiedTick />}
                 </span>

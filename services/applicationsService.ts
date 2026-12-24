@@ -1,5 +1,7 @@
 "use client";
 
+import type { OfficeAvatarIdentity } from "@/types";
+
 import { auth } from "@/lib/firebase";
 
 const API_BASE_URL =
@@ -10,6 +12,7 @@ export interface MyApplication {
   jobId: string;
   title: string;
   office: string;
+  officeAvatar?: OfficeAvatarIdentity;
   location: string;
   appliedAt: string;
   jobStatus: string;

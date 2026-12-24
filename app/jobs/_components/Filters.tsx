@@ -1,3 +1,4 @@
+import OfficeAvatar from "@/components/OfficeAvatar";
 import { Fragment } from "react";
 import TrustSourceFilter from "./TrustSourceFilter";
 import { TRUST_OFFICE_LICENSE, TRUST_OFFICE_NAME } from "@/lib/trust-job-display-name";
@@ -29,6 +30,7 @@ export default async function Filters() {
                         <Fragment key={office.name}>
                             <FilterCheckbox
                                 label={office.name}
+                                leading={<OfficeAvatar name={office.name} identity={office.officeAvatar} className="w-6 text-xs" />}
                                 count={office.jobCount}
                                 value={office.name}
                                 paramName="company"

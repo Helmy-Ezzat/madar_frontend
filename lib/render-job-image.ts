@@ -43,6 +43,16 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, limit:
     return [...lines.slice(0, limit - 1), `${last}…`];
 }
 
+async function loadOfficeLogo(src?: string): Promise<ImageBitmap | undefined> {
+    if (!src) return;
+    try {
+        const response = await fetch(src, { credentials: "omit", signal: AbortSignal.timeout(3500) });
+        if (response.ok && response.headers.get("content-type") === "image/webp") {
+            return await createImageBitmap(await response.blob());
+        }
+    } catch { /* Keep the share image available if the logo cannot be fetched or decoded. */ }
+}
+
 export async function renderJobImage(data: JobImageData): Promise<File> {
     const style = getComputedStyle(document.body);
     const family = style.fontFamily;
@@ -52,7 +62,10 @@ export async function renderJobImage(data: JobImageData): Promise<File> {
     const font = (weight: number, size: number) => `${weight} ${size}px ${family}`;
     const sample = `مدار إعلان وظيفة المكتب الموقع الراتب رابط ${data.title} ${data.office} ${data.location} ${data.salary} 0123456789`;
     // A missing web font should not stop the export; Canvas still has the site's CSS fallbacks.
-    await Promise.allSettled([document.fonts.load(font(600, 32), sample), document.fonts.load(font(700, 66), sample)]);
+    const [, logo] = await Promise.all([
+        Promise.allSettled([document.fonts.load(font(600, 32), sample), document.fonts.load(font(700, 66), sample)]),
+        loadOfficeLogo(data.officeLogo),
+    ]);
 
     const canvas = document.createElement("canvas");
     canvas.width = WIDTH;
@@ -69,7 +82,11 @@ export async function renderJobImage(data: JobImageData): Promise<File> {
     ctx.font = font(700, 66);
     const titles = wrap(ctx, data.title, inner, 4);
     ctx.font = font(600, 36);
-    const rows = columns.map(([label, value]) => ({ label, lines: wrap(ctx, value || "غير مذكور", inner, 3) }));
+    const logoSize = 68;
+    const logoGap = 20;
+    const showLogo = !!(logo || data.officeInitial);
+    const officeWidth = inner - (showLogo ? logoSize + logoGap : 0);
+    const rows = columns.map(([label, value], i) => ({ label, lines: wrap(ctx, value || "غير مذكور", i === 0 ? officeWidth : inner, 3) }));
     const titleBox = 126 + titles.length * 82;
     const rowsHeight = rows.reduce((sum, row) => sum + 69 + row.lines.length * 49, 0);
     canvas.height = 168 + titleBox + 32 + rowsHeight + 30 + 246 + EDGE;
@@ -102,8 +119,31 @@ export async function renderJobImage(data: JobImageData): Promise<File> {
     let y = 168 + titleBox + 32;
     rect(EDGE, y, WIDTH - EDGE * 2, rowsHeight, 30, "#FFFFFF");
     for (const [i, row] of rows.entries()) {
-        rtl(row.label, right - ins, y + 43, 28, 700, accent);
-        row.lines.forEach((line, j) => rtl(line, right - ins, y + 90 + j * 49, 36, 600, "#172554"));
+        const icon = i === 0 && showLogo;
+        const textRight = right - ins - (icon ? logoSize + logoGap : 0);
+        if (icon) {
+            const x = right - ins - logoSize;
+            const top = y + 25;
+            if (logo) {
+                const side = Math.min(logo.width, logo.height);
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(x + logoSize / 2, top + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.drawImage(logo, (logo.width - side) / 2, (logo.height - side) / 2, side, side, x, top, logoSize, logoSize);
+                ctx.restore();
+                logo.close();
+            } else {
+                rect(x, top, logoSize, logoSize, logoSize / 2, tint);
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.font = font(700, 37);
+                ctx.fillStyle = accent;
+                ctx.fillText(data.officeInitial, x + logoSize / 2, top + logoSize / 2);
+            }
+        }
+        rtl(row.label, textRight, y + 43, 28, 700, accent);
+        row.lines.forEach((line, j) => rtl(line, textRight, y + 90 + j * 49, 36, 600, "#172554"));
         y += 69 + row.lines.length * 49;
         if (i < rows.length - 1) {
             ctx.fillStyle = "#E2E8F0";

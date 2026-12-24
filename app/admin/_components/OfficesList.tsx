@@ -1,5 +1,6 @@
 "use client";
 
+import OfficeAvatar from "@/components/OfficeAvatar";
 import { displayDigits } from "@/lib/display-digits";
 import { memo } from "react";
 import VerifiedTick from "@/components/VerifiedTick";
@@ -21,6 +22,7 @@ const OfficeRow = memo(function OfficeRow({ office, busy, onAction }: RowProps) 
         <tr className={TABLE_ROW}>
             <th scope="row" title={name} className={`${STICKY_BODY} ${STICKY_CELL} sticky-cell-edge`}>
                 <span className="flex items-center gap-1">
+                    <OfficeAvatar name={name} identity={office.officeAvatar} className="w-6 text-xs" />
                     <StickyLabel>{displayDigits(name)}</StickyLabel>
                     {office.officeVerified === true && <VerifiedTick />}
                 </span>

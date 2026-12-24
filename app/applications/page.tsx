@@ -1,10 +1,11 @@
 "use client";
 
+import OfficeAvatar from "@/components/OfficeAvatar";
 import { displayDigits } from "@/lib/display-digits";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import BackOriginLink from "@/components/BackOriginLink";
-import { BriefcaseBusiness, Building2, FileText, LogIn, MapPin } from "lucide-react";
+import { BriefcaseBusiness, FileText, LogIn, MapPin } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getMyApplications, type MyApplication } from "@/services/applicationsService";
 import { fromNow } from "@/lib/date-utils";
@@ -89,7 +90,7 @@ export default function MyApplicationsPage() {
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-body">
                 {a.office && (
                   <span className="inline-flex items-center gap-1">
-                    <Building2 className="w-4 h-4 text-slate-400" />
+                    <OfficeAvatar name={a.office} identity={a.officeAvatar} className="w-6 text-xs" />
                     {displayDigits(a.office)}
                   </span>
                 )}

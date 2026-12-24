@@ -110,6 +110,7 @@ export const getAppliedState = (jobId: string) =>
 
 // Admin
 export interface AdminOffice {
+  officeAvatar?: import("@/types").OfficeAvatarIdentity;
   _id: string;
   email: string;
   displayName: string;
@@ -206,6 +207,7 @@ export const adminRejectOffice = (id: string, reason?: string) =>
   authedFetch(`/admin/offices/${id}/reject`, { method: "POST", body: JSON.stringify({ reason }) });
 
 export interface AdminJob {
+    officeAvatar?: import("@/types").OfficeAvatarIdentity;
     _id: string;
     company_name: string;
     officeDisplayName?: string;

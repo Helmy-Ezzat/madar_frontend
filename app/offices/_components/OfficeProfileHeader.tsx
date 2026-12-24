@@ -1,9 +1,10 @@
+import OfficeAvatar from "@/components/OfficeAvatar";
 import { displayDigits } from "@/lib/display-digits";
 import { ReactNode } from "react";
 import { fromNow } from "@/lib/date-utils";
 import { twMerge } from "tailwind-merge";
 import ProfileCoverHeader from "@/components/ProfileCoverHeader";
-import OfficePublicPhoto from "./OfficePublicPhoto";
+import OfficePublicPhoto from "@/components/OfficePublicPhoto";
 
 /** Shared office profile header: avatar initial, name, license, chips,
  *  job count + last publish, optional description and a banner slot. */
@@ -48,7 +49,7 @@ export default function OfficeProfileHeader({
     if (publicCover) {
         return (
             <ProfileCoverHeader office name={name} avatarAction={avatarAction} bannerAction={bannerAction}
-                avatar={photoBase ? <OfficePublicPhoto src={`${photoBase}/avatar`} fallback={name.trim().charAt(0)} /> : avatar}
+                avatar={photoBase ? <OfficeAvatar src={`${photoBase}/avatar`} name={name} fill /> : avatar}
                 banner={photoBase ? <OfficePublicPhoto src={`${photoBase}/cover`} /> : banner} details={<>
                 {(licenseNumber || chips || actions) && <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     {licenseNumber && <span className="text-xs text-text-muted">(ترخيص رقم {displayDigits(licenseNumber)})</span>}
@@ -76,7 +77,7 @@ export default function OfficeProfileHeader({
         <header className={twMerge("bg-white rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col gap-4", compactMobile && "max-sm:p-4 max-sm:gap-3")}>
             <div className={twMerge("flex items-center gap-4", compactMobile && "max-sm:items-start max-sm:gap-3")}>
                 <div aria-hidden="true" className={twMerge("w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full bg-primary-tint flex items-center justify-center text-primary text-3xl sm:text-4xl font-bold select-none", compactMobile && "max-sm:size-11 max-sm:text-xl")}>
-                    {name.trim().charAt(0)}
+                    <OfficeAvatar name={name} fill />
                 </div>
                 <div className={twMerge("flex flex-col gap-1.5 min-w-0", compactMobile && "max-sm:flex-1")}>
                     <div className={twMerge("flex items-center gap-1.5 min-w-0", unclaimedMobile && "max-sm:contents", registeredMobile && "max-sm:items-start")}>
