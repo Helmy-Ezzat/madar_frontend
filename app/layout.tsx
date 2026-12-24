@@ -79,7 +79,7 @@ export default function RootLayout({
   return (
     <html lang="ar">
       <body
-        className={`${plexSansArabic.variable} ${plexSans.variable} antialiased bg-slate-50 flex flex-col`} dir="rtl"
+        className={`${plexSansArabic.variable} ${plexSans.variable} antialiased bg-slate-50 flex flex-col min-h-dvh`} dir="rtl"
       >
         <AuthProvider>
           <SavedJobsProvider>
