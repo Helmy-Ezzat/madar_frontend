@@ -15,7 +15,7 @@ export default function ProfileCoverHeader({ name, initials, avatar, banner, ava
         <header data-office-profile-cover={office || undefined} className="flex flex-col gap-3 border-b border-border pb-5 sm:gap-4">
             <div className="relative">
                 <div aria-hidden="true" data-office-cover-band={office || undefined}
-                    className={`overflow-hidden rounded-t-2xl rounded-b-sm bg-linear-to-l from-[#CDDAFF] via-[#DEE7FF] to-primary-tint ${office && !banner && !bannerAction ? 'h-20 sm:h-28' : 'aspect-[8/3] w-full'}`}>
+                    className={`overflow-hidden rounded-t-2xl rounded-b-sm bg-linear-to-l from-[#CDDAFF] via-[#DEE7FF] to-primary-tint ${office && !bannerAction ? 'h-20 sm:h-28 has-[img[data-loaded]]:h-auto has-[img[data-loaded]]:aspect-[8/3]' : 'aspect-[8/3] w-full'}`}>
                     {banner}
                 </div>
                 {bannerAction && <div className="absolute z-10 end-2 bottom-2 sm:end-4 sm:bottom-4">{bannerAction}</div>}
