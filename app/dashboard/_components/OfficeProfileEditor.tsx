@@ -7,10 +7,12 @@ import Modal from "@/components/Modal";
 import FloatingInput from "@/components/FloatingInput";
 import { normalizeOfficeProfileField, officeProfileErrors, officeProfileFields, officeProfileLimits, type OfficeProfileField } from '@/lib/office-profile-fields';
 import OfficePublicContact from '../../offices/_components/OfficePublicContact';
+import ProfilePhotoControls from "@/components/ProfilePhotoControls";
 import OfficeProfileHeader from "../../offices/_components/OfficeProfileHeader";
 import { updateMyOfficeProfile, type EditableOfficeProfile } from "@/services/officeDashboardService";
 
-export default function OfficeProfileEditor({ initial, name, licenseNumber, jobCount, chips }: {
+export default function OfficeProfileEditor({ uid, initial, name, licenseNumber, jobCount, chips }: {
+    uid: string;
     initial: EditableOfficeProfile;
     name: string;
     licenseNumber: string;
@@ -57,7 +59,9 @@ export default function OfficeProfileEditor({ initial, name, licenseNumber, jobC
     }
 
     return <>
-        <OfficeProfileHeader
+        <ProfilePhotoControls scope="office" uid={uid}>{photos => <OfficeProfileHeader
+            {...photos}
+            publicCover
             name={name}
             licenseNumber={licenseNumber}
             jobCount={jobCount}
@@ -67,7 +71,7 @@ export default function OfficeProfileEditor({ initial, name, licenseNumber, jobC
             city={saved.city.trim() || undefined}
             description={saved.description.trim() || undefined}
             actions={<Button id="office-profile-edit-trigger" variant="info" aria-haspopup="dialog" aria-label="تعديل بيانات المكتب" className="min-h-11 shrink-0 gap-1.5 px-2.5 text-sm font-semibold" onClick={() => { setDraft(saved); setError(""); setStatus(""); setEditing(true); }}><Pencil aria-hidden="true" className="size-4 shrink-0" />تعديل</Button>}
-        />
+        />}</ProfilePhotoControls>
         <OfficePublicContact {...saved} />
         <Modal open={editing} title="تعديل بيانات المكتب" onClose={dismiss}>
         <form onSubmit={save} aria-busy={saving} className="flex flex-col gap-4">

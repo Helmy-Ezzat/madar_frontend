@@ -5,6 +5,8 @@ import { trustTelegramDisplayTitle, TRUST_OFFICE_SLUG } from "@/lib/trust-job-di
 import { useCallback, useEffect, useState } from "react";
 import BackOriginLink from "@/components/BackOriginLink";
 import { Loader2, Pause, Play, Plus } from "lucide-react";
+import type { ProfilePhotoKind } from "@/lib/profile-photo";
+import TelegramOfficePhotoDialog from "./TelegramOfficePhotoDialog";
 import DropdownMenu from "@/components/DropdownMenu";
 import StatusBadge from "@/components/StatusBadge";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -36,6 +38,7 @@ export default function ManagedOffices() {
     const [channels, setChannels] = useState<AdminTelegramChannel[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<string | null>(null);
+    const [photoEdit, setPhotoEdit] = useState<{ office: AdminTelegramOffice; kind: ProfilePhotoKind } | null>(null);
     const [pending, setPending] = useState<Pending>(null);
 
     const [addOpen, setAddOpen] = useState(false);
@@ -207,6 +210,8 @@ export default function ManagedOffices() {
                                                 o.status === "suspended"
                                                     ? { key: "unsuspend", label: "إظهار على الموقع", tone: "primary", onSelect: () => run(() => adminUnsuspendTelegramOffice(o._id), o._id) }
                                                     : { key: "suspend", label: "إخفاء من الموقع", tone: "warn", onSelect: () => setPending({ office: o, kind: "suspend" }) },
+                                                { key: "logo", label: "تعديل الشعار", tone: "info", onSelect: () => setPhotoEdit({ office: o, kind: "avatar" }) },
+                                                { key: "cover", label: "تعديل الغلاف", tone: "info", onSelect: () => setPhotoEdit({ office: o, kind: "cover" }) },
                                                 { key: "rename", label: "تعديل الاسم", tone: "info", onSelect: () => { setFormError(null); setEdit(o); setEditName(o.name); } },
                                                 { key: "delete", label: "حذف نهائي", tone: "danger", onSelect: () => setPending({ office: o, kind: "delete" }) },
                                             ]}
@@ -218,6 +223,7 @@ export default function ManagedOffices() {
                     </table>
                 </TableScroll>
             )}
+            {photoEdit && <TelegramOfficePhotoDialog slug={photoEdit.office.slug} name={photoEdit.office.name} kind={photoEdit.kind} onClose={() => setPhotoEdit(null)} />}
             <ConfirmDialog
                 open={!!pending}
                 title={pending?.kind === "delete"

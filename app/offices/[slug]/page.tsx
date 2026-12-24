@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { officePageTitle } from "@/lib/office-seo";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getTelegramOffice } from "@/services/officeService";
+import { getTelegramOffice, publicOfficePhotoBase } from "@/services/officeService";
 import { getJobs } from "@/services/jobService";
 import { JobProvider } from "@/app/jobs/_context/JobContext";
 import OfficeJobsGrid from "../_components/OfficeJobsGrid";
@@ -107,6 +107,7 @@ export default async function OfficePage({ params, searchParams }: Props) {
 
             <OfficeProfileHeader
                 publicCover
+                photoBase={publicOfficePhotoBase("telegram", office.slug)}
                 name={office.name}
                 subtitle={office.slug === TRUST_OFFICE_SLUG && office.licenseNumber === TRUST_OFFICE_LICENSE ? (
                     <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs leading-relaxed text-slate-600" aria-label="القنوات المتخصصة">

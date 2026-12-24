@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -9,6 +10,8 @@ import {
 } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { usePrivatePhoto } from "@/lib/use-private-photo";
+import { getProfilePhoto } from "@/services/seekerPhotoService";
 import {
   loginWithEmail as _loginWithEmail,
   registerWithEmail as _registerWithEmail,
@@ -48,6 +51,8 @@ interface AuthContextValue {
   /** True when the backend sync failed (server waking up, network), so
    *  guards can tell an unverified state apart from verified-not-allowed. */
   dbUserError: boolean;
+  avatar: ReturnType<typeof usePrivatePhoto>;
+  refreshAvatar: () => void;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, displayName: string, officeProfile?: { officeName: string; licenseNumber?: string }) => Promise<void>;
   loginWithGoogle: (officeProfile?: { officeName: string; licenseNumber?: string }) => Promise<void>;
@@ -61,6 +66,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [dbUser, setDbUser] = useState<DbUser | null>(null);
   const [dbUserError, setDbUserError] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [avatarVersion, setAvatarVersion] = useState(0);
+  const uid = user?.uid ?? '';
+  const photoScope = uid && dbUser?.firebaseUid === uid
+    ? dbUser.role === 'user' && !dbUser.isAdmin ? 'seeker'
+      : dbUser.role === 'office' && dbUser.officeStatus === 'approved' ? 'office' : null
+    : null;
+  const loadAvatar = useCallback((signal: AbortSignal) =>
+    photoScope ? getProfilePhoto(photoScope, 'avatar', uid, signal) : Promise.resolve(null), [photoScope, uid]);
+  const avatar = usePrivatePhoto(`${uid}:${photoScope}:${avatarVersion}`, !!photoScope, loadAvatar);
+  const refreshAvatar = useCallback(() => setAvatarVersion(version => version + 1), []);
 
   useEffect(() => {
     if (!auth) {
@@ -127,6 +142,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         dbUser,
         dbUserError,
+        avatar,
+        refreshAvatar,
         loading,
         login,
         register,

@@ -3,6 +3,7 @@ import { ReactNode } from "react";
 import { fromNow } from "@/lib/date-utils";
 import { twMerge } from "tailwind-merge";
 import ProfileCoverHeader from "@/components/ProfileCoverHeader";
+import OfficePublicPhoto from "./OfficePublicPhoto";
 
 /** Shared office profile header: avatar initial, name, license, chips,
  *  job count + last publish, optional description and a banner slot. */
@@ -21,6 +22,8 @@ export default function OfficeProfileHeader({
     unclaimedMobile = false,
     registeredMobile = false,
     publicCover = false,
+    photoBase,
+    avatar, banner, avatarAction, bannerAction,
 }: {
     name: string;
     licenseNumber: string;
@@ -36,18 +39,27 @@ export default function OfficeProfileHeader({
     unclaimedMobile?: boolean;
     registeredMobile?: boolean;
     publicCover?: boolean;
+    photoBase?: string;
+    avatar?: ReactNode;
+    banner?: ReactNode;
+    avatarAction?: ReactNode;
+    bannerAction?: ReactNode;
 }) {
     if (publicCover) {
         return (
-            <ProfileCoverHeader office name={name} details={<>
-                {(licenseNumber || chips) && <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <ProfileCoverHeader office name={name} avatarAction={avatarAction} bannerAction={bannerAction}
+                avatar={photoBase ? <OfficePublicPhoto src={`${photoBase}/avatar`} fallback={name.trim().charAt(0)} /> : avatar}
+                banner={photoBase ? <OfficePublicPhoto src={`${photoBase}/cover`} /> : banner} details={<>
+                {(licenseNumber || chips || actions) && <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     {licenseNumber && <span className="text-xs text-text-muted">(ترخيص رقم {displayDigits(licenseNumber)})</span>}
                     {chips && <span className="inline-flex items-center">{chips}</span>}
+                    {actions}
                 </div>}
                 {subtitle}
             </>}>
                 {children && <div className="px-3 empty:hidden sm:px-5">{children}</div>}
                 <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t border-border px-3 pt-3 text-sm text-text-body sm:px-5">
+                    {ownerView && jobCount === null && <span>الوظائف المنشورة حاليًا</span>}
                     {jobCount !== null && <span>
                         <bdi className="font-semibold">{new Intl.NumberFormat("en-US").format(jobCount)}</bdi>{" "}
                         {unclaimedMobile ? <>إعلان منشور <span className="text-xs">(يشمل الإعلانات المقفولة)</span></> : "وظيفة منشورة"}
