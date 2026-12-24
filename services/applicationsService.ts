@@ -1,5 +1,6 @@
-import type { OfficeAvatarIdentity } from "@/types";
 "use client";
+
+import type { OfficeAvatarIdentity } from "@/types";
 
 import { auth } from "@/lib/firebase";
 
