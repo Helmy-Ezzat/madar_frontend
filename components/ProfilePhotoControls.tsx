@@ -6,8 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { usePrivatePhoto } from '@/lib/use-private-photo';
 import type { ProfilePhotoKind } from '@/lib/profile-photo';
 import { getProfilePhoto, type ProfilePhotoScope } from '@/services/seekerPhotoService';
-import ProfilePhotoEditor from '@/app/profile/_components/ProfilePhotoEditor';
-import Modal from './Modal';
+import ProfilePhotoDialog from '@/app/profile/_components/ProfilePhotoEditor';
 import Button from './Button';
 import { useToast } from './Toast';
 
@@ -34,6 +33,7 @@ export default function ProfilePhotoControls({ scope, uid, children }: {
     const cover = usePrivatePhoto(`${uid}:${version}`, true, loadCover);
     const avatarTitle = scope === 'office' ? 'تعديل شعار المكتب' : 'تعديل الصورة الشخصية';
     const coverTitle = 'تعديل الغلاف';
+    const currentPhoto = editor === 'avatar' ? avatar : cover;
     return <>
         {children({
             avatar: avatar.url ? <ProfilePhotoImage src={avatar.url} /> : undefined,
@@ -49,15 +49,24 @@ export default function ProfilePhotoControls({ scope, uid, children }: {
             معرفناش نحمّل كل الصور.
             <Button variant="info" className="min-h-9 px-3" onClick={() => { refreshAvatar(); setVersion(v => v + 1); }}>حاول تاني</Button>
         </div>}
-        <Modal open={!!editor} title={editor === 'avatar' ? avatarTitle : coverTitle}
-            onClose={() => { if (!busy) setEditor(null); }} onExitComplete={() => trigger.current?.focus({ preventScroll: true })}>
-            {editor && <ProfilePhotoEditor key={editor} kind={editor} target={scope} ownerUid={uid}
-                hasPhoto={!!(editor === 'avatar' ? avatar.url : cover.url)} busy={busy} onBusy={setBusy} onChange={removed => {
+        <ProfilePhotoDialog open={!!editor} title={editor === 'avatar' ? avatarTitle : coverTitle}
+            onClose={() => setEditor(null)} onExitComplete={() => trigger.current?.focus({ preventScroll: true })}
+            fallback={currentPhoto.loading ? <p role="status" className="text-sm text-text-muted">جاري تحميل الصورة...</p>
+                : currentPhoto.failed ? <div role="alert" className="space-y-2 text-sm text-text-body">
+                    <p>معرفناش نحمّل الصورة الحالية.</p>
+                    <Button variant="info" className="min-h-10 px-3" onClick={() => {
+                        if (editor === 'avatar') refreshAvatar();
+                        else setVersion(v => v + 1);
+                    }}>حاول تاني</Button>
+                </div> : null}
+            photo={editor && !currentPhoto.loading && !currentPhoto.failed ? {
+                kind: editor, target: scope, ownerUid: uid, hasPhoto: !!currentPhoto.url, busy, onBusy: setBusy,
+                onChange: removed => {
                     if (editor === 'avatar') refreshAvatar();
                     else setVersion(v => v + 1);
                     setEditor(null);
                     toast(removed ? 'الصورة اتمسحت.' : 'الصورة اتحفظت.');
-                }} />}
-        </Modal>
+                },
+            } : undefined} />
     </>;
 }
