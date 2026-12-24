@@ -11,7 +11,7 @@ import {
     LogOut,
     Bell,
 } from "lucide-react";
-import { LayoutDashboard, ShieldCheck, ChevronDown } from "lucide-react";
+import { LayoutDashboard, ShieldCheck, ChevronDown, UserRound } from "lucide-react";
 import { adminSectionEntries, adminSectionHref, getAdminSection, type AdminSection } from "@/app/admin/_components/admin-sections";
 import Link from "next/link";
 import BackOriginLink from "@/components/BackOriginLink";
@@ -57,6 +57,7 @@ export default function Navbar() {
     const savedCount = user ? savedIds.size : 0;
     const isOffice = !!user && dbUser?.role === "office";
     const isAdmin = dbUser?.isAdmin === true;
+    const isSeeker = !!user && dbUser?.role === "user" && !isAdmin;
     const notif = useOfficeNotifications(isOffice || isAdmin);
     const [bellOpen, setBellOpen] = useState(false);
 
@@ -245,6 +246,12 @@ export default function Navbar() {
                                             </div>
                                         </div>
                                     )}
+                                    {isSeeker && (
+                                        <Link href="/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 py-2.5 px-4 hover:bg-surface-hover transition text-sm">
+                                            <UserRound className="w-4.5 h-4.5 text-slate-400" aria-hidden="true" />
+                                            <span>ملفي الشخصي</span>
+                                        </Link>
+                                    )}
                                     {dbUser?.role !== "office" && (
                                         <Link
                                             href="/applications"
@@ -394,6 +401,9 @@ export default function Navbar() {
                         {sidebarNavItems.map((item) => (
                             <MobileDrawerLink key={item.href} item={item} pathname={pathname} onNavigate={() => setIsOpen(false)} />
                         ))}
+                        {isSeeker && (
+                            <MobileDrawerLink item={{ key: "ملفي الشخصي", href: "/profile", icon: UserRound }} pathname={pathname} onNavigate={() => setIsOpen(false)} />
+                        )}
                         {user && dbUser?.role !== "office" && (
                             <MobileDrawerLink item={{ key: "طلباتي", href: "/applications", icon: FileText }} pathname={pathname} onNavigate={() => setIsOpen(false)} />
                         )}

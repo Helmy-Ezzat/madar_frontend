@@ -60,7 +60,7 @@ export const getOfficeJobApplicants = (jobId: string) =>
 
 export interface OfficeApplicantPage {
   job: { title: string; location: string };
-  rows: { _id: string; name: string; phone: string; whatsappContactDeclared?: boolean; hasCv?: boolean; note: string; applicantEmail: string; createdAt: string }[];
+  rows: { _id: string; name: string; phone: string; whatsappContactDeclared?: boolean; hasCv?: boolean; hasAvatar?: boolean; note: string; applicantEmail: string; createdAt: string }[];
   nextCursor: string | null;
   total?: number;
 }

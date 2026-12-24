@@ -2,6 +2,7 @@ import { displayDigits } from "@/lib/display-digits";
 import { ReactNode } from "react";
 import { fromNow } from "@/lib/date-utils";
 import { twMerge } from "tailwind-merge";
+import ProfileCoverHeader from "@/components/ProfileCoverHeader";
 
 /** Shared office profile header: avatar initial, name, license, chips,
  *  job count + last publish, optional description and a banner slot. */
@@ -38,21 +39,13 @@ export default function OfficeProfileHeader({
 }) {
     if (publicCover) {
         return (
-            <header data-office-profile-cover className="flex flex-col gap-3 border-b border-border pb-5 sm:gap-4">
-                <div aria-hidden="true" data-office-cover-band className="h-20 rounded-t-2xl rounded-b-sm bg-linear-to-l from-[#CDDAFF] via-[#DEE7FF] to-primary-tint sm:h-28" />
-                <div className="relative -mt-10 flex flex-col items-start gap-2 px-3 sm:-mt-12 sm:px-5">
-                    <div aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-tint text-2xl font-bold text-primary ring-4 ring-[#F5F7F9] select-none sm:size-20 sm:text-4xl">
-                        {name.trim().charAt(0)}
-                    </div>
-                    <div className="min-w-0 space-y-1.5">
-                        <h1 className="wrap-anywhere text-xl font-bold sm:text-3xl">{name}</h1>
-                        {(licenseNumber || chips) && <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                            {licenseNumber && <span className="text-xs text-text-muted">(ترخيص رقم {displayDigits(licenseNumber)})</span>}
-                            {chips && <span className="inline-flex items-center">{chips}</span>}
-                        </div>}
-                        {subtitle}
-                    </div>
-                </div>
+            <ProfileCoverHeader office name={name} details={<>
+                {(licenseNumber || chips) && <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    {licenseNumber && <span className="text-xs text-text-muted">(ترخيص رقم {displayDigits(licenseNumber)})</span>}
+                    {chips && <span className="inline-flex items-center">{chips}</span>}
+                </div>}
+                {subtitle}
+            </>}>
                 {children && <div className="px-3 empty:hidden sm:px-5">{children}</div>}
                 <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t border-border px-3 pt-3 text-sm text-text-body sm:px-5">
                     {jobCount !== null && <span>
@@ -63,7 +56,7 @@ export default function OfficeProfileHeader({
                 </div>
                 {city && <p className="wrap-anywhere px-3 text-sm text-text-body sm:px-5"><strong>المدينة:</strong> <bdi>{city}</bdi></p>}
                 {description && <p dir="auto" className="wrap-anywhere whitespace-pre-line px-3 text-sm leading-relaxed text-text-body sm:px-5">{description}</p>}
-            </header>
+            </ProfileCoverHeader>
         );
     }
     const compactMobile = unclaimedMobile || registeredMobile;
