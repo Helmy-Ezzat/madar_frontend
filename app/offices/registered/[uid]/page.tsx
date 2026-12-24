@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { officePageTitle } from "@/lib/office-seo";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getRegisteredOffice } from "@/services/officeService";
+import { getRegisteredOffice, publicOfficePhotoBase } from "@/services/officeService";
 import { getJobs } from "@/services/jobService";
 import { JobProvider } from "@/app/jobs/_context/JobContext";
 import OfficeJobsGrid from "../../_components/OfficeJobsGrid";
@@ -68,6 +68,7 @@ export default async function RegisteredOfficePage({ params, searchParams }: Pro
 
             <OfficeProfileHeader
                 publicCover
+                photoBase={publicOfficePhotoBase("registered", office.uid)}
                 registeredMobile
                 name={office.name}
                 licenseNumber={office.licenseNumber}

@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Button from '@/components/Button';
 import { ALLOWED_PROFILE_PHOTO_TYPES, INITIAL_CROP, decodeProfilePhoto, drawProfileCrop, encodeProfileCrop, type ProfilePhotoKind } from '@/lib/profile-photo';
-import { removeMyProfilePhoto, saveMyProfilePhoto } from '@/services/seekerPhotoService';
+import { removeProfilePhoto, saveProfilePhoto, type ProfilePhotoTarget } from '@/services/seekerPhotoService';
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
-export default function ProfilePhotoEditor({ kind, ownerUid, hasPhoto, busy, onBusy, onChange }: {
+export default function ProfilePhotoEditor({ kind, target, ownerUid, hasPhoto, busy, onBusy, onChange }: {
     kind: ProfilePhotoKind;
+    target: ProfilePhotoTarget;
     ownerUid: string;
     hasPhoto: boolean;
     busy: boolean;
@@ -63,8 +64,8 @@ export default function ProfilePhotoEditor({ kind, ownerUid, hasPhoto, busy, onB
         onBusy(true);
         setError('');
         try {
-            if (remove) await removeMyProfilePhoto(kind, ownerUid);
-            else if (image) await saveMyProfilePhoto(kind, await encodeProfileCrop(image, kind, crop), ownerUid);
+            if (remove) await removeProfilePhoto(target, kind, ownerUid);
+            else if (image) await saveProfilePhoto(target, kind, await encodeProfileCrop(image, kind, crop), ownerUid);
             onChange(remove);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'جرّب تاني.');
@@ -87,7 +88,8 @@ export default function ProfilePhotoEditor({ kind, ownerUid, hasPhoto, busy, onB
 
     return (
         <form className="flex flex-col gap-4" onSubmit={event => { event.preventDefault(); void commit(false); }} aria-busy={busy || decoding} noValidate>
-            <p className="text-sm leading-relaxed text-text-body">{kind === 'avatar' ? 'لو ضفت صورة، هتظهر جنب اسمك للمكاتب اللي قدمت عندها. تقدر تمسحها في أي وقت.' : 'الغلاف بيظهر لك أنت بس.'}</p>
+            <p className="text-sm leading-relaxed text-text-body">{target !== 'seeker' ? 'الصورة هتظهر على صفحة المكتب العامة. استخدم صورة المكتب، مش صورة شخصية.' : kind === 'avatar'
+                ? 'لو ضفت صورة، هتظهر جنب اسمك للمكاتب اللي قدمت عندها. تقدر تمسحها في أي وقت.' : 'الغلاف بيظهر لك أنت بس.'}</p>
             <div className="space-y-1">
                 <div className="flex min-w-0 items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm">
                     <label htmlFor="select-profile-photo" className="relative shrink-0 rounded-md bg-primary-tint px-3 py-2 font-semibold text-primary focus-within:outline-2 focus-within:outline-primary">

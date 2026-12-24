@@ -337,6 +337,7 @@ export default function OfficeDashboardPage() {
                 {dbUser ? (
                     <OfficeProfileEditor
                         key={dbUser.firebaseUid}
+                        uid={dbUser.firebaseUid}
                         initial={{ description: dbUser.officeDescription ?? "", city: dbUser.officeCity ?? "", address: dbUser.officeAddress ?? "", mapsUrl: dbUser.officeMapsUrl ?? "", website: dbUser.officeWebsite ?? "", whatsapp: dbUser.officeWhatsapp ?? "" }}
                         name={dbUser.officeName?.trim() || "لوحة المكتب"}
                         licenseNumber={dbUser.licenseNumber ?? ""}

@@ -51,7 +51,7 @@ export default function Navbar() {
     const sidebarTrigger = useRef<HTMLButtonElement>(null);
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
-    const { user, dbUser, logout, loading } = useAuth();
+    const { user, dbUser, logout, loading, avatar: madarAvatar } = useAuth();
     const toast = useToast();
     const { savedIds } = useSavedJobs();
     const savedCount = user ? savedIds.size : 0;
@@ -132,14 +132,19 @@ export default function Navbar() {
 
     const officeDisplayName = dbUser?.officeName?.trim() || displayName;
 
-    const avatar = user?.photoURL ? (
+    const avatarClass = `w-9 h-9 rounded-full border object-cover ${blendTop ? "border-primary/40" : "border-white/30"}`;
+    const avatar = madarAvatar.url ? (
+        // The authenticated blob stays in this tab; do not send it to Next's optimizer.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={madarAvatar.url} alt={displayName} className={avatarClass} />
+    ) : !isSeeker && user?.photoURL ? (
         <Image
             src={user.photoURL}
             alt={displayName}
             width={36}
             height={36}
             referrerPolicy="no-referrer"
-            className={`w-9 h-9 rounded-full border object-cover ${blendTop ? "border-primary/40" : "border-white/30"}`}
+            className={avatarClass}
         />
     ) : (
         <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm ${blendTop ? "bg-primary/10 text-primary" : "bg-white/20"}`}>
