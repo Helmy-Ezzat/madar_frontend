@@ -126,13 +126,18 @@ export default function Navbar() {
     };
 
     const displayName = user?.displayName || dbUser?.displayName || "مستخدم";
-    const initial = (user?.displayName || dbUser?.displayName || user?.email || "U")
-        .charAt(0)
-        .toUpperCase();
+    const firebaseInitial = (user?.displayName || user?.email || "U").charAt(0).toUpperCase();
+    const syncedDisplayName = user && dbUser?.firebaseUid === user.uid ? dbUser.displayName : undefined;
+    const initial = (user?.displayName || syncedDisplayName || user?.email || "U").charAt(0).toUpperCase();
 
     const officeDisplayName = dbUser?.officeName?.trim() || displayName;
 
     const avatarClass = `w-9 h-9 rounded-full border object-cover ${blendTop ? "border-primary/40" : "border-white/30"}`;
+    const renderInitial = (letter: string) => (
+        <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm ${blendTop ? "bg-primary/10 text-primary" : "bg-white/20"}`}>
+            {letter}
+        </div>
+    );
     const avatar = madarAvatar.url ? (
         // The authenticated blob stays in this tab; do not send it to Next's optimizer.
         // eslint-disable-next-line @next/next/no-img-element
@@ -146,11 +151,7 @@ export default function Navbar() {
             referrerPolicy="no-referrer"
             className={avatarClass}
         />
-    ) : (
-        <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm ${blendTop ? "bg-primary/10 text-primary" : "bg-white/20"}`}>
-            {initial}
-        </div>
-    );
+    ) : renderInitial(initial);
 
     return (
         <>
@@ -200,7 +201,8 @@ export default function Navbar() {
                             aria-label="فتح القائمة"
                         >
                         {loading ? (
-                            <div className="w-9 h-9 rounded-full bg-white/20 animate-pulse" />
+                            // Firebase already knows the user while Madar checks roles. Only show their initial early.
+                            user ? renderInitial(firebaseInitial) : <div className="w-9 h-9 rounded-full bg-white/20 animate-pulse" />
                         ) : user ? (
                             <span className="relative inline-flex">
                                 {avatar}
