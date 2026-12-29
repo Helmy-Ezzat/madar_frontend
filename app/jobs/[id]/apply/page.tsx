@@ -82,6 +82,13 @@ export default function ApplyPage() {
             document.getElementById("apply-cv")?.focus();
             return;
         }
+        // The CV is required for every job except the ones Madar publishes itself, where the
+        // backend takes no file. Checked here so the applicant sees it under the field.
+        if (!cv && job?.posted_by !== "madar") {
+            setCvError("ارفع السيرة الذاتية كملف PDF.");
+            document.getElementById("apply-cv")?.focus();
+            return;
+        }
         if (!v.ok || !whatsappDeclared) {
             setFieldErrors({ ...(!v.ok ? v.errors : {}), ...(phone.trim() ? {} : { phone: "اكتب رقم واتساب" }), ...(!whatsappDeclared ? { whatsappContactDeclared: "أكد إن الرقم عليه واتساب" } : {}) });
             return;
@@ -234,7 +241,7 @@ export default function ApplyPage() {
                         </div>
                         <FloatingInput id="apply-note" type="text" label="ملاحظة للمكتب (اختياري)" value={note} onChange={(e) => { setNote(e.target.value); if (fieldErrors.note) setFieldErrors((p) => ({ ...p, note: "" })); }} error={fieldErrors.note} />
                         {job.posted_by !== "madar" && <div className="space-y-2 rounded-lg border border-border px-3 py-3">
-                            <label htmlFor="apply-cv" className="block text-sm font-bold text-text-main">السيرة الذاتية (اختياري)</label>
+                            <label htmlFor="apply-cv" className="block text-sm font-bold text-text-main">السيرة الذاتية (مطلوب)</label>
                             <p id="apply-cv-help" className="text-xs leading-relaxed text-text-body">
                                 ملف PDF واحد، حتى 2 ميجا. المكتب صاحب الوظيفة يقدر ينزّله لمراجعة طلبك.
                             </p>
