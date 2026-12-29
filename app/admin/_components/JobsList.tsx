@@ -7,6 +7,7 @@ import Modal from "@/components/Modal";
 import VerifiedTick from "@/components/VerifiedTick";
 import Checkbox from "@/components/Checkbox";
 import type { AdminJob } from "@/services/officeDashboardService";
+import AiReviewPanel from "./AiReviewPanel";
 import { ActionButtons, EmptyState, FOCUS_RING, StatusBadge, TH, STICKY_CELL, STICKY_CELL_OFFSET, TableScroll, TD, TD_META, TABLE_ROW, STICKY_BODY, STICKY_HEADER, StickyLabel, STICKY_HEADER_OFFSET, SELECT_COLUMN, formatDate, jobActions, type ActionDef } from "./adminShared";
 
 interface RowProps {
@@ -133,8 +134,16 @@ export default function JobsList({ inFrame, jobs, emptyMessage, selectedIds, det
         onAction,
     });
     const openJob = jobs.find((j) => j._id === detailsId) ?? null;
-    if (jobs.length === 0) return <EmptyState>{emptyMessage}</EmptyState>;
+    if (jobs.length === 0) {
+        return (
+            <div className="flex flex-col gap-4">
+                <EmptyState>{emptyMessage}</EmptyState>
+                <AiReviewPanel />
+            </div>
+        );
+    }
     return (
+        <>
         <TableScroll inFrame={inFrame} label="جدول الوظائف">
                 <table className="w-full min-w-[960px]">
                     <caption className="sr-only">جدول الوظائف: المسمى والشركة والمدينة والراتب والمصدر والتاريخ والحالة والإجراءات</caption>
@@ -169,5 +178,7 @@ export default function JobsList({ inFrame, jobs, emptyMessage, selectedIds, det
                 {openJob && <JobDetails job={openJob} id={`job-details-${openJob._id}`} />}
             </Modal>
         </TableScroll>
+        <div className="mt-4"><AiReviewPanel /></div>
+        </>
     );
 }
