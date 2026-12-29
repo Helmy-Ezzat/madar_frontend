@@ -236,6 +236,35 @@ export interface AdminJob {
 export const adminListJobs = (status: string = "pending", q: string = "", page: number = 1) =>
     authedFetch(`/admin/jobs?${listQuery(status, q, page)}`);
 
+// The AI step: what it could not parse, what it decided is not a job, and what it wrote
+// that does not match the original post. Read-only, for the admin to see it going wrong.
+export type AdminAiReviewKind = "failed" | "not_job" | "flagged";
+
+export interface AdminAiReviewRow {
+    _id: string;
+    message_id: number;
+    channel_username?: string;
+    channel_title?: string;
+    company_name?: string;
+    source_link?: string;
+    raw_text?: string;
+    job_info?: { job_titles?: string[]; location?: string; salary?: string; experience?: string; summary?: string } | null;
+    ai_status?: "job" | "not_job" | "failed";
+    ai_error?: string;
+    ai_flags?: string[];
+    ai_attempts?: number;
+    created_at?: string;
+    published_at?: string;
+}
+
+export interface AdminAiReviewPage {
+    data: AdminAiReviewRow[];
+    meta: { total: number; page: number; limit: number; counts: { failed: number; not_job: number; flagged: number } };
+}
+
+export const adminListAiReview = (kind: AdminAiReviewKind, page: number = 1): Promise<AdminAiReviewPage> =>
+    authedFetch(`/admin/jobs/ai-review?kind=${kind}&page=${page}`);
+
 export const adminApproveJob = (id: string, reviewToken?: string) =>
     authedFetch(`/admin/jobs/${id}/approve`, { method: "POST", body: JSON.stringify({ reviewToken }) });
 
